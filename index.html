@@ -42,6 +42,10 @@
   .learn b, .more b { color: var(--ink); font-weight: 700; }
   .nine { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 12px; margin: 30px 0; }
   .nine .card { filter: drop-shadow(0 1px 1px rgba(38, 55, 61, .22)) drop-shadow(0 6px 10px rgba(38, 55, 61, .14)); }
+  .count-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+  .count-row button { min-width: 60px; min-height: 56px; padding: 0 20px; border: 2px solid var(--night); border-radius: 999px; background: transparent; color: var(--ink); font: 700 22px/1 var(--sans); cursor: pointer; }
+  .count-row button:hover { background: var(--rim); }
+  .count-row button[aria-pressed="true"] { background: var(--night); color: var(--ivory); }
   .games3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .games3 .first { display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: var(--rim); transition: transform 180ms ease; }
   .games3 .first:hover { transform: translateY(-4px); }
@@ -51,6 +55,12 @@
   .games3 .table { display: block; aspect-ratio: 36 / 23; }
   .games3 .table svg { width: 100%; height: 100%; }
   .games3 .say { display: block; padding: 20px 22px 18px; color: var(--soft); }
+  .games3 .mark { display: table; margin-bottom: 12px; padding: 5px 13px; border: 2px solid var(--night); border-radius: 999px; font-weight: 600; font-size: 15px; line-height: 1.3; color: var(--ink); }
+  .games3 .mark.good { background: var(--night); color: var(--ivory); }
+  .games3[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .games3[data-n="2"] .table { aspect-ratio: 36 / 17; }
+  .games3[data-n="1"] { grid-template-columns: minmax(0, 570px); }
+  .games3[data-n="1"] .table { aspect-ratio: 36 / 17; }
   .games3 b { display: block; font: 600 27px/1.1 var(--serif); color: var(--ink); }
   .games3 i { display: block; margin: 6px 0 10px; font-style: normal; font-weight: 600; font-size: 15.5px; color: var(--ink); }
   .more { margin: 20px 0 24px; max-width: 68ch; color: var(--soft); }
@@ -106,7 +116,7 @@
     #start { padding: 52px 0 64px; }
   }
   @media (max-width: 760px) {
-    .games3 { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .games3, .games3[data-n] { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .nine { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin: 24px 0; }
     #signs .nine { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 12px; }
   }
@@ -115,7 +125,9 @@
     .hero .lead { margin: 16px 0 24px; font-size: 17.5px; }
     .hero .btn { width: 100%; }
     .fan { --u: .62; height: 250px; margin-top: 8px; }
-    .games3 .table { aspect-ratio: 36 / 19; }
+    .games3 .table, .games3[data-n] .table { aspect-ratio: 36 / 19; }
+    .count-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .count-row button { min-width: 0; padding: 0 6px; }
     .found .flip { width: 118px; } .found { gap: 16px; min-height: 170px; }
   }
 </style>
@@ -168,16 +180,13 @@
         <li><b>To keep your hand secret,</b> tilt it towards your chest. The others can see the far side of your cards if you hold them upright.</li>
       </ul>
 
-    <h3 class="step"><span>2</span> Pick a first game</h3>
-    <div class="games3">
-        <div class="first"><a href="games.html#silk-cut"><span class="table" id="t-silk-cut"></span><span class="say"><b>SILK CUT</b><i>2 players · 20 min</i>Split three cards into two piles. Your opponent picks one, but you decide what they see.</span></a><a class="walk" href="walkthrough.html#silk-cut">See SILK CUT in pictures</a></div>
-        <div class="first"><a href="games.html#deadlock"><span class="table" id="t-deadlock"></span><span class="say"><b>DEADLOCK</b><i>2 players · 20 min</i>Take turns claiming cards in a square. Get four in a line of six to win the line.</span></a><a class="walk" href="walkthrough.html#deadlock">See DEADLOCK in pictures</a></div>
-        <div class="first"><a href="games.html#blight"><span class="table" id="t-blight"></span><span class="say"><b>BLIGHT</b><i>3, 4 or 6 players · 25 min</i>Play a card, flip them all, and hope you don’t have to take them.</span></a><a class="walk" href="walkthrough.html#blight">See BLIGHT in pictures</a></div>
-      </div>
-      <p class="more">These three have been played and work well. <b>On your own?</b> Try <a href="games.html#cairn">CAIRN</a>. <b>Five of you?</b> Try <a href="games.html#wildfire">WILDFIRE</a>. Both of those are still being worked on. Everything else is in <a href="games.html">the full list</a>, marked with how much it has been tested.</p>
+    <h3 class="step" id="how-many"><span>2</span> How many of you are there?</h3>
+    <div class="count-row" id="counts" role="group" aria-labelledby="how-many"></div>
+    <div class="games3" id="picks"></div>
+    <p class="more"><b>Works well</b> means people have played it and it works. <b>Help test this</b> means it has had little or no play yet, so you may find a rough edge, and we’d love to hear about it. <a id="more-games" href="games.html"></a></p>
 
     <h3 class="step"><span>3</span> Tell the designer how it went</h3>
-    <p class="more" style="margin-top:0">What was fun, what dragged, and above all <b>anything in the rules you had to guess at</b>. If you get stuck, agree on something sensible, keep playing, and write down what you decided.</p>
+    <p class="more" style="margin-top:0">As soon as the game ends, ask everyone: <b>“Again, right now?”</b> Tell us how many said yes, what dragged, and <b>anything in the rules you had to guess at</b>. If you get stuck, agree on something sensible, keep playing, and write down what you decided.</p>
       <div class="cta"><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLScIy_up8yC6ie-li2f0HpA8MmgQfdBNSf48_NFjg8dB4SoSRA/viewform" target="_blank" rel="noopener">Send feedback</a></div>
   </div></section>
 
@@ -240,7 +249,7 @@
   <!-- ================= FINAL CTA ================= -->
   <section class="final on-night"><div class="wide">
     <div>
-      <h2>Thirty-seven games. Zero extra decks.</h2>
+      <h2>Thirty-nine games. Zero extra decks.</h2>
       <p>Solo puzzles, trick-takers, bluffing duels, hidden movement, a correspondence game for a shelf — every one played with the same 36 cards, rules a tap away.</p>
       <a class="btn" href="games.html">Open the games library</a>
     </div>
@@ -285,6 +294,25 @@ function makeCard(a, b) {
 /* ---------- Start here ---------- */
 $('start-signs').innerHTML = ORDER.map(n => '<div role="img" aria-label="' + n + ' is ' + SIGN[n].rank + '">' + cardSvg(n) + '</div>').join('');
 
+/* The games suggested for each number of players. `good` games have been played and work;
+   the rest need testers. Keep names, players and times in line with games.html. */
+const FIRST = {
+  'silk-cut': { name: 'SILK CUT', who: '2 players · 20 min', good: true, say: 'Split three cards into two piles. Your opponent picks one, but you decide what they see.' },
+  deadlock: { name: 'DEADLOCK', who: '2 players · 20 min', good: true, say: 'Take turns claiming cards in a square. Get four in a line of six to win the line.' },
+  blight: { name: 'BLIGHT', who: '3, 4 or 6 players · 25 min', good: true, say: 'Play a card, flip them all, and hope you don’t have to take them.' },
+  lodge: { name: 'LODGE', who: '2, 3 or 4 players · 15 to 25 min', say: 'Only the hidden side of your cards counts. Remember what’s there, and swap in something lower.' },
+  caravan: { name: 'CARAVAN', who: '2, 3 or 4 players · 15 min', say: 'Everyone offers two piles to a neighbour at the same time. Make the good one look bad.' },
+  icarus: { name: 'ICARUS', who: '2, 3 or 4 players · 10 to 15 min', say: 'Turn over one more card, or stop and keep your row? See the same sign twice and it’s gone.' },
+  bravado: { name: 'BRAVADO', who: '3 to 6 players · 15 to 30 min', say: 'Is the side you can’t see higher or lower? A rival gives you a hint, and may be lying. You’ll need a bag.' },
+  pretender: { name: 'PRETENDER', who: '3 to 5 players · 20 to 40 min', say: 'Attack by saying what your card is hiding. It doesn’t have to be true. You’ll need a bag.' },
+  favours: { name: 'FAVOURS', who: '5 to 9 players · 10 min', say: 'Everyone gives a card at once. If yours is the only gift that person gets, you both score.' },
+  orrery: { name: 'THE ORRERY', who: '1, 2 or 3 players · 15 to 25 min', say: 'A sorting puzzle. Make groups that show every sign once on top, and once underneath.' },
+  cairn: { name: 'CAIRN', who: '1 player · 10 min', say: 'A small game of patience. Match the signs, and lay every card before you get stuck.' }
+};
+const PICKS = {
+  1: ['orrery', 'cairn'], 2: ['silk-cut', 'deadlock', 'lodge'], 3: ['lodge', 'caravan', 'icarus'], 4: ['blight', 'lodge', 'bravado'],
+  5: ['bravado', 'pretender'], 6: ['blight', 'bravado'], 7: ['favours'], 8: ['favours'], 9: ['favours']
+};
 /* Each picture is a moment from that game, on a table in one of the sign colours. */
 const TABLES = {
   'silk-cut': ['Mask', tableSvg(360, 230, [['Crown', 92, 118, 104, -7], ['Leaf', 158, 126, 104, 5], ['Moon', 284, 120, 104, 3]])],
@@ -293,9 +321,41 @@ const TABLES = {
     ['Moon', 180], ['Moon', 0], ['Leaf', 0], ['Moon', 0], ['Wave', 180], ['Eye', 0],
     ['Crown', 90], ['Mask', 180], ['Star', 0], ['Key', 90], ['Crown', 180], ['Wave', 90]
   ].map(([n, r], i) => [n, 30 + (i % 6) * 60, 41 + Math.floor(i / 6) * 74, 38, r]), true)],
-  'blight': ['Leaf', tableSvg(360, 230, [['Leaf', 82, 124, 104, -9], ['Key', 180, 116, 104, 2], ['Crown', 278, 124, 104, 10]])]
+  'blight': ['Leaf', tableSvg(360, 230, [['Leaf', 82, 124, 104, -9], ['Key', 180, 116, 104, 2], ['Crown', 278, 124, 104, 10]])],
+  lodge: ['Moon', tableSvg(360, 230, [['Crown', 57, 118, 74, -2], ['Flame', 139, 116, 74, 1], ['Star', 221, 119, 74, -1], ['Mask', 303, 116, 74, 2]])],
+  caravan: ['Key', tableSvg(360, 230, [['Moon', 74, 118, 88, -6], ['Wave', 140, 122, 88, 5], ['Mask', 288, 118, 88, -3]])],
+  icarus: ['Star', tableSvg(360, 230, [['Star', 66, 142, 82, -8], ['Leaf', 138, 126, 82, -4], ['Moon', 212, 112, 82, 1], ['Mask', 292, 100, 82, 8]])],
+  bravado: ['Flame', tableSvg(360, 230, [['Star', 62, 132, 66, -8], ['Eye', 106, 128, 66, -2], ['Crown', 150, 130, 66, 5], ['Leaf', 270, 116, 112, 6]])],
+  pretender: ['Mask', tableSvg(360, 230, [['Star', 66, 116, 84, -3], ['Flame', 168, 118, 84, 2], ['Crown', 288, 117, 84, 90]])],
+  favours: ['Eye', tableSvg(360, 230, [['Moon', 180, 72, 42, 0], ['Leaf', 276, 98, 42, 68], ['Wave', 238, 158, 42, 150], ['Flame', 122, 158, 42, 210], ['Eye', 84, 98, 42, -68]], true)],
+  orrery: ['Crown', tableSvg(360, 230, [0, 1, 2].flatMap(r => ORDER.slice(0, 7).map((_, i) => [ORDER[(i + r * 2) % 7], 42 + i * 46, 41 + r * 74, 38, 0])), true)],
+  cairn: ['Key', tableSvg(360, 230, [['Leaf', 76, 122, 84, -9], ['Wave', 80, 116, 84, 3], ['Eye', 178, 122, 84, 8], ['Moon', 182, 115, 84, -3], ['Mask', 282, 121, 84, -6], ['Key', 286, 115, 84, 4]])]
 };
-Object.entries(TABLES).forEach(([id, [hue, svg]]) => { $('t-' + id).style.background = deepHue(hue); $('t-' + id).innerHTML = svg; });
+const COUNTS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+$('counts').innerHTML = COUNTS.map(n => '<button type="button" data-n="' + n + '" aria-label="' + (n === 1 ? '1 player' : n + ' players') + '">' + n + '</button>').join('');
+function showPicks(n) {
+  $('counts').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n));
+  const ids = PICKS[n];
+  $('picks').dataset.n = ids.length;
+  $('picks').innerHTML = ids.map(id => {
+    const g = FIRST[id], [hue, svg] = TABLES[id];
+    return '<div class="first"><a href="games.html#' + id + '"><span class="table" style="background:' + deepHue(hue) + '">' + svg + '</span>' +
+      '<span class="say"><span class="mark' + (g.good ? ' good' : '') + '">' + (g.good ? 'Works well' : 'Help test this') + '</span><b>' + g.name + '</b><i>' + g.who + '</i>' + g.say + '</span></a>' +
+      '<a class="walk" href="walkthrough.html#' + id + '">See ' + g.name + ' in pictures</a></div>';
+  }).join('');
+  $('more-games').href = 'games.html#for-' + n;
+  $('more-games').textContent = n === 1 ? 'See every easy game to play alone' : 'See every easy game for ' + n + ' players';
+}
+/* Coming back from a game's rules, you find the number you picked still picked. */
+let players = 2;
+try { players = +sessionStorage.getItem('players') || 2; } catch (e) {}
+showPicks(PICKS[players] ? players : 2);
+$('counts').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  showPicks(+b.dataset.n);
+  try { sessionStorage.setItem('players', b.dataset.n); } catch (e) {}
+});
 
 /* ---------- Two faces ---------- */
 $('flip-stage').appendChild(makeCard('Mask', 'Crown'));

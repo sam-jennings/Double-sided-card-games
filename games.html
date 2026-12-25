@@ -147,7 +147,7 @@
     .grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .hero { padding-top: 34px; }
     .brand-name { display: none; }
-    #f-players { flex-wrap: wrap; } #f-players .flabel { flex: 1 0 100%; }
+    #f-players, #f-pictures { flex-wrap: wrap; } #f-players .flabel, #f-pictures .flabel { flex: 1 0 100%; }
     .sort { flex: 1 1 100%; }
     .sort select { flex: 1; }
     .sheet-scroll { padding: 0 20px 32px; }
@@ -222,6 +222,7 @@
         <span class="flabel">Show</span>
         <button class="chip" data-val="any" aria-pressed="true" type="button">All</button>
         <button class="chip" data-val="yes" aria-pressed="false" type="button">With a walkthrough</button>
+        <button class="chip" data-val="easy" aria-pressed="false" type="button">Easy to learn without help</button>
       </div>
       <details class="more-filters">
       <summary>More filters</summary>
@@ -252,7 +253,7 @@
       </div></div>
 
   <div class="wide">
-    <p class="count" id="count" aria-live="polite">Thirty-seven games</p>
+    <p class="count" id="count" aria-live="polite">Thirty-nine games</p>
     <div class="state-sec" data-sec="Proven">
       <div class="state-head"><h2>Proven <span class="n"></span></h2><p>Played and works. Start with one of these.</p></div>
       <div class="grid"></div>
@@ -321,6 +322,8 @@ const IC = {
 };
 
 /* ---------- Game data ----------
+   `easy` marks a game that a group can learn from its rules with nobody there to explain:
+   true for every player count, or a list where only some counts suit.
    Metadata mirrors the YAML properties on each game's main document.
    COLLECTION_OVERVIEW.md is the complete human-readable catalogue; the
    authoritative rules or concept load live from the linked Markdown file. */
@@ -358,7 +361,7 @@ const GAMES = [
   {
     id: 'orrery', name: 'THE ORRERY', pictures: true, tag: 'Solo · Puzzle', pair: ['Star', 'Eye'],
     players: '1–3', pmin: 1, pmax: 3, time: 20, timeLabel: '15–25 min', weight: 'Medium',
-    supported: [1, 2, 3], played: true,
+    supported: [1, 2, 3], easy: true, played: true,
     state: 'Rough edges', stage: 'Rough edges · physically played, fixes queued',
     issue: 'Only played once, solo, on a pre-sorted 7-sign deal. A random deal of the full deck has never been tried at a table.',
     deck: 'Full 36', rulebook: 'The Orrery/ORRERY_rulebook.md',
@@ -403,7 +406,7 @@ const GAMES = [
   {
     id: 'wildfire', name: 'WILDFIRE', tag: 'Party', pair: ['Flame', 'Wave'],
     players: '3–6', pmin: 3, pmax: 6, time: 10, timeLabel: '~10 min', weight: 'Light',
-    supported: [3, 4, 5, 6], played: true,
+    supported: [3, 4, 5, 6], easy: true, played: true,
     state: 'Rough edges', stage: 'Rough edges · physically played, fixes queued',
     issue: 'This version (two piles, no chaining, Mirror) has never been played. The older one-pile version left most turns without a real choice.',
     deck: 'Full 36', rulebook: 'Wildfire/WILDFIRE_rulebook.md',
@@ -433,7 +436,7 @@ const GAMES = [
   {
     id: 'blight', name: 'BLIGHT', pictures: true, tag: 'Trick-taking', pair: ['Flame', 'Moon'], hue: 'Leaf',
     players: '3, 4, 6', pmin: 3, pmax: 6, time: 25, timeLabel: '~25 min', weight: 'Medium',
-    supported: [3, 4, 6], played: true,
+    supported: [3, 4, 6], easy: [4, 6], played: true,
     state: 'Proven', stage: 'Proven · physically played',
     deck: 'All 36 cards · pencil and paper for scores', rulebook: 'Blight/BLIGHT_rulebook.md',
     tagline: 'Win a trick and you take the poison hidden on the other side.',
@@ -522,7 +525,7 @@ const GAMES = [
   {
     id: 'cairn', name: 'CAIRN', pictures: true, tag: 'Solo', pair: ['Leaf', 'Crown'],
     players: '1', pmin: 1, pmax: 1, time: 10, timeLabel: '~10 min', weight: 'Light',
-    supported: [1], played: true,
+    supported: [1], easy: true, played: true,
     state: 'Rough edges', stage: 'Rough edges · physically played; next test needs a detailed record',
     issue: 'It has been played once, but the notes were lost. Still open: do the choices feel meaningful, and does getting stuck feel foreseeable or just unlucky?',
     deck: '21 cards (seven signs) · all 36 for the hardest version', rulebook: 'Cairn/CAIRN_rulebook.md',
@@ -537,7 +540,7 @@ const GAMES = [
   {
     id: 'favours', name: 'FAVOURS', pictures: true, tag: 'Party', pair: ['Leaf', 'Key'],
     players: '5–9', pmin: 5, pmax: 9, time: 10, timeLabel: '~10 min', weight: 'Light',
-    supported: [5, 6, 7, 8, 9], played: false,
+    supported: [5, 6, 7, 8, 9], easy: true, played: false,
     state: 'Untested', stage: 'Untested · sim-checked; awaiting a first table test at 7P',
     note: 'Rules not yet reviewed by the designer',
     deck: '10 to 36 cards, depending on how many are playing · counters', rulebook: 'Favours/FAVOURS_rulebook.md',
@@ -552,7 +555,7 @@ const GAMES = [
   {
     id: 'caravan', name: 'CARAVAN', pictures: true, tag: 'Cut-and-choose', pair: ['Wave', 'Key'],
     players: '2, 3, 4', pmin: 2, pmax: 4, time: 15, timeLabel: '~15 min', weight: 'Medium',
-    supported: [2, 3, 4], played: false,
+    supported: [2, 3, 4], easy: true, played: false,
     state: 'Untested', stage: 'Untested · sim-certified floor; awaiting a first table test at 3P',
     note: 'Rules not yet reviewed by the designer',
     deck: 'Full 36 - deck only', rulebook: 'Caravan/CARAVAN_rulebook.md',
@@ -567,7 +570,7 @@ const GAMES = [
   {
     id: 'lodge', name: 'LODGE', pictures: true, tag: 'Memory', pair: ['Moon', 'Eye'],
     players: '2, 3, 4', pmin: 2, pmax: 4, time: 20, timeLabel: '15–25 min', weight: 'Light',
-    supported: [2, 3, 4], played: false,
+    supported: [2, 3, 4], easy: true, played: false,
     state: 'Untested', stage: 'Untested · rules v0.3, vetted, floor sim at 2–4 players',
     note: 'Rules not yet reviewed by the designer',
     deck: 'All 36 cards · paper and a pencil', rulebook: 'Lodge/LODGE_rulebook.md',
@@ -624,7 +627,7 @@ const GAMES = [
   {
     id: 'silk-cut', name: 'SILK CUT', pictures: true, tag: 'Bluff & deduction', pair: ['Mask', 'Star'], hue: 'Mask',
     players: '2 (3–4 variants)', pmin: 2, pmax: 4, time: 20, timeLabel: '~20 min', weight: 'Medium',
-    supported: [2, 3, 4], played: true,
+    supported: [2, 3, 4], easy: [2], played: true,
     state: 'Proven', stage: 'Proven · repeated positive playtests; written 3–4P variants untested',
     deck: 'All 36 cards', rulebook: 'Silk Cut/SILK_CUT_rulebook.md', docKind: 'rules',
     tagline: 'I cut, you choose — and I choose which face you see.',
@@ -638,7 +641,7 @@ const GAMES = [
   {
     id: 'icarus', name: 'ICARUS', pictures: true, tag: 'Push-your-luck', pair: ['Flame', 'Star'],
     players: '2–4', pmin: 2, pmax: 4, time: 12, timeLabel: '10–15 min', weight: 'Light',
-    supported: [2, 3, 4], played: false,
+    supported: [2, 3, 4], easy: true, played: false,
     state: 'Untested', stage: 'Untested · sim-certified floor',
     note: 'Rules not yet reviewed by the designer',
     deck: 'Full 36', rulebook: 'Icarus/ICARUS_rulebook.md', docKind: 'rules',
@@ -668,7 +671,7 @@ const GAMES = [
   {
     id: 'bravado', name: 'BRAVADO', pictures: true, tag: 'Party · Push-your-luck', pair: ['Mask', 'Flame'],
     players: '3–6', pmin: 3, pmax: 6, time: 20, timeLabel: '15–30 min', weight: 'Light',
-    supported: [3, 4, 5, 6], played: false,
+    supported: [3, 4, 5, 6], easy: true, played: false,
     state: 'Untested', stage: 'Untested · exact odds, sim-certified floor',
     note: 'Rules not yet reviewed by the designer',
     deck: 'All 36 cards · a bag you can’t see into · a few counters', rulebook: 'Bravado/BRAVADO_rulebook.md', docKind: 'rules',
@@ -683,7 +686,7 @@ const GAMES = [
   {
     id: 'pretender', name: 'PRETENDER', pictures: true, tag: 'Bluffing', pair: ['Crown', 'Mask'],
     players: '3–5', pmin: 3, pmax: 5, time: 30, timeLabel: '20–40 min', weight: 'Light',
-    supported: [3, 4, 5], played: false,
+    supported: [3, 4, 5], easy: true, played: false,
     state: 'Untested', stage: 'Untested · rules v0.3, simple simulations',
     note: 'Rules not yet reviewed by the designer',
     deck: 'All 36 cards · a bag you can’t see into', rulebook: 'Pretender/PRETENDER_rulebook.md', docKind: 'rules',
@@ -698,7 +701,7 @@ const GAMES = [
   {
     id: 'cabal', name: 'CABAL', pictures: true, tag: 'Bluffing', pair: ['Moon', 'Flame'],
     players: '3–4', pmin: 3, pmax: 4, time: 15, timeLabel: '~15 min', weight: 'Light',
-    supported: [3, 4], played: false,
+    supported: [3, 4], easy: true, played: false,
     state: 'Untested', stage: 'Untested · rules v0.2.1, simple simulations',
     note: 'Rules not yet reviewed by the designer',
     deck: '15 cards (six signs) · a bag you can’t see into', rulebook: 'Cabal/CABAL_rulebook.md', docKind: 'rules',
@@ -755,7 +758,7 @@ const GAMES = [
   {
     id: 'deadlock', name: 'DEADLOCK', pictures: true, tag: 'Territory duel', pair: ['Moon', 'Leaf'], hue: 'Wave',
     players: '2', pmin: 2, pmax: 2, time: 20, timeLabel: '~20 min', weight: 'Medium',
-    supported: [2], played: true,
+    supported: [2], easy: true, played: true,
     state: 'Proven', stage: 'Proven · v1.0 · first playtest Nov 2026 · formerly VIGIL',
     deck: 'All 36 cards · about 60 × 60 cm of table', rulebook: 'Deadlock/DEADLOCK_rulebook.md', docKind: 'rules',
     tagline: 'Four cards win a line. Three each, and nobody does.',
@@ -854,7 +857,7 @@ const GAMES = [
   {
     id: 'afterimage', name: 'AFTERIMAGE', pictures: true, tag: 'Memory · Concentration', pair: ['Eye', 'Flame'],
     players: '2, 3, 4', pmin: 2, pmax: 4, time: 13, timeLabel: '10–15 min', weight: 'Light',
-    supported: [2, 3, 4], played: false,
+    supported: [2, 3, 4], easy: true, played: false,
     state: 'Untested', stage: 'Untested · v0.2 rulebook, sim-validated',
     note: 'Rules not yet reviewed by the designer',
     deck: 'All 36 cards · 21 for a first game', rulebook: 'Afterimage/AFTERIMAGE_rulebook.md',
@@ -918,6 +921,7 @@ GAMES.forEach((g, i) => {
   btn.dataset.weight = g.weight;
   btn.dataset.state = g.state;
   btn.dataset.pictures = g.pictures ? 'yes' : 'no';
+  btn.dataset.easy = !g.easy ? '' : (g.easy === true ? g.supported : g.easy).join(',');
   btn.dataset.played = g.played ? 'yes' : 'no';
   btn.dataset.search = (g.name + ' ' + g.tag + ' ' + g.tagline + ' ' + g.pair.join(' ')).toLowerCase();
   btn.setAttribute('aria-label', g.name + ' — ' + g.state + ' — ' + g.tagline + (g.pictures ? ' Has a walkthrough.' : ''));
@@ -999,6 +1003,10 @@ function matchReady(card) {
   return state.played === 'any' || card.dataset.played === state.played;
 }
 function matchPictures(card) {
+  if (state.pictures === 'easy') {
+    const at = card.dataset.easy.split(',');
+    return state.players === 'any' ? at[0] !== '' : at.includes(state.players);
+  }
   return state.pictures === 'any' || card.dataset.pictures === state.pictures;
 }
 function matchSearch(card) {
@@ -1093,7 +1101,7 @@ function openSheet(id) {
     (FEEDBACK_STATES.includes(g.state) ?
       '<div class="d-block d-feedback">' +
         '<h3>Played it?</h3>' +
-        '<p style="font-size:14px">Tell the designer how it went, especially anything in the rules you had to guess at. It takes a couple of minutes.</p>' +
+        '<p style="font-size:14px">Tell the designer how many of you wanted to play again straight away, and anything in the rules you had to guess at. It takes a couple of minutes.</p>' +
         '<div class="rules-actions">' +
           '<a class="rules-btn" href="' + feedbackUrl(g.name) + '" target="_blank" rel="noopener">Send feedback ↗</a>' +
         '</div>' +
@@ -1206,7 +1214,17 @@ document.getElementById('surprise').addEventListener('click', () => {
 });
 
 
+/* games.html#for-4 opens the list on the easy games for four players. */
+function filterFromAddress() {
+  const m = /^#for-([1-9])$/.exec(location.hash);
+  if (!m) return;
+  document.querySelector('#f-players [data-val="' + m[1] + '"]').click();
+  document.querySelector('#f-pictures [data-val="easy"]').click();
+}
+window.addEventListener('hashchange', filterFromAddress);
+
 applyFilters();
+filterFromAddress();
 syncToAddress();
 </script>
 
