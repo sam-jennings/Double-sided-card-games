@@ -1,6 +1,6 @@
 # Double-Sided Card Games
 
-This is the project home for a 36-card, double-faced deck and the **38 games** currently designed for it.
+This is the project home for a 36-card, double-faced deck and the **39 games** currently designed for it.
 
 ## Start here
 

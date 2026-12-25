@@ -12,7 +12,7 @@ For detailed, combinable filters in Obsidian, open [Game Catalog](GAME_CATALOG.m
 
 ## At a glance
 
-**38 games:** 3 Proven · 10 Rough edges · 13 Untested · 11 In the workshop · 1 Shelved.
+**39 games:** 3 Proven · 10 Rough edges · 14 Untested · 11 In the workshop · 1 Shelved.
 
 **13 have been physically played:** BLIGHT, SILK CUT, TWELVE TRIALS, THE ORRERY, TRIGON, WILDFIRE, GLEAN, CROSSROADS, JANUS, OUROBOROS, CAIRN, HINGE, DEADLOCK.
 
@@ -76,6 +76,7 @@ This is the complete roster. Player counts are exact: `3, 4, 6` does not imply f
 | [CARAVAN](Caravan/CARAVAN_rulebook.md) | **Untested** | 2, 3, 4 | ~15 min | No | Table it at 3P and settle whether packing for a named neighbour changes what you pack. |
 | [LODGE](Lodge/LODGE_rulebook.md) | **Untested** | 2, 3, 4 | 15–25 min | No | First 2P table test: is the Star's Turn fair or cruel, and is a round too short? |
 | [PRETENDER](Pretender/PRETENDER_rulebook.md) | **Untested** | 3, 4, 5 | 20–40 min | No | First 4P table test: does having to attack feel tense or unfair, and does anyone put a low side up? |
+| [CABAL](Cabal/CABAL_rulebook.md) | **Untested** | 3, 4 | ~15 min | No | First 4P table test: do people remember the six powers after one round, or keep looking them up? |
 | [AFTERIMAGE](Afterimage/AFTERIMAGE_rulebook.md) | **Untested** | 2, 3, 4 | 10–15 min | No | First 2P table test: does recall beat guessing, and does counting feel fun or like homework? |
 | [THE UNPLAYED PAIR](The%20Unplayed%20Pair/UNPLAYED_PAIR_rulebook.md) | **Shelved** | 3–5 | ~25 min | No | Keep as a design record. |
 
@@ -269,6 +270,12 @@ A Coup-like with no roles or coins. The side you show is a card's shield and the
 
 *First table questions: does having to attack every turn feel tense, or like forced self-harm? Does the table remember what spent cards claimed? Does everyone simply put the high side up?*
 
+**CABAL** [Cabal/](Cabal) · 3–4 · ~15 min · Bluffing / hidden powers · **Untested** · `v0.2, simple sims (v0.1)`
+
+The sign-power sibling of PRETENDER, played with the 6-sign sub-deck (15 cards). On your turn, claim to be hiding a sign and use its power: Leaf draws, Flame burns, Wave steals, Eye peeks, Mask swaps, and Moon blocks. Anyone may call "Liar". Shown faces are evidence, because each sign is on only five cards. Added to the collection on 25 December 2026 from the project files. Not the older CABAL, which is now SNARE. See [CABAL_rulebook.md](Cabal/CABAL_rulebook.md).
+
+*First table questions: do six powers mean constant look-ups? Does Moon block too much? Is Wave too strong?*
+
 **COVENANT** [Covenant/](Covenant) · 1–4 · ~15 min/chapter · Solo campaign / deduction · **Untested** · `v0.1 rulebook, sim-validated (~145k hearings) · chapter one solved exactly`
 
 A solo campaign where the deck grows as the story does. You are the Tenth, earning each sign's trust one chapter at a time, and the sub-deck you have won *is* the save file (6 → 36 cards). Version A, The Loyalty Duel: each chapter the newcomer's cards lie in a row of identical-looking strangers, each secretly bound to a different sign you have won. Claim one by naming its sign with a hand card and flipping it. A hit turns the stranger and your card comes back. A miss leaves it unmasked, and the stranger strikes back by burning cards. From chapter two your won signs give you powers. A grudge is the price of a Flame burn or of accepting a failed chapter. Assistants embody one sign each. See [COVENANT_rulebook.md](Covenant/COVENANT_rulebook.md).
@@ -427,7 +434,7 @@ The OUROBOROS episode is retained here as the worked example of confronting-then
 | Symbol abilities / grid engine | TRIGON, TURNCOAT |
 | Trick-taking (follow by either face) | GLEAN, BLIGHT |
 | Open / perfect information | TWELVE TRIALS, THE ORRERY |
-| Hidden information | JANUS, FORKED TONGUE, FACE VALUE, SLEEPER, SILK CUT, CARAVAN, ICARUS, BRAVADO, LODGE, PRETENDER, CROSSROADS (hand only, v1.2) |
+| Hidden information | JANUS, FORKED TONGUE, FACE VALUE, SLEEPER, SILK CUT, CARAVAN, ICARUS, BRAVADO, LODGE, PRETENDER, CABAL, CROSSROADS (hand only, v1.2) |
 | Deliberate hidden-face memory | STRATA (concept), LODGE, AFTERIMAGE |
 | Sign rank (the pip) as the engine | BLIGHT, GLEAN, FACE VALUE, SILK CUT, CARAVAN, ICARUS, BRAVADO |
 | One card, two audiences (asymmetric split) | JANUS (held fan), BRAVADO (single presented card) |
@@ -450,7 +457,7 @@ The OUROBOROS episode is retained here as the worked example of confronting-then
 | **CONCORD** | **4 generic counters** — 2 per player, from the shared kit |
 | **BRAVADO** | **An opaque bag** (or the box base, house-kit container, [DECK_CONVENTIONS](Project/Deck/DECK_CONVENTIONS.md) rung 4) + **round-win counters** from the shared kit. The second game to need rung 4, which was previously load-bearing for JANUS alone |
 | **THE ORRERY** | none required — paper *optional* for scoring ("helps, but is not necessary") |
-| **PRETENDER** | **An opaque bag** (or the box base), as in BRAVADO |
+| **PRETENDER** · **CABAL** | **An opaque bag** (or the box base), as in BRAVADO |
 | WILDFIRE · TWELVE TRIALS · TURNCOAT · TRIGON · THE UNPLAYED PAIR · BLIGHT · GLEAN · FACE VALUE · OUROBOROS · FORKED TONGUE · CROSSROADS · CAIRN · RELAY · SILK CUT · CARAVAN · ICARUS · LODGE | **none — deck only** |
 
 ### The component policy this reveals
