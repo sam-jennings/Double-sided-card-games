@@ -83,6 +83,16 @@ Suggested triage, cheapest first:
 
 Nothing here invalidates the *termination* and *seat-fairness* work, which is the majority of what those simulations did and remains the thing simulation is genuinely good at.
 
+**Update, December 2026.** BLIGHT and GLEAN are done: their bots now see only what a player can, and both analyses report sensible lines against each other plus decision density. Bots that still use information a player can't see, found by reading the code and not re-run:
+
+| Simulator | What the bot sees |
+|---|---|
+| `wildfire_decision_sim.py` | The "cruel" and "mirror" bots read the next player's hand. |
+| `crossroads_sim.py` | The greedy bot scores its rivals' secret contracts. |
+| `trigon_sim.py`, `turncoat_sim.py` | The greedy bots know the hidden side of every card on the grid, including cards a rival placed. |
+| `silk_cut_sim.py`, `caravan_sim.py`, `silk_cut_dressing_probe.py` | The cutter reads the chooser's hand when predicting which lot they will take. |
+| `relay_sim.py` (goal mode), `wildfire_sim.py` | Small: the bot glimpses the next goal card, or both sides of the well's top card. |
+
 ---
 
 *Origin: the WILDFIRE v1.2 Mirror decision — [Wildfire/WILDFIRE_excitement_diagnosis.md](../Wildfire/WILDFIRE_excitement_diagnosis.md) §5.*
