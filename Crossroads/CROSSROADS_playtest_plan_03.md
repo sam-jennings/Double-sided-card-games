@@ -8,6 +8,7 @@ The rulebook now settles every item in "Open before the session" below, so **pla
 
 - **Ending (H5).** Skipping puts out a light, and the game ends on the eighth light. There is no double pass and no snapshot score. *New prediction:* nobody says they are stuck waiting while the other plays on, and nobody calls the ending unfair. *Falsified if* a player who is behind feels the game was closed on them with nothing they could do.
 - **Duel B.** The passer skips every turn, which now puts out a light each time. The sim says the passer wins about 1 game in 10.
+- **Try the "seven skips" plan.** One player skips until one light is left, then improves. The sim says it loses about 4 games in 5 if the rival ends the game once ahead. Does the rival see that they can?
 - **Owner markers.** One player puts a coin on each road they build. Watch whether it gets forgotten, or knocked off by a flip.
 - **New to watch:** can a city card be turned sideways without disturbing the roads touching it? Does anyone forget that the last light can't flip a road?
 - The simulation numbers below come from the old ending and from bots that could see each other's hands. Use [design analysis §9](CROSSROADS_design_analysis.md) instead.

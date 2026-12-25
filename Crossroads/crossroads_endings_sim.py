@@ -26,7 +26,8 @@ TARGETS, fixed before the first run
   4. Neither seat wins more than 60% between equal planners.
   5. The planner beats the simpler bots, so there is something to be good at.
 
-Run:  python3 crossroads_endings_sim.py [games per cell] [seed] [endings...]
+Run:  python3 crossroads_endings_sim.py [games per cell] [seed] [endings...] [burn]
+      "burn" tests putting the lights out first and improving afterwards
 """
 
 import itertools
@@ -300,6 +301,25 @@ def quitter(inner):
     return bot
 
 
+def closer(inner):
+    """Plays like inner, but ends the game as soon as it thinks it is ahead."""
+    def bot(g, me, rng, mem):
+        h = g.copy()
+        h.play((SKIP, 0, 0))
+        if h.over and outlook(h, me, True) > 0:
+            return (SKIP, 0, 0)
+        return inner(g, me, rng, mem)
+    return bot
+
+
+def burner(inner, leave):
+    """Skips until only `leave` lights are lit, then plays like inner: put the
+    lights out first, improve afterwards, and close at the best moment."""
+    def bot(g, me, rng, mem):
+        return (SKIP, 0, 0) if g.lights > leave else inner(g, me, rng, mem)
+    return bot
+
+
 def staller(inner):
     """Plays like inner but refuses to end the game while it is behind."""
     def bot(g, me, rng, mem):
@@ -321,6 +341,11 @@ BOTS = {"random": random_bot, "skipper": skipper,
         "planner": planner()}
 BOTS["quitter"] = quitter(BOTS["denier"])
 BOTS["planning quitter"] = quitter(BOTS["planner"])
+BOTS["closing builder"] = closer(BOTS["builder"])
+BOTS["closing denier"] = closer(BOTS["denier"])
+for _k in (1, 3, 5):
+    BOTS[f"burn to {_k}, plan"] = burner(BOTS["planner"], _k)
+BOTS["burn to 1, deny"] = burner(BOTS["closing denier"], 1)
 BOTS["staller"] = staller(BOTS["denier"])
 
 
@@ -384,19 +409,26 @@ PAIRS = [("skipper", "builder"), ("skipper", "denier"), ("skipper", "planner"),
          ("denier", "denier"), ("planner", "planner")]
 
 
+BURN_PAIRS = [(a, b) for a in ("burn to 1, plan", "burn to 1, deny",
+                              "burn to 3, plan", "burn to 5, plan")
+              for b in ("builder", "closing builder", "denier",
+                        "closing denier", "planner")]
+
+
 def main():
     games = int(sys.argv[1]) if len(sys.argv) > 1 else 300
     seed = int(sys.argv[2]) if len(sys.argv) > 2 else 42
-    endings = sys.argv[3:] or ENDINGS
+    endings = [a for a in sys.argv[3:] if a != "burn"] or ENDINGS
+    pairs = BURN_PAIRS if "burn" in sys.argv else PAIRS
     print(f"CROSSROADS endings, {games} games per cell, seed {seed}")
     with Pool() as pool:
         for ending in endings:
-            print(f"\n{ending}\n  {'A':<17}{'B':<9}{'A wins':>7}{'1st wins':>9}"
+            print(f"\n{ending}\n  {'A':<17}{'B':<16}{'A wins':>7}{'1st wins':>9}"
                   f"{'points A-B':>12}{'turns':>7}{'no end':>8}{'wait':>6}"
                   f"{'last-move swing':>17}{'roads':>7}{'dark':>6}")
-            for a, b in PAIRS:
+            for a, b in pairs:
                 r = match(pool, ending, a, b, games, seed)
-                print(f"  {a:<17}{b:<9}{r['a']:>7.0%}{r['first']:>9.0%}"
+                print(f"  {a:<17}{b:<16}{r['a']:>7.0%}{r['first']:>9.0%}"
                       f"{r['pa']:>7.1f}-{r['pb']:<4.1f}{r['turns']:>7.1f}"
                       f"{r['capped']:>8.0%}{r['wait']:>6.1f}{r['swing']:>17.0%}"
                       f"{r['builds']:>7.1f}{r['dark']:>6.1f}", flush=True)

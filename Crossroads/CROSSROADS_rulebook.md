@@ -67,6 +67,8 @@ If your hand is empty, you must flip or skip.
 
 **The last light can't flip a road.** When only one city is still lit, your choices are to build, or to put out the light and end the game. So whoever makes the last flip, their rival always gets a turn to answer it.
 
+**Either player can put out the last light.** If one light is left and you think you are ahead, use your turn to end the game. Don't give your rival time to catch up.
+
 A city card never leaves the ring. Going dark changes nothing about the roads that touch it.
 
 ## Contracts — the cards you never play
@@ -94,6 +96,8 @@ Each fulfilled contract scores **1**, plus **1 Toll** for each road on its route
 **A contract between adjacent ring cities?** Ring adjacency means nothing — only roads connect cities. The ring is just seating.
 
 **Do we have to agree to stop?** No. The lights decide. If you are happy with your position, put out lights to bring the end closer. If you are not, build. Each player has only nine roads, so nobody can hold the game open for long.
+
+**Can I put out seven lights first, then improve my roads and end the game when it suits me?** You can try, but your rival gets a turn for each of your skips, and they can put out the last light too. If they are ahead when it is their turn, they should end the game at once.
 
 **What if we both skip?** Each skip puts out a light. The game carries on until the eighth light is out.
 
