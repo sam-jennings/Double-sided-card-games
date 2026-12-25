@@ -4,89 +4,175 @@ game: "TWELVE TRIALS"
 state: Rough edges
 players: [1, 2, 3]
 player_count: "1, 2, 3"
-duration: "~15 min"
+duration: "15–30 min"
 genre: "Solo / co-op puzzle"
 complexity: Medium
 min_players: 1
 max_players: 3
 min_minutes: 15
-max_minutes: 15
+max_minutes: 30
 physically_playtested: true
 public_document: "Twelve Trials/TWELVE_TRIALS_rulebook.md"
-next_step: "Retest the tracking method and workspace convention."
+next_step: "Test rules v1.2: finish a seven-sign game, then the whole deck, then count bright trios."
 catalog_order: 2
 ---
 # TWELVE TRIALS
 
-*An open-information puzzle for 1–2 players (plus a table co-op mode) · ~15 minutes · ages 10+*
+*A sorting puzzle to play alone or together · 1, 2 or 3 players · about 15 to 30 minutes · ages 10+*
 
-> **Known issue:** Counting flips by turning cards sideways broke down at the first table, because cards get regrouped so often; the layout also sprawls. Use a big table, and if you find a better way to count flips, tell the designer.
+> **Known issue:** The columns and the new way of scoring haven't been tried at a table yet. At the first table, people lost count of their flips and the cards spread everywhere. These rules are meant to fix both.
 
-Hidden inside every shuffle of the 36-card deck is an **almanac**: a way of sorting all the cards into twelve perfect trios. Each trio is a closed ring of three symbols — three cards, three faces, each card vouching for the next. The almanac is always there. The trial is finding it without turning the world upside-down.
-
-**Nothing is hidden in this game.** You may pick up and examine any card at any time — just return it as it was. No memory, no luck to blame: only the search.
+**In one minute:** sort the whole deck into groups of three, called **trios**. A trio is three cards that share just three signs between them, such as Moon, Leaf and Wave. The first trios are easy to find. The last few won't fit, and you'll have to break up some of the others to make room. **You win when every card is in a trio.** Once you can do that, play the expert game, where it also matters which sides are showing.
 
 ---
 
 ## Components
 
-- The **36-card** master deck (9 symbols, every pair on exactly one card). No markers, no tokens: a flipped card is tracked by **turning it sideways**, like tapping — the cards themselves keep score.
+- **The deck: 36 cards, 9 signs.** There are no card backs: every card has a different sign on each side. Every possible pair of signs is on exactly one card, so each sign is on 8 cards.
+- Each sign has a fixed number, printed in the corner of the card: **Moon 1 · Leaf 2 · Wave 3 · Flame 4 · Eye 5 · Mask 6 · Key 7 · Star 8 · Crown 9**.
+
+**Start with seven signs.** Take out every card with a Star or a Crown on either side. That leaves **21 cards**, to sort into **seven trios**. When you're ready for the real thing, use the whole deck: **36 cards**, sorted into **twelve trios**.
+
+You need a table wide enough for a row of nine cards, or seven cards for the smaller game.
 
 ## Setup
 
-Shuffle, flipping random chunks. Deal all 36 cards face-up in a rough 6×6 spread, all straight (portrait). Sideways means flipped, so everything starts straight.
+1. **Shuffle.** Turn random clumps of cards over as you go, so that both sides get mixed.
+2. **Deal the cards into columns, one for each sign.** Each card goes in the column of the sign it's showing, so all the cards showing Moon go together. Don't turn any over. Overlap the cards in a column, so that they take up less room.
+3. **Leave space above the columns** for your finished trios.
 
-## What you're building
+The columns won't be the same length. That's fine.
 
-A **trio** is the three cards connecting three symbols — Crown/Moon, Moon/Key, Key/Crown — arranged to show all three symbols: Crown, Moon, Key. Three cards, three different faces, a closed ring. (Check any claimed trio by examining the cards: the three hidden faces must be the same three symbols again. If they are, it's real — there are no impostor trios.)
+## What a trio is
 
-The deck's mathematics guarantee the full deck always sorts into **12 trios** — that's the almanac.
+A trio is **three cards with three signs between them, and each sign is there twice**. For example:
+
+- the Moon and Leaf card
+- the Leaf and Wave card
+- the Wave and Moon card
+
+Count both sides of each card, not only the side on top.
+
+**Any two cards that share a sign need one particular card to finish them.** Say you have Moon and Leaf, and Moon and Wave. The third card has to be Leaf and Wave, and there's only one of those in the deck. It's in the Leaf column, in the Wave column, or in a trio you've already made.
 
 ## How to play
 
-Rearrange cards freely — sliding and regrouping costs nothing. Examine any card freely — **return it exactly as found** (same face, same rotation). When you need a card's *other* face in a trio, **flip it and set it down sideways** (rotated 90°). Sideways cards stay sideways; that's the mark of a flip. Change your mind? Flip it back and straighten it — no harm done, only the final state counts.
+There are no turns and nothing is secret. Look at the other side of any card whenever you like, but **always put it back with the same side up**.
 
-**Forming trios:** when three cards make a valid trio, push them together and slide the group to the edge of the spread — your growing almanac row. Set-aside trios are **never locked**: pull one apart and return its cards to the spread whenever you like. (You will. The third trio you set aside is often the one strangling the last three.)
+- **Make a trio** by sliding its three cards out of their columns and up into the space above. Overlap them, and set your trios out in rows of three.
+- **Break up a trio** whenever you like. Put each card back in the column of the sign it's showing.
 
-You're done when you **declare the trial complete**: all 36 cards sit in 12 valid trios, each showing three different symbols.
+So a card is only ever in one of two places: in its column or in a trio.
 
-**Your score is the number of sideways cards.** Lower is better.
+**You win when every card is in a trio** and the columns are empty.
 
-A useful theorem while you work: any trio you've chosen is either already perfect as dealt, or fixable by flipping **exactly one** of its three cards — never two. If you're flipping twice inside one trio, there's a better trio.
+**You will get stuck.** Sooner or later there'll be cards left over and no trio to make from them. That doesn't mean the deal is bad, because every deal can be finished. It means that some of your trios need to go. Break up two or three of them and try something different.
 
-## Tiers
+## The expert game: bright trios
 
-| Sideways cards | Result |
-|---|---|
-| ≤ 4 | **Master of the Almanac** |
-| 5 | Gold |
-| 6–7 | Silver |
-| 8–9 | Bronze |
-| 10+ | The almanac kept its secret |
+Finishing gets easier once you've done it a few times. Then it's time to care about which sides are up.
 
-*Honesty note: the perfect deal barely exists — across thousands of simulated shuffles the true optimum averaged just over 5 flips, and no deal allowed zero. Master tier means you matched a computer searching all 840 possible almanacs roughly one deal in three.*
+A trio is **bright** if its three top sides show **three different signs**. If two of the top sides are the same, it's still a trio, but it isn't bright.
 
-## Modes
+| The three cards | Top sides | Bright? |
+|---|---|---|
+| Moon and Leaf, Leaf and Wave, Wave and Moon | Moon, Leaf, Wave | Yes |
+| Moon and Leaf, Leaf and Wave, Wave and Moon | Moon, Leaf, Moon | No |
 
-### Solo
-As above. For a pure no-luck challenge, **replay the same deal**: the sideways cards mark exactly what you changed, so you can restore the original deal perfectly (flip each sideways card back and straighten it) and try to beat yourself.
+Play as before, and **never turn a card over for good**. When every card is in a trio, count the bright ones. **That's your score.** There's nothing to keep track of while you play.
 
-### Duel (2 players, zero luck)
-Deal once. Player 1 solves while Player 2 watches (or times them); record the flip count, **restore the deal** using the sideways markers, and swap. Lower flip count wins. Identical information, identical deal — the purest skill contest in the collection.
+| Whole deck (12 trios) | Seven signs (7 trios) | How you did |
+|---|---|---|
+| 3 or fewer | 1 or fewer | About what you'd get without trying |
+| 4 | 2 | You're getting there |
+| 5 or 6 | 3 | Good |
+| 7 or more | 4 or more | Excellent |
 
-### Round the Table (co-op, 2–5)
-One shared spread, table talk open, but flips are rationed: the table has a shared budget of **6 flips** (5 for veterans). Make the almanac or bust. A relaxed puzzle-night mode.
+Some deals are kinder than others. With the whole deck, the best possible score is usually 6, 7 or 8, so don't expect twelve.
 
-### First Trial (tutorial, one play)
-The collection's reference card prints **one** almanac — 12 trios in 4 "seasons" of 3, each season using all nine symbols once. Sort the deal into *exactly those* printed trios, flipping where needed. There's nothing to search for, so it isn't the real game — but ten minutes with the printed almanac teaches the trio shape, the one-flip law, and why the real game is about *choosing* almanacs: the printed one will cost you around 9 flips, and the freedom of all 840 is how you get to 5.
+## Playing with other people
 
-## Strategy notes (read after your first trial)
+**Together.** Work on the same cards and talk as much as you like. In the expert game, try for 6 bright trios with the whole deck.
 
-- **Hunt rings, not pairs.** Two cards showing Crown and Moon tempt you to find "the Key cards" — but the question is whether Moon/Key and Key/Crown are *showing* Moon-Key-Crown's ring already. Read what's dealt before imagining what could be.
-- **Perfect trios first, but loosely.** Locking the dealt-perfect rings early feels great and is usually right — but the deck has 840 different almanacs, and the third perfect trio you lock can strand the rest. If your last few trios all need flips, unpick one early lock.
-- **One flip per trio is the law.** Count your planned flips as planned trios-needing-help. Five problem trios = five flips. The skill is choosing the almanac with the fewest problems, not fixing problems cheaply.
-- **Symbols appear on 8 cards each.** A symbol showing far more or less than 4 times in the deal is where your problem trios will cluster — start your search there.
+**Against each other (2 players, expert game).** You both play the same deal.
+
+1. Deal the columns. One of you plays while the other stays away, so as not to see the answer.
+2. Write down the score. Put every card back in the column of the sign it's showing.
+3. The other player plays the same cards. **Most bright trios wins.** If you tie, share the win.
+
+It works because nobody turns a card over, so the deal stays the same. Agree a time limit first if you don't want to wait long.
 
 ---
 
-*Design v1.1 — score tiers set by exact computer search of all 840 almanacs over thousands of deals; see `TWELVE_TRIALS_design_analysis.md`. Designed under the OUROBOROS post-mortem rules: open information, no hidden-face memory, luck answerable by replay. v1.1 (designer review): flip marker changed to sideways rotation, trio set-aside made explicit, printed-almanac tutorial added.*
+## Questions that come up
+
+**I turned a card over by mistake, and I can't remember which way up it was.** Carry on. It makes no difference to finishing the puzzle. In the expert game, it only makes your deal a little different. If you're playing against each other, leave it that way for both players.
+
+**All three top sides are different. Is it a trio?** Not always. Check the undersides too. A trio has only three signs on it, counting both sides.
+
+**The top sides aren't all different. Is it still a trio?** Yes, if there are three signs between the three cards. It just isn't bright.
+
+**Can the deal be impossible?** Not to finish. In the expert game, some deals can't give you a high score.
+
+**Can I play with eight signs?** No. The cards don't divide into trios. It works with seven or nine.
+
+## Tips (read after your first game)
+
+- **Don't blame the last trio.** The problem is usually one you made much earlier.
+- **If you like things tidy,** put each column in order of the signs underneath. It makes cards quicker to find.
+- **There's a pattern in the finished puzzle.** Once you've won with the whole deck, look for groups of trios that go together. Finding it is half the fun, so we won't spoil it here.
+- **In the expert game, finish first.** Then look at the trios that aren't bright, and see whether two or three of them can be rebuilt.
+
+---
+
+## Designer notes
+
+> **State: Rough edges.** Rules v1.2, December 2026. Played once, in June 2026, under the old rules. See [TWELVE_TRIALS_playtest_01.md](TWELVE_TRIALS_playtest_01.md).
+
+**Spoiler warning:** the notes below give away how to finish the puzzle every time.
+
+### What changed in v1.2
+
+- **Finishing is now the standard game.** At the first table, the player gave up counting flips and just tried to finish, and enjoyed it.
+- **Nobody counts flips any more, and nothing marks a flipped card.** The expert game counts bright trios at the end instead. It's the old score the other way round. A trio that isn't bright always needed exactly one flip, so bright trios = 12 minus the old flip count. So 7 flips, the old limit for Silver, is the same as 5 bright trios.
+- **Cards never get turned over for good.** That's why a card always has a column to go back to, and why two players can play the same deal without marking anything.
+- **Columns replace the 6 × 6 spread,** to stop cards drifting between piles.
+- **Seven signs is the recommended first game.** It uses 21 cards and less table.
+- The *First Trial* tutorial is gone. It asked for a printed answer sheet that isn't in the box, and it gave the pattern away.
+
+### What the simulation says
+
+From [twelve_trials_sim.py](twelve_trials_sim.py):
+
+- **Finishing is hard at first, but never hopeless.** Somebody who takes trios as they see them finishes the whole deck first time in about 3% of games, and usually gets stuck with nine or ten made. Breaking up three trios each time they're stuck gets them there after about 10 dead ends. With seven signs, they finish first time in 28% of games.
+- **The deal makes no difference to finishing.** Which side is up doesn't matter to what counts as a trio, so it's the same puzzle every time. And there's a method that never fails: make trios in sets of three that use all nine signs once each. In 20,000 tries it never got stuck. The first player found this at the table. After that, finishing is routine, and the expert game is the one worth replaying.
+- **The expert game does depend on the deal, and on the player.** Finishing without looking at the top sides gives 3 bright trios on average. Taking bright trios first gives 5.5. The best possible is 6.8 on average, and was between 6 and 8 in about three deals out of four.
+
+These are computer players. Nobody has measured what people score, or how long they take.
+
+### One finished puzzle
+
+Put the nine signs in a square:
+
+| | | |
+|---|---|---|
+| Moon | Leaf | Wave |
+| Flame | Eye | Mask |
+| Key | Star | Crown |
+
+The twelve trios are its three rows, its three columns and its six diagonals. The diagonals wrap round from one edge to the other: Moon, Eye, Crown · Leaf, Mask, Key · Wave, Flame, Star · Wave, Eye, Key · Leaf, Flame, Crown · Moon, Mask, Star.
+
+Swapping signs in the square gives a different answer. There are 840 in all, and every one of them is a square like this. In the expert game, the skill is finding a square that suits your deal.
+
+### Why it belongs to this deck
+
+Every pair of signs is on exactly one card. That's what makes the third card of a trio certain, and it's why the whole deck can be sorted into trios at all. It works with seven or nine signs, and not with eight.
+
+### Open playtest questions
+
+1. Do the columns stop the cards spreading everywhere?
+2. Do people put cards back the same way up without having to think about it?
+3. Is getting stuck fun, or does it feel like a punishment?
+4. How many games does it take to find the pattern, and do people still want to play afterwards?
+5. What do people score in the expert game, and is 5 really a good score?
+6. How long does it take with seven signs, and with the whole deck?

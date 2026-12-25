@@ -41,7 +41,7 @@ This is the complete roster. Player counts are exact: `3, 4, 6` does not imply f
 | Game | State | Players | Time | Physically played? | Next step |
 |---|---|---:|---:|:---:|---|
 | [BLIGHT](Blight/BLIGHT_rulebook.md) | **Proven** | 3, 4, 6 | ~25 min | Yes | Full match at 4P. |
-| [TWELVE TRIALS](Twelve%20Trials/TWELVE_TRIALS_rulebook.md) | **Rough edges** | 1, 2, 3 | ~15 min | Yes | Retest tracking and table footprint. |
+| [TWELVE TRIALS](Twelve%20Trials/TWELVE_TRIALS_rulebook.md) | **Rough edges** | 1, 2, 3 | 15–30 min | Yes | Test rules v1.2: seven signs, then the whole deck, then bright trios. |
 | [THE ORRERY](The%20Orrery/ORRERY_rulebook.md) | **Rough edges** | 1, 2, 3 | 15–25 min | Yes | Test random deals with rules v0.3: seven signs first, then the full deck. |
 | [TRIGON](Trigon/TRIGON_rulebook.md) | **Rough edges** | 2, 3, 4 | 15–25 min | Yes | Retest the fixed grid and reference aid. |
 | [WILDFIRE](Wildfire/WILDFIRE_rulebook.md) | **Rough edges** | 3–6 | ~10 min | Yes | Table-test v1.2 — two piles, no chaining, Mirror. |
@@ -120,13 +120,13 @@ A game for a shelf, not a session: the 6×6 field *is* the save file — turn pa
 
 Each of these shows a one-line **Known issue** on [games.html](games.html) and at the top of its rules.
 
-**TWELVE TRIALS** [Twelve Trials/](Twelve%20Trials) · 1–2 (+3P co-op) · ~15 min · **Rough edges** · `physically played`
+**TWELVE TRIALS** [Twelve Trials/](Twelve%20Trials) · 1, 2, 3 · 15–30 min · **Rough edges** · `physically played` · `rules v1.2`
 
-Open-information puzzle. The 36-card deck hides 840 different "almanacs" — ways of sorting all cards into 12 perfect symbol-trios. Find the best one; your score is how few flips it costs to make the deal match it. Exact solver average: 5.3 flips; unoptimised average: 9 flips. Tiers set accordingly.
+Open-information puzzle. Sort all 36 cards into 12 trios (three cards that share three signs); there are 840 ways to do it. Since rules v1.2, finishing is the standard game. The expert game counts **bright** trios at the end, those showing three different signs. Cards are never turned over for good, so nothing has to be tracked. Bright trios = 12 minus the old flip count: about 3 without trying, 5.5 for taking bright trios first, 6.7 at best on average. Taking trios as they come finishes first time in only 3% of simulated games. The deal makes no difference to finishing, and working in sets of three trios that use all nine signs always finishes, so the expert game carries the replay value. Seven signs (21 cards, 7 trios) is the recommended first game.
 
-*First table test (June 2026):* Solo and open-table 2P co-op. The puzzle is engaging and the almanac's season structure surfaced as a genuine discovery moment. Two handling bugs: (1) sideways-orientation flip-tracking doesn't survive constant card regrouping — cards move too much between staging groups for orientation to stay reliable; (2) the game sprawls across the table. The player stopped counting flips mid-session to focus on completion difficulty. Verdict: **iterate** — needs an alternative flip-tracking method and a workspace convention. See [TWELVE_TRIALS_playtest_01.md](Twelve%20Trials/TWELVE_TRIALS_playtest_01.md).
+*First table test (June 2026):* Solo and open-table 2P co-op. The puzzle is engaging and the almanac's season structure surfaced as a genuine discovery moment. Two handling bugs: (1) sideways-orientation flip-tracking doesn't survive constant card regrouping — cards move too much between staging groups for orientation to stay reliable; (2) the game sprawls across the table. The player stopped counting flips mid-session to focus on completion difficulty. Verdict: **iterate**. Rules v1.2 answers both with bright trios and columns, untested so far. See [TWELVE_TRIALS_playtest_01.md](Twelve%20Trials/TWELVE_TRIALS_playtest_01.md).
 
-*Outstanding questions: does a thoughtful solve land near 7 flips (untested — flip-counting was abandoned)? What tracking method replaces sideways orientation? Does a "completion mode" (no scoring, just solve) have value as a learning variant?*
+*Outstanding questions: do the columns stop the sprawl? How soon do people find the pattern, and do they still want to play afterwards? What do people score in bright trios?*
 
 **THE ORRERY** [The Orrery/](The%20Orrery) · 1–3 · ~15–25 min · Solo/co-op sorting puzzle · **Rough edges** · `physically played`
 
