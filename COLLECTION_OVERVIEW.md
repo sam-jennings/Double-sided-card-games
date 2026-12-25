@@ -12,7 +12,7 @@ For detailed, combinable filters in Obsidian, open [Game Catalog](GAME_CATALOG.m
 
 ## At a glance
 
-**37 games:** 3 Proven · 10 Rough edges · 12 Untested · 11 In the workshop · 1 Shelved.
+**38 games:** 3 Proven · 10 Rough edges · 13 Untested · 11 In the workshop · 1 Shelved.
 
 **13 have been physically played:** BLIGHT, SILK CUT, TWELVE TRIALS, THE ORRERY, TRIGON, WILDFIRE, GLEAN, CROSSROADS, JANUS, OUROBOROS, CAIRN, HINGE, DEADLOCK.
 
@@ -42,7 +42,7 @@ This is the complete roster. Player counts are exact: `3, 4, 6` does not imply f
 |---|---|---:|---:|:---:|---|
 | [BLIGHT](Blight/BLIGHT_rulebook.md) | **Proven** | 3, 4, 6 | ~25 min | Yes | Full match at 4P. |
 | [TWELVE TRIALS](Twelve%20Trials/TWELVE_TRIALS_rulebook.md) | **Rough edges** | 1, 2, 3 | ~15 min | Yes | Retest tracking and table footprint. |
-| [THE ORRERY](The%20Orrery/ORRERY_rulebook.md) | **Rough edges** | 1, 2, 3 | 15–25 min | Yes | Test a random full deal. |
+| [THE ORRERY](The%20Orrery/ORRERY_rulebook.md) | **Rough edges** | 1, 2, 3 | 15–25 min | Yes | Test random deals with rules v0.3: seven signs first, then the full deck. |
 | [TRIGON](Trigon/TRIGON_rulebook.md) | **Rough edges** | 2, 3, 4 | 15–25 min | Yes | Retest the fixed grid and reference aid. |
 | [WILDFIRE](Wildfire/WILDFIRE_rulebook.md) | **Rough edges** | 3–6 | ~10 min | Yes | Table-test v1.2 — two piles, no chaining, Mirror. |
 | [GLEAN](Glean/GLEAN_rulebook.md) | **Rough edges** | 3, 4, 6 | ~20 min | Yes | Test majority scoring. |
@@ -75,6 +75,7 @@ This is the complete roster. Player counts are exact: `3, 4, 6` does not imply f
 | [COVENANT](Covenant/COVENANT_rulebook.md) | **Untested** | 1–4 | ~15 min/chapter | No | Run solo playtest plan 01: does the wash hide the strangers, and is card stewardship a felt decision? |
 | [CARAVAN](Caravan/CARAVAN_rulebook.md) | **Untested** | 2, 3, 4 | ~15 min | No | Table it at 3P and settle whether packing for a named neighbour changes what you pack. |
 | [LODGE](Lodge/LODGE_rulebook.md) | **Untested** | 2, 3, 4 | 15–25 min | No | First 2P table test: is the Star's Turn fair or cruel, and is a round too short? |
+| [PRETENDER](Pretender/PRETENDER_rulebook.md) | **Untested** | 3, 4, 5 | 20–40 min | No | First 4P table test: does having to attack feel tense or unfair, and does anyone put a low side up? |
 | [AFTERIMAGE](Afterimage/AFTERIMAGE_rulebook.md) | **Untested** | 2, 3, 4 | 10–15 min | No | First 2P table test: does recall beat guessing, and does counting feel fun or like homework? |
 | [THE UNPLAYED PAIR](The%20Unplayed%20Pair/UNPLAYED_PAIR_rulebook.md) | **Shelved** | 3–5 | ~25 min | No | Keep as a design record. |
 
@@ -128,7 +129,7 @@ Open-information puzzle. The 36-card deck hides 840 different "almanacs" — way
 
 **THE ORRERY** [The Orrery/](The%20Orrery) · 1–3 · ~15–25 min · Solo/co-op sorting puzzle · **Rough edges** · `physically played`
 
-Open-information orbit puzzle. Sort the full 36-card deck into four orbits of 9 cards, each showing all 9 symbols once on its visible faces and all 9 once on its hidden faces. Move cards freely; every flip costs 1 point. The sky debt (over-shown symbols vs. target count of 4) gives an exact lower bound per deal. Sibling to TWELVE TRIALS via a different decomposition (4 permutation orbits vs. 12 triangles).
+Open-information orbit puzzle. Sort the full 36-card deck into four orbits of 9 cards, each showing all 9 symbols once on its visible faces and all 9 once on its hidden faces. Since rules v0.3 it has two steps: flip cards until every sign shows equally often (each flip costs 1 point), then sort without flipping, which is always possible. Seven signs (21 cards, three orbits) is the recommended first game. The sky debt (over-shown symbols vs. the target count) gives a lower bound per deal, met exactly in about 87% of 4,000 simulated deals. Sibling to TWELVE TRIALS via a different decomposition (4 permutation orbits vs. 12 triangles).
 
 *First table test (June 2026):* Tested the 7-symbol Apprentice version solo with a pre-balanced deal (sky debt 0, isolating the grouping puzzle). The standard puzzle was genuinely challenging and satisfying. Key finding: the word "orbit" misled the player into expecting a single continuous cycle (Clockmaker), when a valid standard solution can contain split cycles. The player solved standard Orrery but could not solve Clockmaker at the table. Open information handled perfectly. Verdict: **iterate** — fix terminology, keep Clockmaker as prestige variant only, then test with random deals. See [ORRERY_playtest_01.md](The%20Orrery/ORRERY_playtest_01.md).
 
@@ -216,9 +217,9 @@ Heads-up betting bluff. Both players commit a duel card — the face you *show* 
 
 *Test focus: fold frequency; cold-read timing; whether acting last reads as the advantage it is.*
 
-**ICARUS** [Icarus/](Icarus) · 2–4 · ~10–15 min · Push-your-luck · **Untested** · `v0.1, sim-certified floor`
+**ICARUS** [Icarus/](Icarus) · 2–4 · ~10–15 min · Push-your-luck · **Untested** · `v0.2, sim-certified floor (v0.1 scoring)`
 
-Flip cards from your personal tower to build a row of distinct signs; a repeat sign and you **fall**, losing the row. Land to bank it and pay a **toll** (burn your next top card); a banked row of 4+ **soars** (laid sideways) for double. The backless deck shows half of every gamble — your tower's top face is always public — and the public registry (every pair once, 8 cards per sign) makes the bust odds exactly countable. Floor sim (~50k games): terminates, no stalls, skill gap **1.55–1.61×** (2/3/4P); the toll and the soar are both load-bearing (without them, graze-and-bank dominates), producing a bimodal "land at 2 or reach for 4" arc. The collection's first push-your-luck game and a ~10-minute filler. See [ICARUS_design_analysis.md](Icarus/ICARUS_design_analysis.md).
+Flip cards from your personal tower to build a row of distinct signs; a repeat sign and you **fall**, losing the row. Land to bank it and pay a **toll** (burn your next top card). Since rules v0.2 a banked row of 3 or 4 scores double and 5+ scores triple; v0.1 doubled 4+, which made “always go to four” nearly optimal. The backless deck shows half of every gamble — your tower's top face is always public — and the public registry (every pair once, 8 cards per sign) makes the bust odds exactly countable. Floor sim (~50k games): terminates, no stalls, skill gap **1.55–1.61×** (2/3/4P); the toll and the soar are both load-bearing (without them, graze-and-bank dominates), producing a bimodal "land at 2 or reach for 4" arc. The collection's first push-your-luck game and a ~10-minute filler. See [ICARUS_design_analysis.md](Icarus/ICARUS_design_analysis.md).
 
 *First table questions: is the counting delicious or homework? Is the k=3 reach-for-the-soar moment as tense as the bimodal curve implies? Do waiting players read the Fallen field or switch off? Does the later-seat registry edge show up?*
 
@@ -254,13 +255,19 @@ Floor-certified over ~4,200 games at 2/3/4P: **zero flow failures**, seats fair 
 
 *First table questions: does packing for one named neighbour actually change what you pack, or is the road decoration? Does simultaneous play feel social, or like three or four solitaires with no downtime? Is being unable to retaliate interesting or annoying? Is three rounds at 4P a game or a fragment?*
 
-**LODGE** [Lodge/](Lodge) · 2–4 · ~15–25 min · Memory / swap-and-knock · **Untested** · `v0.2, vetted · floor sim at 2/3/4P (135k games)`
+**LODGE** [Lodge/](Lodge) · 2–4 · ~15–25 min · Memory / swap-and-knock · **Untested** · `v0.3, vetted · floor sim at 2/3/4P (135k games)`
 
 Beverbende (Beaver Gang) for the backless deck. Four cards in front of you; only the **pressed** faces score, and you start knowing just your two end cards. Draw from the stock (whose top face is always public) or the pond, keep a card by choosing which face to press, or discard it for a power: **Eye** peeks, **Mask** blind-swaps with a rival, **Star** turns any lodge card over so its *shown* face becomes the score. Knock to end the round; lowest total wins. The collection's most familiar entry into the flagged **deliberate-memory** gap, with no large hand to hold. See [LODGE_rulebook.md](Lodge/LODGE_rulebook.md).
 
-*Floor sim at 2/3/4P (135,000 games, November 2026):* no stalls at any count; skilled rounds end by knock after ~2–2.5 turns each, so the stock never runs out; one skilled bot wins 96 / 91 / 87% of rounds against random (~1.9× on score); knocking early is not dominant; ~0.9–1.6 powers per round, so the power-card share doesn't swamp memory. First-seat edge is largest at 2P (58/42) and evened out by the rotating match. *v0.2 vetting:* three clarifications, no new rules: only one knock per round; discarding a stock card turned over makes it fully known; pressing the face the table saw on the stock is public.
+*Floor sim at 2/3/4P (135,000 games, November 2026):* no stalls at any count; skilled rounds end by knock after ~2–2.5 turns each, so the stock never runs out; one skilled bot wins 96 / 91 / 87% of rounds against random (~1.9× on score); knocking early is not dominant; ~0.9–1.6 powers per round, so the power-card share doesn't swamp memory. First-seat edge is largest at 2P (58/42) and evened out by the rotating match. *v0.2 vetting:* three clarifications, no new rules (v0.3 then set four rounds at 2P): only one knock per round; discarding a stock card turned over makes it fully known; pressing the face the table saw on the stock is public.
 
 *First table questions: is a ~2-turns-each round a sprint or too short? Is the Turn a memorable threat or a cruel swing? Does anyone use the shown faces and the pair registry to read a rival's lodge, or is it Beverbende with extra steps? Does the 2P first-seat edge show over a match? Plan: [LODGE_playtest_plan_01.md](Lodge/LODGE_playtest_plan_01.md).*
+
+**PRETENDER** [Pretender/](Pretender) · 3–5 · ~10 min a round, first to two · Bluffing / elimination · **Untested** · `v0.3, simple sims`
+
+A Coup-like with no roles or coins. The side you show is a card's shield and the side you hide is its blade. Strike by claiming a hidden number that beats the shield you attack; anyone may call "Liar". A believed truth is a liability, because the next player can unmask it. Added to the collection on 25 December 2026 from the project files. See [PRETENDER_rulebook.md](Pretender/PRETENDER_rulebook.md).
+
+*First table questions: does having to attack every turn feel tense, or like forced self-harm? Does the table remember what spent cards claimed? Does everyone simply put the high side up?*
 
 **COVENANT** [Covenant/](Covenant) · 1–4 · ~15 min/chapter · Solo campaign / deduction · **Untested** · `v0.1 rulebook, sim-validated (~145k hearings) · chapter one solved exactly`
 
@@ -420,7 +427,7 @@ The OUROBOROS episode is retained here as the worked example of confronting-then
 | Symbol abilities / grid engine | TRIGON, TURNCOAT |
 | Trick-taking (follow by either face) | GLEAN, BLIGHT |
 | Open / perfect information | TWELVE TRIALS, THE ORRERY |
-| Hidden information | JANUS, FORKED TONGUE, FACE VALUE, SLEEPER, SILK CUT, CARAVAN, ICARUS, BRAVADO, LODGE, CROSSROADS (hand only, v1.2) |
+| Hidden information | JANUS, FORKED TONGUE, FACE VALUE, SLEEPER, SILK CUT, CARAVAN, ICARUS, BRAVADO, LODGE, PRETENDER, CROSSROADS (hand only, v1.2) |
 | Deliberate hidden-face memory | STRATA (concept), LODGE, AFTERIMAGE |
 | Sign rank (the pip) as the engine | BLIGHT, GLEAN, FACE VALUE, SILK CUT, CARAVAN, ICARUS, BRAVADO |
 | One card, two audiences (asymmetric split) | JANUS (held fan), BRAVADO (single presented card) |
@@ -443,6 +450,7 @@ The OUROBOROS episode is retained here as the worked example of confronting-then
 | **CONCORD** | **4 generic counters** — 2 per player, from the shared kit |
 | **BRAVADO** | **An opaque bag** (or the box base, house-kit container, [DECK_CONVENTIONS](Project/Deck/DECK_CONVENTIONS.md) rung 4) + **round-win counters** from the shared kit. The second game to need rung 4, which was previously load-bearing for JANUS alone |
 | **THE ORRERY** | none required — paper *optional* for scoring ("helps, but is not necessary") |
+| **PRETENDER** | **An opaque bag** (or the box base), as in BRAVADO |
 | WILDFIRE · TWELVE TRIALS · TURNCOAT · TRIGON · THE UNPLAYED PAIR · BLIGHT · GLEAN · FACE VALUE · OUROBOROS · FORKED TONGUE · CROSSROADS · CAIRN · RELAY · SILK CUT · CARAVAN · ICARUS · LODGE | **none — deck only** |
 
 ### The component policy this reveals

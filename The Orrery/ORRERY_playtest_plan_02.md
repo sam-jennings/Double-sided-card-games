@@ -1,5 +1,7 @@
 # THE ORRERY — Playtest Plan 02
 
+> **Rules changed since this plan (v0.3, December 2026).** Flips now all happen in step 1, before sorting, and the Gold, Silver and Bronze ratings are gone. A flip tally is no longer needed while sorting.
+
 *Pairs with the forthcoming `ORRERY_playtest_02.md`. Written per `.kiro/steering/playtesting.md`. Hypotheses come from the revised first-table questions in [ORRERY_playtest_01.md](ORRERY_playtest_01.md), the open questions at the end of [ORRERY_rulebook.md](ORRERY_rulebook.md), and tasks 2–3 in [ORRERY_tasks.md](ORRERY_tasks.md). Numbered 02 to pair with the second session's report.*
 
 ## Open before the session

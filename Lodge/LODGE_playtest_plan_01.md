@@ -1,5 +1,7 @@
 # LODGE — Playtest Plan 01
 
+> **Rules changed since this plan (v0.3, December 2026).** A two-player game is now four rounds, not two.
+
 *Pairs with the forthcoming `LODGE_playtest_01.md`. Written per `.kiro/steering/playtesting.md`. The hypotheses come from the game record's `next_step`, the rulebook's four open questions for the first table, and its 2/3/4P floor sim (design notes in [LODGE_rulebook.md](LODGE_rulebook.md)).*
 
 ## Open before the session

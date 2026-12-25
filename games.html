@@ -344,7 +344,7 @@ const GAMES = [
     ]
   },
   {
-    id: 'orrery', name: 'THE ORRERY', tag: 'Solo · Puzzle', pair: ['Star', 'Eye'],
+    id: 'orrery', name: 'THE ORRERY', pictures: true, tag: 'Solo · Puzzle', pair: ['Star', 'Eye'],
     players: '1–3', pmin: 1, pmax: 3, time: 20, timeLabel: '15–25 min', weight: 'Medium',
     supported: [1, 2, 3], played: true,
     state: 'Rough edges', stage: 'Rough edges · physically played, fixes queued',
@@ -353,9 +353,9 @@ const GAMES = [
     tagline: 'Sort the deck into four balanced orbits.',
     idea: 'An open-information sorting puzzle. Sort the full 36-card deck into four orbits of nine, each orbit showing all nine signs once on its visible faces and all nine once on its hidden faces.',
     plays: [
-      'Deal the 36 cards and group them into four orbits of nine.',
-      'Move and flip cards freely; every flip costs one point.',
-      'The “sky debt” of over-shown signs sets an exact lower bound for the deal.'
+      'Turn over a few cards until every sign shows equally often. Each flip counts against your score.',
+      'Then sort the cards into orbits, without turning over any more.',
+      'Start with seven signs and 21 cards, in three orbits. The whole deck makes four orbits of nine.'
     ]
   },
   {
@@ -553,12 +553,12 @@ const GAMES = [
     ]
   },
   {
-    id: 'lodge', name: 'LODGE', tag: 'Memory', pair: ['Moon', 'Eye'],
+    id: 'lodge', name: 'LODGE', pictures: true, tag: 'Memory', pair: ['Moon', 'Eye'],
     players: '2, 3, 4', pmin: 2, pmax: 4, time: 20, timeLabel: '15–25 min', weight: 'Light',
     supported: [2, 3, 4], played: false,
-    state: 'Untested', stage: 'Untested · rules v0.2, vetted, floor sim at 2–4 players',
+    state: 'Untested', stage: 'Untested · rules v0.3, vetted, floor sim at 2–4 players',
     note: 'Rules not yet reviewed by the designer',
-    deck: 'Full 36 · deck only', rulebook: 'Lodge/LODGE_rulebook.md',
+    deck: 'All 36 cards · paper and a pencil', rulebook: 'Lodge/LODGE_rulebook.md',
     tagline: 'What is under your lodge counts against you.',
     idea: 'Beverbende (Beaver Gang) for a deck with no backs. Four cards sit in front of you; everyone sees the faces on top, but only the faces pressed to the table score, and you start knowing just two of them. Swap, peek and steal to carry the lightest load when someone knocks.',
     plays: [
@@ -624,7 +624,7 @@ const GAMES = [
     ]
   },
   {
-    id: 'icarus', name: 'ICARUS', tag: 'Push-your-luck', pair: ['Flame', 'Star'],
+    id: 'icarus', name: 'ICARUS', pictures: true, tag: 'Push-your-luck', pair: ['Flame', 'Star'],
     players: '2–4', pmin: 2, pmax: 4, time: 12, timeLabel: '10–15 min', weight: 'Light',
     supported: [2, 3, 4], played: false,
     state: 'Untested', stage: 'Untested · sim-certified floor',
@@ -634,8 +634,8 @@ const GAMES = [
     idea: 'A push-your-luck climb. Flip cards off your own tower to build a flight; repeat a face-up sign and you fall, losing the row. The deck shows half of every gamble, and the public record makes the bust odds exactly countable.',
     plays: [
       'Flip the top of your tower into your row — repeat a face-up sign and the whole row falls.',
-      'After each safe card, rise again or land to bank the row (and pay a one-card toll).',
-      'A banked flight of four or more soars for double. Count the fallen cards to price your next flip.'
+      'After each safe card, go on, or land to keep the row (and pay a one-card toll).',
+      'A row of three or four scores double, and five or more scores triple. Count the fallen cards to work out your next flip.'
     ]
   },
   {
@@ -666,6 +666,21 @@ const GAMES = [
       'The Caller takes a card from the bag and holds it up: you see one side, they see the other.',
       'Say what you see, hear one word of advice from a rival who knows the truth, then call higher or lower.',
       'Correct calls build a streak up to six. Bank it or push — and the longest banked streak wins the round. First to two rounds wins.'
+    ]
+  },
+  {
+    id: 'pretender', name: 'PRETENDER', pictures: true, tag: 'Bluffing', pair: ['Crown', 'Mask'],
+    players: '3–5', pmin: 3, pmax: 5, time: 30, timeLabel: '20–40 min', weight: 'Light',
+    supported: [3, 4, 5], played: false,
+    state: 'Untested', stage: 'Untested · rules v0.3, simple simulations',
+    note: 'Rules not yet reviewed by the designer',
+    deck: 'All 36 cards · a bag you can’t see into', rulebook: 'Pretender/PRETENDER_rulebook.md', docKind: 'rules',
+    tagline: 'Say what your card is hiding. It doesn’t have to be true.',
+    idea: 'A bluffing game in the spirit of Coup. The side of a card that everyone can see is its shield, and the side it hides is its blade. Attack by saying what number a card is hiding. Lie, and you can be called out on the spot. Tell the truth, and somebody can unmask you later. The last player with any cards wins the round.',
+    plays: [
+      'Attack another player’s card by saying what yours is hiding. The number has to beat the one they’re showing.',
+      'Anyone can call you a liar. Whoever is wrong loses a card.',
+      'Or name what somebody else’s card is hiding. If you’re right, it’s out. First to two rounds wins.'
     ]
   },
   {

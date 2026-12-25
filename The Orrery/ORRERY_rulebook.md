@@ -13,100 +13,101 @@ min_minutes: 15
 max_minutes: 25
 physically_playtested: true
 public_document: "The Orrery/ORRERY_rulebook.md"
-next_step: "Test a random full deal with the revised terminology."
+next_step: "Test random deals with rules v0.3: seven signs first, then the full deck."
 catalog_order: 3
 ---
 # THE ORRERY
 
-*A solo / co-operative sorting puzzle for 1–3 players · ~15–25 minutes · ages 10+*
+*A sorting puzzle to play alone or together · 1, 2 or 3 players · about 15 to 25 minutes · ages 10+*
 
 > **Known issue:** Only played once, solo, on a pre-sorted 7-sign deal. A random deal of the full deck has never been tried at a table.
 
-The sky is wrong. The symbols rise in clumps, vanish from whole circles, and repeat where they should not. Rebuild the machine: four perfect orbits, each carrying every symbol once above and once below. Move cards as much as you like. Every **flip** is the cost.
+**In one minute:** an orrery is a clockwork model of the planets, and yours is broken. Sort the cards into groups called **orbits**. In each orbit, **the top sides show every sign once, and the undersides show every sign once too**. First turn a few cards over so that the signs come out even. Then sort them, without turning over any more.
 
 ---
 
 ## Components
 
-The **36-card** master deck: 9 symbols, every possible pair appearing exactly once.
+- **The deck: 36 cards, 9 signs.** There are no card backs: every card has a different sign on each side. Every possible pair of signs is on exactly one card, so each sign is on 8 cards.
+- Each sign has a fixed number, printed in the corner of the card: **Moon 1 · Leaf 2 · Wave 3 · Flame 4 · Eye 5 · Mask 6 · Key 7 · Star 8 · Crown 9**.
 
-The standard game uses all 9 symbols. The short game uses any 7-symbol sub-deck: remove every card showing either of the other two symbols on either face, leaving 21 cards.
+**Start with seven signs.** Take out every card with a Star or a Crown on either side. That leaves **21 cards**, to sort into **three orbits of seven**. When you're ready for more, use the whole deck: **36 cards**, sorted into **four orbits of nine**.
 
-No tokens are required. Paper helps for scoring, but is not necessary.
-
----
-
-## Core idea
-
-In the 9-symbol game, you are trying to divide the 36 cards into **four orbits** of 9 cards each.
-
-An orbit is correct when:
-
-1. Its **visible faces** show all 9 symbols exactly once.
-2. Its **hidden faces** also contain all 9 symbols exactly once.
-
-That's it. An orbit is a **balanced group** — every symbol appears once above the table, once beneath it, and no card is wasted. The cards within an orbit do not need to connect into a single chain or loop. They may form one cycle, two smaller cycles, or any internal arrangement — the machine doesn't care about the wiring, only that every symbol is present exactly once on each side.
-
-*(If you want a harder challenge where each orbit must form one unbroken loop, see the Clockmaker variant.)*
-
----
+You need a big table.
 
 ## Setup
 
-1. Shuffle thoroughly, flipping random chunks as you shuffle so each card's showing face is randomised.
-2. Spread all 36 cards face-up in a loose pool. This is the **sky**. The face currently showing is that card's **starting face**.
-3. Leave space for four rows of nine cards. These will become the **orbits**.
-4. Optional but recommended: count how many cards currently show each symbol. In the 9-symbol game, each symbol must end the puzzle showing exactly **4** times total, because there will be four orbits and each orbit shows every symbol once. The amount by which over-shown symbols exceed 4 is the deal's **sky debt** — a lower bound on the number of flips this deal can possibly need.
+1. **Shuffle.** Turn random clumps of cards over as you go, so that both sides get mixed.
+2. **Lay all the cards out** so you can see them. Don't turn any over yet.
 
-Example: if the visible counts are `6, 5, 5, 4, 4, 4, 3, 3, 2`, the excess over 4 is `2 + 1 + 1 = 4`. The sky debt is 4. You cannot solve this deal in fewer than 4 flips.
+Nothing is secret and there are no turns. Pick up any card and look at its other side whenever you like, but put it back the same way up. If there are two or three of you, work it out together.
 
-**Open-information rule:** any player may pick up any card at any time, inspect both faces, and return it to the same showing face. Inspection is free. Changing which face is showing is a flip and must be counted.
+## Step 1: Even out the signs
 
----
+**Count how many times each sign is showing.** You want every sign to show **3 times** with seven signs, or **4 times** with the whole deck.
 
-## How to play
+At first, some signs will show too often and others not often enough. Fix that by **turning cards over**. Look for a card showing a sign you have too many of, with a sign you need on its other side.
 
-There are no turns.
+**Count your flips out loud.** Try to use as few as you can.
 
-- Move cards freely between the sky and the four orbit rows.
-- Reorder cards within an orbit freely; left-to-right order has no meaning in the base game.
-- Inspect both faces of any card freely, as long as you return it with the same face showing.
-- Whenever you turn a card over so its other face shows, count **1 flip**.
+> **What's a good score?** Add up all the extras. If Moon is showing twice too often and Key once too often, that's 3, so you need at least 3 flips. Most deals can be done in exactly that many. Some need one more, and a very few need two.
 
-Your aim is to arrange all cards into four complete orbits while spending as few flips as possible.
+## Step 2: Sort them into orbits
 
-When you think an orbit is complete, check it:
+**Now stop turning cards over.** You don't need to. Once the signs are even, there's always a way to sort them.
 
-1. The nine visible faces must be nine different symbols.
-2. The nine hidden faces must also be nine different symbols.
+Put the cards into orbits, and move them around as much as you like. An orbit is finished when:
 
-If both are true, the orbit is locked. You may unlock it later if you find a better solution, but any flips already spent still count.
+- **its top sides show every sign once,** and
+- **its undersides show every sign once.**
 
----
+It doesn't matter what order the cards are in.
 
-## Winning and scoring
+**You win when every card is in a finished orbit.** Your score is the number of flips you used in step 1.
 
-You win when all 36 cards are locked into four correct orbits.
-
-Your score is the number of flips you spent.
-
-For a fairer rating, compare your flips to the deal's **sky debt**:
-
-| Result | Calibrated score |
-|---|---:|
-| **Perfect mechanism** | sky debt + 0 |
-| **Gold** | sky debt + 1–2 |
-| **Silver** | sky debt + 3–4 |
-| **Bronze** | sky debt + 5–6 |
-| **The sky turns, grudgingly** | sky debt + 7 or more |
-
-The sky debt is only a lower bound, not a promise. Some deals may require extra flips even with perfect play. That uncertainty is part of the puzzle until an exact solver exists.
-
-For a first untimed game, ignore the rating and just solve the sky. Then replay the same deal and try to cut two flips.
+> **A good way to start.** Make a column for each sign, with all the cards showing that sign in it. Now each **row** is an orbit, and its top sides are right already. To fix the undersides, swap cards **up and down within a column**. That never spoils the top.
 
 ---
 
-## Why it belongs to this deck
+## Questions that come up
+
+**The top sides are all different. Is the orbit finished?** Not yet. Check the undersides as well. It's easy to miss two Moons hiding in the same orbit.
+
+**Do the cards in an orbit have to link up in a circle?** No. "Orbit" is only a name for the group. It just needs every sign once on top and once underneath.
+
+**Can I get stuck?** Not for good. If you've finished one orbit, the cards that are left can always be sorted, so you never have to break it up.
+
+**I turned a card over in step 2.** Turn it back.
+
+**Can I play with six or eight signs?** No. It only works with an odd number.
+
+## Tips (read after your first game)
+
+- **Finish one orbit, then start on the next.** The last two are the easiest, because there's so little left to sort.
+- **Look for the sign that's hardest to place.** If only one card in a column has a Key underneath, it decides where the others go.
+- **If a sign is hiding twice in one row, it's missing from another.** Swap between those two rows.
+
+## Variants
+
+- **Pocket Orrery (a quick lesson).** Use five signs, Moon to Eye. That's 10 cards, sorted into two orbits of five. Each sign should show twice.
+- **Clockmaker (very hard).** Each orbit has to link up into one big loop as well. Start with any card, find the card that shows the sign on its underside, and keep going. You should visit every card in the orbit before you get back to the first one. You may turn cards over whenever you like. Some deals may not be possible.
+- **Silent Observatory.** Play together, but don't name or point at a card that somebody else is holding.
+
+---
+
+## Designer notes
+
+> **State: Rough edges.** Rules v0.3, December 2026. Played once, in June 2026, with seven signs and an already even deal. See [ORRERY_playtest_01.md](ORRERY_playtest_01.md).
+
+### What changed in v0.3
+
+- **The puzzle is now two steps: even out the signs, then sort without flipping.** This isn't a new restriction in practice. Once every sign shows equally often, a solution with no more flips always exists: read each card as an arrow from its top sign to its hidden sign, and every sign then has the same number of arrows in and out, so the cards always split into complete orbits (Kőnig's edge-colouring theorem). The same argument shows that removing a finished orbit always leaves a solvable remainder.
+- **The Gold, Silver and Bronze ratings are gone.** They scored flips above the "sky debt" (the total of the extras). But anyone who evens out first reaches Perfect or Gold every time, however hard they find the sorting. In 4,000 random deals, the fewest flips needed was exactly the sky debt in 87% of 7-sign deals and 86% of 9-sign deals, one more in 13%, and two more in under 1%. It was never higher. The flip count is still there as a small target.
+- **Flips are only counted in step 1,** so nobody has to keep a tally while moving cards around. That was a worry in the plan for the second playtest.
+- **Seven signs is now the recommended first game.** It was the *Apprentice* variant.
+- The emergency almanac has moved here, because it needs flips that step 2 doesn't allow.
+
+### Why it belongs to this deck
 
 Treat each symbol as a point and each card as the unique road between two points. THE ORRERY asks you to orient and sort those roads into four balanced directed systems: in every orbit, each symbol has exactly one visible arrival and one hidden departure.
 
@@ -118,13 +119,9 @@ This is the sibling of TWELVE TRIALS, not a replacement for it:
 - THE ORRERY sorts the deck into four complete **orbits**.
 - Both are open-information flip puzzles.
 - Both turn the all-pairs deck into a search space of possible decompositions.
-- THE ORRERY adds a visible global lower bound — the sky debt — so each deal tells you how many flips are unavoidable before you start.
+- THE ORRERY has a visible lower bound, the sky debt, so each deal tells you how many flips are unavoidable before you start.
 
----
-
-## The emergency almanac
-
-Do not use this while solving unless you are stuck. It proves the full 9-symbol deck can always be divided into four legal orbits.
+### The almanac: one fixed solution for the whole deck
 
 Number the symbols 1–9 by their pips. Each line below is one orbit. Use the card for each adjacent pair, including the final pair that loops back to the start.
 
@@ -139,77 +136,7 @@ To orient an orbit, choose a direction around the line and make each card show t
 
 This almanac gives a legal solution. It is almost never the best solution for the deal in front of you.
 
----
-
-## Edge cases & FAQ
-
-**Can I look at hidden faces without paying a flip?**  
-Yes. This is an open puzzle. Pick up the card, inspect both faces, and put it back exactly as it was. Only changing the showing face costs a flip.
-
-**Do the rows need to be in a specific order?**  
-No. An orbit is just a set of nine cards. Row order is only for readability.
-
-**Can a valid orbit contain split cycles?**  
-Yes. In the standard game, an orbit only needs every symbol once visible and once hidden. If you treat each card as an arrow (visible → hidden), the arrows might form one big loop through all nine symbols, or two smaller loops (say a 4-cycle and a 5-cycle), or even three. All of these are valid standard orbits.
-
-*Example (7-symbol Apprentice):* Suppose an orbit's cards produce the arrows A→F, F→B, B→D, D→A and G→C, C→E, E→G. That's a 4-cycle (A–F–B–D) plus a 3-cycle (G–C–E). Every symbol appears once as a visible face and once as a hidden face — orbit complete.
-
-**If an orbit shows all nine symbols, is it automatically correct?**  
-No. Its hidden faces must also contain all nine symbols. A row can look perfect on top and still have two hidden Moons and no hidden Key.
-
-**Can I flip a card twice?**  
-Yes, but both flips count. In good play this should almost never be necessary.
-
-**Can I move a locked card?**  
-Yes. Locking is only a declaration that the row currently passes. If you later see a better global arrangement, unlock it. The puzzle is cooperative, not procedural.
-
-**Does the 7-symbol game work the same way?**  
-Yes. Use 21 cards and make **three** orbits of 7 cards. Each orbit must show every symbol once and hide every symbol once. The global target is 3 visible cards per symbol, so calculate sky debt against 3 instead of 4.
-
-**Does this work with 6 or 8 symbols?**  
-Not cleanly. The orbit structure wants an odd number of symbols: 5, 7, or 9. Six- and eight-symbol versions need a dummy bye symbol or a different target structure, so they are not part of the standard rules.
-
----
-
-## Strategy notes
-
-- **Balance the sky before sorting too hard.** If one symbol is showing 7 times and another is showing once, no orbit layout can survive. Your first flips should usually reduce visible-count debt.
-- **Build by shortages, not favourites.** A row missing hidden Crown does not need “a Crown card”; it needs a card whose *other* face is Crown while its visible face fills a visible gap in that same row.
-- **Visible perfection is only half a solve.** Four rows can each show all nine symbols while their hidden faces are a mess. Check undersides early, not after everything looks beautiful.
-- **Swap before flipping.** If two orbits each have a duplicate hidden symbol, the answer is often a clean exchange, not another flip.
-- **Use the emergency almanac as a teacher, then stop using it.** It shows what a complete sky looks like, but leaning on it turns the puzzle into bookkeeping instead of search.
-
----
-
-## Variants
-
-### Apprentice Orrery
-
-Use any 7 symbols: 21 cards, three orbits of 7 cards, target count 3 per visible symbol. Faster, less intimidating, and probably the best first play.
-
-### Pocket Orrery
-
-Use any 5 symbols: 10 cards, two orbits of 5 cards, target count 2. This is mostly a teaching exercise; experienced players will solve it quickly.
-
-### Clockmaker (prestige challenge)
-
-A separate, harder puzzle layered on top of a completed standard solve. **Do not attempt Clockmaker until you are comfortable solving the standard game.**
-
-In Clockmaker, a locked orbit must not merely show and hide every symbol once — it must also form **one single cycle** through all symbols.
-
-To test this: treat each card in the orbit as an arrow from its visible symbol to its hidden symbol. Pick any symbol and follow the arrows. A Clockmaker orbit is valid only if you visit every symbol exactly once before returning to the start.
-
-A standard orbit may contain split cycles (a 4-cycle and a 5-cycle, for example). Clockmaker forbids that — every orbit must be one unbroken loop. This is significantly harder than the standard game: converting a valid standard solution into four full cycles is a global rearrangement problem, not a quick tidy-up. Expect to need many more flips, and expect some deals to resist Clockmaker solutions entirely.
-
-**Scoring Clockmaker:** use the same sky-debt-relative tiers, but treat any successful Clockmaker solve as a victory regardless of flip count. The challenge is completion, not optimisation.
-
-### Silent Observatory
-
-Co-op with restricted communication. Players may freely discuss visible counts and public shortages, but may not name a specific card another player is holding or moving. Less efficient, more meditative.
-
----
-
-## Open playtest questions
+### Open playtest questions
 
 *Updated after playtest 01. Questions answered or superseded are struck.*
 
@@ -224,4 +151,4 @@ Co-op with restricted communication. Players may freely discuss visible counts a
 
 ---
 
-*Design v0.2 — terminology clarified after playtest 01: standard orbits explicitly allow split cycles; Clockmaker reframed as a separate prestige challenge. See `ORRERY_playtest_01.md` for the findings that motivated these changes.*
+*Design v0.2 clarified the terminology after playtest 01: standard orbits explicitly allow split cycles, and Clockmaker is a separate prestige challenge. See [ORRERY_playtest_01.md](ORRERY_playtest_01.md).*

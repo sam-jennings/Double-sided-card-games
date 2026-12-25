@@ -7,8 +7,8 @@
 <link rel="preload" href="assets/fonts/Spectral-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/deck.css">
 <style>
-  .tabs { position: relative; display: flex; flex-wrap: wrap; gap: 8px; padding: 22px 0 20px; }
-  .tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border-radius: 999px; background: var(--rim); text-decoration: none; font-weight: 600; font-size: 16px; }
+  .tabs { position: relative; display: flex; flex-wrap: wrap; gap: 7px; padding: 22px 0 20px; }
+  .tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 999px; background: var(--rim); text-decoration: none; font-weight: 600; font-size: 15px; }
   .tabs a:hover { background: var(--line); }
   .tabs a[aria-current] { background: var(--night); color: var(--ivory); }
 
@@ -54,6 +54,16 @@
   .blank { display: flex !important; align-items: center; justify-content: center; aspect-ratio: 62 / 88; border: 3px dashed rgba(255, 255, 255, .6); border-radius: 15.3% / 10.8%; font: 700 48px/1 var(--sans); }
   .duo { display: flex; gap: 34px; } .duo .cards, .cards.row { flex-wrap: nowrap; }
   .duo .c, .cards.row .c { width: 92px; }
+  .cards.four { display: grid; grid-template-columns: repeat(4, minmax(0, 84px)); gap: 12px; } .cards.four .c, .cards.seven .c { width: auto; }
+  .cards.four .tag, .cards.seven .tag { margin-top: 5px; }
+  .cards.seven { display: grid; grid-template-columns: repeat(7, minmax(0, 66px)); gap: 12px 9px; }
+  .zone.line { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; } .zone.line h2 { margin: 0; } .line h2 b { font-size: 24px; }
+  .told { display: flex; align-items: center; justify-content: center; gap: 22px; font-size: 18px; } .told .c { width: 76px; } .told .tag { margin-top: 5px; white-space: nowrap; }
+  .told .says + .says { margin-top: 2px; }
+  .cards.fit { flex-wrap: nowrap; } .cards.fit .c { flex: 0 1 100px; width: auto; min-width: 0; }
+  .c.spent .body { transform: rotate(90deg) scale(.7); }
+  .tally { display: flex; justify-content: space-between; max-width: 520px; } .tally span { display: flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; font-size: 19px; } .tally svg { width: 26px; }
+  .tally .over { background: #F7DC58; color: var(--ink); } .tally .over svg { padding: 3px; border-radius: 50%; background: var(--hue); }
   .key.mid, .zone:has(> .mid) h2 { text-align: center; }
   .sum { font: 700 23px/1.3 var(--sans); text-align: center; }
   .key { font-size: 15px; line-height: 1.45; }
@@ -102,6 +112,11 @@
     .cards.hand { display: grid; grid-template-columns: repeat(6, minmax(0, 54px)); gap: 11px 8px; } .cards.hand .c { width: auto; } .cards.hand .tag { font-size: 13.5px; gap: 2px; } .cards.hand .tag svg { width: 15px; }
     .zones .cards { --w: min(68px, 17.4vw); gap: 10px 8px; } .cards.pile { --w: 40px; gap: 5px; }
     .seats { max-width: 300px; }
+    .picture:has(.line) { gap: 12px; } .picture:has(.seven) { gap: 13px; } .zone:has(.seven) h2 { margin-bottom: 6px; } .seven .c.hot .body { outline-width: 3px; outline-offset: 1px; }
+    .zone.line { grid-template-columns: 44px 1fr; gap: 8px; } .told { font-size: 16.5px; } .told .c { width: 52px; }
+    .cards.four { grid-template-columns: repeat(4, minmax(0, 56px)); gap: 10px; } .cards.four .tag { font-size: 13.5px; }
+    .cards.seven { gap: 9px 6px; } .cards.seven .tag { font-size: 13px; gap: 1px; } .cards.seven .tag svg { width: 14px; }
+    .cards.fit { gap: 8px; } .tally span { gap: 2px; padding: 2px 4px; font-size: 16px; } .tally svg { width: 20px; }
     .duo { gap: 24px; } .duo .cards, .cards.row { gap: 8px; } .duo .c, .cards.row .c { width: min(70px, 18.5vw); } .says { font-size: 17.5px; }
     .zones { gap: 14px; } .piles { gap: 20px; } .piles .cards { gap: 8px; } .piles .c { width: min(88px, 23vw); }
     .board { gap: 2px; } .cell .c { width: 68%; }
@@ -154,10 +169,12 @@ const total = a => a.reduce((x, y) => x + +y, 0);
 /* One card. o: small (simplified art), flip (animates from its other side), dim, hot (yellow outline), tag */
 function card(c, o = {}) {
   const draw = o.small ? miniSvg : cardSvg;
-  return '<span class="c' + (o.flip ? ' flips' : '') + (o.dim ? ' dim' : '') + (o.hot ? ' hot' : '') + '" role="img" aria-label="' + name(c[0]) + ' ' + c[0] + ', with ' + name(c[1]) + ' ' + c[1] + ' on the other side">' +
+  return '<span class="c' + (o.flip ? ' flips' : '') + (o.dim ? ' dim' : '') + (o.hot ? ' hot' : '') + (o.side ? ' spent' : '') + '" role="img" aria-label="' + name(c[0]) + ' ' + c[0] + ', with ' + name(c[1]) + ' ' + c[1] + ' on the other side">' +
     '<span class="body"><span class="turn"><span class="side">' + draw(name(c[0])) + '</span>' + (o.flip ? '<span class="side">' + draw(name(c[1])) + '</span>' : '') + '</span></span>' +
     (o.tag === 'other' ? '<span class="tag">' + signSvg(name(c[1]), SIGN[name(c[1])].midnight, deepHue(HUE)) + c[1] + '</span>' : o.tag ? '<span class="tag">' + o.tag + '</span>' : '') + '</span>';
 }
+/* A row of cards with the player's name beside it */
+const line = (title, html) => zone(title, html).replace('zone', 'zone line');
 const cards = (cls, html) => '<div class="cards ' + cls + '">' + html + '</div>';
 const zone = (title, html) => '<div class="zone"><h2>' + title + '</h2>' + html + '</div>';
 /* A hand, with each card's other side underneath. `pick` lists the cards that can be played or were chosen. */
@@ -448,6 +465,165 @@ const favours = [
   ['Deal again, then add both scores', '<p>Write the scores down and put the counters back. Shuffle the same ten cards and play a second deal, keeping the same signs.</p><p><b>The highest total over both deals wins.</b> With more players you get more cards each, so each deal has more rounds.</p>', () => table(FIVE.map((n, i) => [n, me(i), GIFTS.flat().filter(x => x.kept && (x.to === i || x.from === i)).length + ' points']))]
 ];
 
+/* ================= LODGE ================= */
+const blank = '<span class="c"><span class="body blank" role="img" aria-label="Not known">?</span></span>';
+/* Each lodge card: the side on top, then the side underneath, which is the one that counts. */
+const LODGE = {
+  start: ['72 94 36 58', '81 53 67 29', '74 95 13 68'],
+  /* who, card taken (as it sat on the draw pile), what they did: keep = [slot, how it is placed], or discard = side on the pond, then the power */
+  turns: [
+    { who: 0, took: '91', keep: [3, '91'] },
+    { who: 1, took: '25', drop: '52', peek: 1 },
+    { who: 2, took: '83', drop: '83', turn: [0, 3] },
+    { who: 0, took: '69', drop: '69', swap: [3, 1, 0] },
+    { who: 1, took: '73', keep: [0, '73'] },
+    { who: 2, took: '32', keep: [3, '32'] },
+    { who: 0, took: '42', keep: [2, '42'], knock: 1 },
+    { who: 1, took: '51', keep: [3, '51'] },
+    { who: 2, took: '41', keep: [1, '41'] }
+  ]
+};
+function lodges(n) {
+  const l = LODGE.start.map(list); let pond = '64';
+  LODGE.turns.slice(0, n).forEach(t => {
+    if (t.keep) { pond = flipped(l[t.who][t.keep[0]]); l[t.who][t.keep[0]] = t.keep[1]; } else pond = t.drop;
+    if (t.turn) l[t.turn[0]][t.turn[1]] = flipped(l[t.turn[0]][t.turn[1]]);
+    if (t.swap) { const [i, q, j] = t.swap, x = l[t.who][i]; l[t.who][i] = l[q][j]; l[q][j] = x; }
+  });
+  return { l, pond };
+}
+/* One lodge. know lists the slots whose undersides are shown with a small sign. */
+const lodge = (n, i, o = {}) => line(THREE[i], cards('four', lodges(n).l[i].map((c, j) => card(c, { hot: o.hot === j, flip: o.flip === j, tag: (o.know || []).includes(j) ? 'other' : '?' })).join('')));
+const middle = (n, took, note) => '<div class="piles">' + zone(note || 'Draw pile', cards('', card(took))) + zone('Pond', cards('', card(lodges(n).pond))) + '</div>';
+const lodgeKey = '<p class="key">The small sign under each card is what Ana knows is underneath.</p>';
+const lodgeSum = i => total(lodges(9).l[i].map(c => c[1]));
+const lodgeGame = [
+  ['Everyone gets four cards', '<p>Ana, Ben and Cara each get four cards in a row, dealt <b>without turning them over</b>. That’s your lodge.</p><p>Everyone can see the sides on top. But <b>only the sides underneath count</b>, and nobody has seen those yet.</p>' + why('You want the numbers underneath to be as low as possible.'), () => THREE.map((n, i) => lodge(0, i)).join('')],
+  ['Look under your two end cards', '<p>Ana lifts the edges of her first and last cards, and puts them back the same way up. Now she has to remember them.</p><p>There’s a <b>Leaf</b> under the first one, which is good. But the last one is hiding a <b>Star</b>, and that’s 8 points.</p>', () => lodge(0, 0, { know: [0, 3] }) + lodgeKey],
+  ['Ana takes a card', '<p>On your turn, take the top card of the draw pile or of the pond.</p><p>Ana takes the Crown from the draw pile. Everyone can see the Crown, but only she gets to look at the other side. It’s a <b>Moon</b>!</p>', () => middle(0, '91') + zone('The other side, just for Ana', cards('mid', card('19', { flip: 1 })))],
+  ['She keeps it, Moon side down', '<p>If you keep a card, it replaces one of your four, and <b>you choose which side goes underneath</b>. Ana puts the Moon underneath, in place of her worst card.</p><p>The old card gets turned over on the pond, so everyone sees that she had a Star.</p>', () => lodge(1, 0, { know: [0, 3], hot: 3 }) + zone('Pond', cards('mid', card(lodges(1).pond, { flip: 1 })))],
+  ['Ben uses an Eye to peek', '<p>Ben takes a card with a Leaf on one side and an Eye on the other. He doesn’t keep it. He puts it on the pond with the <b>Eye on top</b>, and that gives him a power.</p><p>He looks under one of his own cards, and puts it back.</p>', () => zone('Ben discards', cards('mid', card('52', { flip: 1 }))) + lodge(2, 1, { hot: 1 })],
+  ['Three signs have powers', '<p>You only get a power when you <b>discard a card you’ve just drawn</b>, with that sign on top.</p><p>You don’t get one for a card from the pond. If you take one of those, you have to keep it.</p>',
+    () => grid(['Sign', 'Power'], [[5, 'Look under one of <b>your own</b> cards'], [6, '<b>Swap</b> one of your cards with somebody else’s, without looking'], [8, '<b>Turn over</b> any card, yours or somebody else’s']].map(([n, t]) => [card('' + n + (n === 8 ? 3 : 1), { small: 1 }) + '<b>' + name(n) + '</b>', t]))],
+  ['Cara turns Ana’s Crown over', '<p>Cara discards a <b>Star</b>. She saw Ana choose to put that Crown there, so it must be hiding something good. She turns it over.</p><p>Now the Moon is on top, and the <b>Crown is underneath</b>. Ana’s 1 point has turned into 9.</p>', () => zone('Cara discards', cards('mid', card('83'))) + lodge(3, 0, { know: [0, 3], hot: 3, flip: 3 })],
+  ['Ana gives the problem to Ben', '<p>Ana draws a <b>Mask</b>, and uses it to swap. She slides her Crown problem over to Ben, and takes his first card. Nobody looks at either of them.</p>' + why('She doesn’t know what she’s getting. But Ben does. He looked under that card at the start, and it’s hiding a Moon!'), () => lodge(4, 0, { know: [0], hot: 3 }) + lodge(4, 1, { hot: 0 })],
+  ['Two quiet turns', '<p>Ben gets rid of the Crown straight away. He draws a new card, keeps it with a <b>Wave</b> underneath, and turns the old one over on the pond.</p><p>Cara replaces her last card. It was hiding a Star, and now it’s hiding a <b>Leaf</b>.</p>', () => lodge(6, 1, { hot: 0, know: [0] }) + lodge(6, 2, { hot: 3, know: [3] }) + '<p class="key">The small signs show what each of them just put underneath.</p>'],
+  ['Ana knocks', '<p>Ana keeps another card, with a <b>Leaf</b> underneath. She thinks she’s probably the lowest now, so she <b>knocks on the table</b>.</p><p>Everyone else gets one more turn, and then the round is over.</p>' + why('She still doesn’t know what’s under two of her cards. It’s a risk.'), () => lodge(7, 0, { know: [0, 2], hot: 2 }) + lodgeKey],
+  ['Ben and Cara take their last turns', '<p>They both find a card with a <b>Moon</b>, and put it underneath in place of a card they’re worried about.</p>', () => lodge(9, 1, { hot: 3, know: [3] }) + lodge(9, 2, { hot: 1, know: [1] })],
+  ['Turn everything over', '<p>Everyone turns all their cards over, and adds up the numbers that were underneath.</p><p>Ana has the <b>lowest total</b>, by just one point. She wins the round.</p>', () => THREE.map((n, i) => line(n + '<br><b>' + lodgeSum(i) + '</b>', cards('four', lodges(9).l[i].map(c => card(flipped(c), { flip: 1 })).join('')))).join('')],
+  ['Play a few rounds', '<p>Write down the totals and deal again. The next player clockwise goes first.</p><p>With three players, you play three rounds. <b>The lowest total over all of them wins the game.</b></p>', () => grid(['Player', 'Round 1', 'Round 2', 'Round 3'], THREE.map((n, i) => ['<b>' + n + '</b>', lodgeSum(i), '', '']))]
+];
+
+/* ================= ICARUS ================= */
+/* Cards in the order they come off each tower: the side on top of the tower, then the side underneath. */
+const ICARUS = { ana: '48 52 71 64', ben: '69 35 79 37', cara: '13 85 47 98 62', late: '49 36 27 51 83' };
+const times = n => n >= 5 ? 3 : n >= 3 ? 2 : 1;
+const flightSum = a => total(a.map(c => c[0]));
+const flightScore = a => flightSum(a) * times(a.length);
+const flight = (who, n) => list(ICARUS[who]).slice(0, n).map(flipped);
+const tower = (who, n) => zone('Top of the tower', cards('mid', card(list(ICARUS[who])[n])));
+const climb = (who, Name, n, o = {}) => (o.now ? zone(Name + '’s row', cards('fit mid', flight(who, n).map((c, i) => card(c, { flip: i === n - 1 && !o.still, hot: o.hot && o.hot.includes(i) })).join(''))) : '') + (o.next ? tower(who, n) : '');
+const FALLEN = ['64', ...flight('ben', 3)];
+const icarus = [
+  ['Everyone gets a tower', '<p>Ana, Ben and Cara shuffle all 36 cards, and split them into three piles of 12. Your pile is your <b>tower</b>.</p><p>You can only see the top card of each one, and only the side that’s facing up.</p>', () => '<div class="zones three">' + ['ana', 'ben', 'cara'].map((w, i) => zone(THREE[i], cards('', card(list(ICARUS[w])[0])))).join('') + '</div>'],
+  ['Ana turns over her top card', '<p>Ana’s tower was showing a Flame. She turns the card over, and it’s a <b>Star</b>. That starts her row.</p><p>The first card is always safe.</p>', () => climb('ana', 'Ana', 1, { now: 1, next: 1 })],
+  ['She turns over another', '<p>This one is a <b>Leaf</b>. There’s no Leaf in her row yet, so she’s safe.</p>' + why('If she turns over a sign that’s already in her row, she’ll lose the whole row.'), () => climb('ana', 'Ana', 2, { now: 1, next: 1 })],
+  ['Three cards. Stop, or go on?', '<p>A Moon makes three. A row of <b>three or four scores double</b>, and <b>five or more scores triple</b>.</p><p>The next card shows a Mask. The other side could be any of the eight other signs, and three of those would make her fall: Star, Leaf or Moon.</p>', () => climb('ana', 'Ana', 3, { now: 1, next: 1 })],
+  ['Ana lands', '<p>She stops here, and keeps the row. 8 + 2 + 1 is 11, and it’s doubled, so that’s <b>22 points</b>.</p><p>Every time you land, you pay a <b>toll</b>: the next card from your tower goes to the fallen cards. Nobody will score it.</p>', () => zone('Ana keeps: ' + flightSum(flight('ana', 3)) + ' doubled is ' + flightScore(flight('ana', 3)), cards('fit mid', flight('ana', 3).map(c => card(c)).join(''))) + zone('The toll', cards('mid', card('64', { dim: 1 })))],
+  ['Ben falls', '<p>Ben turns over a Crown, then an Eye. That’s 14 points already, but he wants three cards.</p><p>The third one is <b>another Crown</b>. He falls! All three cards go to the fallen cards, and he scores nothing.</p>', () => climb('ben', 'Ben', 3, { now: 1, hot: [0, 2] })],
+  ['Cara has three', '<p>Cara gets a Wave, an Eye and a Key. That’s 15, doubled to 30. She could stop.</p><p>But the next card on her tower shows a <b>Crown</b>. How risky is it?</p>', () => climb('cara', 'Cara', 3, { now: 1, next: 1 })],
+  ['Cara counts the cards', '<p>Every pair of signs is on only one card. Ben’s fallen cards include <b>Crown/Mask</b> and <b>Crown/Key</b>, so her card can’t be either of those.</p><p>That leaves six signs it could be hiding. Only two of them would make her fall: Wave and Eye.</p>' + why('Anyone can look at both sides of the fallen cards, at any time.'), () => zone('The fallen cards', cards('fit mid', FALLEN.map(c => card(c, { tag: 'other', hot: [c[0], c[1]].includes('9') })).join(''))) + KEY],
+  ['She goes for it', '<p>It’s a <b>Star</b>! Now she has four cards. That’s 23, doubled to 46.</p><p>One more card would <b>triple</b> her score. But this time, four of the six signs it could be hiding would make her fall. She lands.</p>', () => climb('cara', 'Cara', 4, { now: 1, next: 1 })],
+  ['She would have been safe!', '<p>Cara’s toll is the Mask card. She has a look at the other side, and it’s a Leaf. With five cards she’d have scored 75.</p><p>That’s one turn each. Now it’s Ana’s turn again.</p>', () => grid(['Player', 'Cards', 'Score'], [['Ana', flight('ana', 3), 1], ['Ben', flight('ben', 3), 0], ['Cara', flight('cara', 4), 1]].map(([n, f, ok]) => ['<b>' + n + '</b>', ok ? f.length : 'Fell', '<b>' + (ok ? flightScore(f) : 0) + '</b>']))],
+  ['Play until the towers are empty', '<p>If your last card is safe, you land, and there’s no toll to pay.</p><p>Ana fell on her second turn. On her third, she used up her last five cards and got them all right.</p>', () => zone('Ana’s first row', cards('fit', flight('ana', 3).map(c => card(c)).join(''))) + zone('Ana’s last row', cards('fit', list(ICARUS.late).map(flipped).map(c => card(c)).join('')))],
+  ['Add up your rows', '<p>Score each row separately, then add them together. <b>The highest score wins.</b></p>', () => { const a = flight('ana', 3), b = list(ICARUS.late).map(flipped); return grid(['Ana’s rows', 'Total', '', 'Score'], [[a.length + ' cards', flightSum(a), 'double', flightScore(a)], ['She fell', '', '', 0], [b.length + ' cards', flightSum(b), 'triple', flightScore(b)], ['<b>Altogether</b>', '', '', '<b>' + (flightScore(a) + flightScore(b)) + '</b>']]) + '<p class="key mid">1 or 2 cards: just the total. 3 or 4: double. 5 or more: triple.</p>'; }]
+];
+
+/* ================= THE ORRERY ================= */
+const ORRERY = {
+  deal: '31 46 63 65 24 14 67 16 17 47 73 34 53 15 75 72 12 25 26 23 54', flips: '14 15 23',
+  rows: ['16 24 34 46 53 67 75', '17 26 31 41 51 63 72', '12 25 32 47 54 65 73'],
+  /* column, then the two rows that swap their cards in it */
+  swaps: ['3 1 3', '4 1 2', '5 2 3', '2 2 3']
+};
+const sky = o => cards('seven', list(ORRERY.deal).map(c => { const f = list(ORRERY.flips).includes(c); return card(o.after && f ? flipped(c) : c, { small: 1, tag: 'other', hot: f && (o.pick || o.after), flip: f && o.after }); }).join(''));
+const tally = o => { const n = {}; list(ORRERY.deal).forEach(c => { const s = o.after && list(ORRERY.flips).includes(c) ? c[1] : c[0]; n[s] = (n[s] || 0) + 1; }); return '<div class="tally">' + [1, 2, 3, 4, 5, 6, 7].map(s => '<span' + (n[s] > 3 ? ' class="over"' : '') + '>' + signSvg(name(s), SIGN[name(s)].midnight, deepHue(HUE)) + '<b>' + n[s] + '</b></span>').join('') + '</div>'; };
+function orbits(n) {
+  const g = ORRERY.rows.map(list);
+  ORRERY.swaps.slice(0, n).forEach(s => { const [k, a, b] = list(s).map(x => x - 1); [g[a][k], g[b][k]] = [g[b][k], g[a][k]]; });
+  return g;
+}
+const repeats = r => r.filter(c => r.filter(x => x[1] === c[1]).length > 1);
+/* The three rows after n swaps. next = outline the pair that swaps next; clash = outline repeated undersides in that row */
+const orrery = (n, o = {}) => orbits(n).map((r, i) => {
+  const s = o.next ? list(ORRERY.swaps[n]).map(x => x - 1) : null, done = !repeats(r).length;
+  return zone('Orbit ' + (i + 1) + (o.plain ? '' : done ? ': finished' : ''), cards('seven', r.map((c, k) => card(c, { small: 1, tag: 'other', hot: s ? k === s[0] && (i === s[1] || i === s[2]) : o.clash === i && repeats(r).includes(c) })).join('')));
+}).join('');
+const orreryGame = [
+  ['Lay out 21 cards', '<p>This is a puzzle for one player, or for two or three working together. For a first game, take out every card with a Star or a Crown on it. That leaves <b>seven signs and 21 cards</b>.</p><p>Shuffle, and lay them all out. You can look at both sides of any card.</p>', () => sky({}) + KEY],
+  ['This is what you’re making', '<p>You’re sorting the cards into three groups of seven, called <b>orbits</b>. This one is finished.</p><p>The <b>top sides show every sign once</b>. And the <b>undersides show every sign once</b> too.</p>', () => zone('A finished orbit', cards('seven', orbits(4)[0].map(c => card(c, { small: 1 })).join(''))) + zone('The same cards, turned over', cards('seven', orbits(4)[0].map(c => card(flipped(c), { small: 1 })).join('')))],
+  ['Step 1: count the signs', '<p>With three orbits, you need every sign to show exactly <b>three times</b>. So count them.</p><p>Moon is showing five times, and Leaf four times. That’s <b>three too many</b>, so you’ll have to turn over at least three cards.</p>', () => tally({}) + sky({})],
+  ['Choose which cards to turn over', '<p>Wave, Flame and Eye are each showing once too few. So look for a card that has a <b>Moon or Leaf on top</b>, and one of those underneath.</p><p>These three will do it.</p>', () => tally({}) + sky({ pick: 1 })],
+  ['Three flips, and it’s even', '<p>Now every sign shows three times. That took <b>three flips</b>, which is your score. You can’t do better than that with this deal.</p>' + why('From here on, you don’t turn over any more cards. Once the signs are even, there’s always a way to sort them.'), () => tally({ after: 1 }) + sky({ after: 1 })],
+  ['Step 2: make a column for each sign', '<p>Put the three Moons in one column, the three Leaves in the next, and so on.</p><p>Now each <b>row</b> is an orbit, and its top sides are right already. You only have to fix the undersides.</p>', () => orrery(0, { plain: 1 })],
+  ['Check what’s underneath', '<p>Look at the first row. There are <b>two Flames and two Masks</b> underneath, but no Moon and no Leaf.</p>' + why('You can swap any two cards in the same column. The top sides will still be right.'), () => orrery(0, { clash: 0 })],
+  ['Swap two cards in a column', '<p>One of those Flames is under a Wave. In the third row there’s a Wave with a <b>Leaf</b> underneath, and that’s what the first row needs.</p><p>Swap them.</p>', () => orrery(0, { next: 1 })],
+  ['Now for the Moon', '<p>The first row still has two Masks and no Moon. The second row has a Flame card with a <b>Moon</b> underneath. Swap those two.</p>', () => orrery(1, { next: 1 })],
+  ['One orbit finished', '<p>The first row has every sign on top, and every sign underneath. Leave it alone from now on.</p><p>The second row still has two Moons and two Masks. Swapping the <b>Eye</b> cards will sort out the Moons.</p>' + why('Once an orbit is finished, the cards that are left can always be sorted. You won’t have to break it up.'), () => orrery(2, { next: 1 })],
+  ['One more swap', '<p>Only one thing is wrong now. The second row has two Masks and no Eye, and the third has two Eyes and no Mask. Swap the <b>Leaf</b> cards.</p>', () => orrery(3, { next: 1 })],
+  ['All three orbits are finished', '<p>Every row has all seven signs on top, and all seven underneath. <b>You’ve won</b>, with three flips.</p><p>When you’re ready for something harder, use the whole deck. That’s 36 cards and four orbits of nine.</p>', () => orrery(4)]
+];
+
+/* ================= PRETENDER ================= */
+/* Each card: the side on top (its shield), then the side it hides (its blade).
+   out = cards lost, bag = a card swapped for a new one, spent = turned sideways after a claim nobody called. */
+const PRETEND = {
+  start: ['97 62 43 85', '96 71 54 83', '98 64 75 32'],
+  turns: [
+    { who: 0, blade: '97', says: 7, at: '64', spent: 1, out: ['64'] },
+    { who: 1, blade: '83', says: 5, at: '43', caller: 0, out: ['83'] },
+    { who: 2, blade: '98', says: 8, at: '54', caller: 0, out: ['54', '43'], bag: ['98', '51'] },
+    { who: 0, blade: '85', says: 5, at: '32', spent: 1, out: ['32'] },
+    { who: 1, unmask: '97', says: 7, out: ['97'] },
+    { who: 2, blade: '51', says: 1, at: '96', spent: 1, out: ['96'] },
+    { who: 0, withdraw: '85', bag: ['85', '93'] },
+    { who: 1, blade: '71', says: 1, at: '93', caller: 0, out: ['93', '62'], bag: ['71', '42'] },
+    { who: 2, blade: '75', says: 5, at: '42', spent: 1, out: ['42'] }
+  ]
+};
+function rowsAfter(n) {
+  const r = PRETEND.start.map(s => list(s).map(c => ({ c }))), out = [];
+  PRETEND.turns.slice(0, n).forEach(t => {
+    if (t.spent) r[t.who].find(x => x.c === t.blade).said = t.says;
+    if (t.bag) r[t.who].forEach((x, i) => { if (x.c === t.bag[0]) r[t.who][i] = { c: t.bag[1] }; });
+    t.out.forEach(c => { r.forEach((row, i) => { r[i] = row.filter(x => x.c !== c); }); out.push(c); });
+  });
+  return { r, out };
+}
+PRETEND.turns.forEach(t => { t.out = t.out || []; });
+/* Everyone's rows before turn n+1, with that turn's cards marked; or with nothing marked if o.quiet. */
+const rowsAt = (n, o = {}) => { const t = o.quiet ? {} : PRETEND.turns[n] || {}; return rowsAfter(n).r.map((row, i) => line(THREE[i], row.length ? cards('four', row.map(x => {
+  const mark = [t.blade, t.at, t.unmask, t.withdraw].includes(x.c);
+  return card(x.c, { small: 1, side: x.said, hot: mark, tag: x.c === t.blade ? 'Strikes' : x.c === t.at ? 'Attacked' : x.said ? 'Said ' + x.said : o.know === i ? 'other' : '&nbsp;' });
+}).join('')) : '<p class="key">Out of the round</p>')).join(''); };
+/* What was said, beside the card that gets turned over */
+const told = (c, ...lines) => '<div class="told"><div>' + says(...lines) + '</div>' + card(flipped(c), { small: 1, flip: 1, tag: 'Turned over' }) + '</div>';
+const pretender = [
+  ['Draw four cards each', '<p>Ana, Ben and Cara each draw four cards from a bag. They look at both sides in secret, choose which side to put on top, and uncover them all together.</p><p>The side <b>on top is a shield</b>. The side <b>underneath is a blade</b>.</p>' + why('Here you can see what Ana’s cards are hiding. Ben and Cara can’t.'), () => rowsAt(0, { quiet: 1, know: 0 })],
+  ['Ana strikes', '<p>To attack, choose one of your cards, and say what it’s hiding. The number has to <b>beat the shield</b> you’re attacking.</p><p>Ana attacks Cara’s Mask, which is a 6. She says her Crown card is hiding a 7. It might not be true, and anyone could call her a liar. Nobody does.</p>', () => says(['Ana', 'This hides a 7.']) + rowsAt(0)],
+  ['Cara’s card is out', '<p>Cara’s Mask card goes in the middle of the table, where anyone can look at it.</p><p>Ana turns her own card <b>sideways</b>. It’s <b>spent</b>, so it can’t strike again. She doesn’t show it. Everyone just has to remember that she said 7.</p>', () => '<div class="told"><p>This card is out:</p>' + card('64', { small: 1 }) + '</div>' + rowsAt(1, { quiet: 1 })],
+  ['Ben tells a lie', '<p>Ben attacks Ana’s Flame, and says his Star card is hiding a 5.</p>' + why('Look at Ana’s last card. She has the Star/Eye card herself, and every pair of signs is on only one card. So she knows he’s lying.'), () => says(['Ben', 'This hides a 5.']) + rowsAt(1, { know: 0 })],
+  ['“Liar!”', '<p>Ana calls him out, and Ben has to turn his card over. It was hiding a Wave.</p><p>If you’re caught lying, <b>your card is out</b>, and the card you attacked is safe.</p>', () => told('83', ['Ana', 'Liar!'])],
+  ['Ana calls again', '<p>Cara attacks Ben’s Eye, and says her Crown card is hiding an 8. Ana doesn’t believe her.</p><p>But it’s true. So Ben’s card is out, <b>and Ana loses a card for being wrong</b>. She chooses her Flame.</p><p>Everyone has seen Cara’s card now, so she puts it back in the bag and draws a new one.</p>', () => told('98', ['Cara', 'This hides an 8.'], ['Ana', 'Liar!']) + rowsAt(2)],
+  ['Ana strikes with her Star', '<p>Ana says her Star card is hiding a 5, and attacks Cara’s Wave. It’s true, and nobody calls. Cara’s card is out.</p><p>Now two of Ana’s cards are spent, and everyone thinks they know what’s underneath.</p>', () => says(['Ana', 'This hides a 5.']) + rowsAt(3)],
+  ['Ben unmasks a card', '<p>Everyone has had a turn, so now you can <b>unmask</b>. Ben points at Ana’s Crown card and says, “That hides a 7.” He’s right, so it’s out.</p>' + why('That’s the danger of telling the truth. If Ana had been lying, Ben would have lost a card.'), () => told('97', ['Ben', 'That hides a 7.']) + rowsAt(4)],
+  ['A 1 beats a 9', '<p>Nothing is higher than a Crown. But there’s one exception to the rule: <b>a Moon beats a Crown</b>.</p><p>Cara attacks Ben’s Crown, and says her new card is hiding a 1. Nobody calls, so Ben’s card is out.</p>', () => says(['Cara', 'This hides a 1.']) + rowsAt(5)],
+  ['Ana withdraws', '<p>Ana’s Star card is spent, and everyone heard her say 5. Before somebody unmasks it, she uses her turn to <b>withdraw</b> it.</p><p>She puts it back in the bag without showing it, and draws a new one. She puts that one Crown side up.</p>', () => '<div class="told"><p>Ana’s new card:</p>' + card('93', { small: 1 }) + '</div>' + rowsAt(6)],
+  ['Ana makes a big mistake', '<p>Ben only has one card left. He attacks Ana’s new Crown, and says he’s hiding a 1. Ana calls him a liar, but it’s true.</p><p>Her Crown is out because it was attacked. She loses <b>another card</b> because she was wrong. That was her last one, so <b>she’s out of the round</b>.</p>', () => told('71', ['Ben', 'This hides a 1.'], ['Ana', 'Liar!']) + rowsAt(7)],
+  ['Only two players left', '<p>Ben has put his card back in the bag and drawn a new one. He chose the Flame side for the top.</p><p>Cara attacks it, and says her Key card is hiding a 5. Should Ben believe her? He does, and he loses his last card.</p>', () => says(['Cara', 'This hides a 5.']) + rowsAt(8)],
+  ['Cara wins the round', '<p>Cara is the <b>last player with any cards</b>, so she wins the round. She was telling the truth, so calling her a liar wouldn’t have saved Ben.</p><p>Put all the cards back in the bag and play again. <b>The first player to win two rounds wins the game.</b></p>', () => rowsAt(9, { quiet: 1 })]
+];
+
 /* ================= The page ================= */
 const GAMES = {
   'silk-cut': { name: 'SILK CUT', hue: 'Mask', steps: silk },
@@ -456,7 +632,11 @@ const GAMES = {
   /* Not played at a table yet, so the page says so. */
   bravado: { name: 'BRAVADO', hue: 'Flame', steps: bravado, untested: true },
   caravan: { name: 'CARAVAN', hue: 'Key', steps: caravan, untested: true },
-  favours: { name: 'FAVOURS', hue: 'Eye', steps: favours, untested: true }
+  favours: { name: 'FAVOURS', hue: 'Eye', steps: favours, untested: true },
+  lodge: { name: 'LODGE', hue: 'Moon', steps: lodgeGame, untested: true },
+  icarus: { name: 'ICARUS', hue: 'Star', steps: icarus, untested: true },
+  orrery: { name: 'THE ORRERY', hue: 'Crown', steps: orreryGame, note: 'played once' },
+  pretender: { name: 'PRETENDER', hue: 'Mask', steps: pretender, untested: true }
 };
 const $ = id => document.getElementById(id);
 let game = 'silk-cut', step = 0;
@@ -475,7 +655,7 @@ function draw() {
   $('tabs').innerHTML = Object.entries(GAMES).map(([id, x]) => '<a href="#' + id + '"' + (id === game ? ' aria-current="page"' : '') + '>' + x.name + '</a>').join('');
   const tab = $('tabs').querySelector('[aria-current]');
   $('tabs').scrollLeft = tab.offsetLeft - ($('tabs').clientWidth - tab.offsetWidth) / 2;
-  $('text').innerHTML = '<p class="count">' + g.name + ' · step ' + (step + 1) + ' of ' + g.steps.length + (g.untested ? ' · new, untested' : '') + '</p><h1>' + title + '</h1>' + words;
+  $('text').innerHTML = '<p class="count">' + g.name + ' · step ' + (step + 1) + ' of ' + g.steps.length + (g.untested ? ' · new, untested' : g.note ? ' · ' + g.note : '') + '</p><h1>' + title + '</h1>' + words;
   $('picture').style.setProperty('--hue', deepHue(g.hue));
   $('picture').innerHTML = picture();
   $('back').disabled = step === 0;

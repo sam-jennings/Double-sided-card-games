@@ -1,5 +1,7 @@
 # ICARUS — Playtest Plan 01
 
+> **Rules changed since this plan (v0.2, December 2026).** Rows of three or four now score double and rows of five or more triple, so read "four or more" and "soar" with that in mind.
+
 *Pairs with the forthcoming `ICARUS_playtest_01.md`. Written per `.kiro/steering/playtesting.md`. Hypotheses come from [ICARUS_design_analysis.md](ICARUS_design_analysis.md) §7 and the first-table questions in `COLLECTION_OVERVIEW.md`.*
 
 ## Open before the session

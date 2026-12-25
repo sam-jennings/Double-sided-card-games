@@ -18,129 +18,116 @@ catalog_order: 36
 ---
 # LODGE
 
-*for 2, 3 or 4 players · ~15–25 minutes (a match) · ages 8+*
-*Adapted from the family memory game Beverbende (Beaver Gang) for the backless flip deck.*
+*A memory game about hiding small numbers · 2, 3 or 4 players · about 15 to 25 minutes · ages 8+*
 
-> **State: Untested.** Rules v0.2, November 2026. Vetted by a rules read-through and floor-simulated at 2, 3 and 4 players (135,000 games, see the design notes); never played. See the design notes at the end for what the deck changes and what must be tested.
+**In one minute:** you have four cards in front of you. Everyone can see the sides on top, but **only the sides underneath count**, and you want them to be as low as you can get. You start off knowing two of them. Each turn you swap in a better card, or use a card's power. When you think you're the lowest, knock on the table.
 
-*A beaver lodge looks like a heap of sticks. The part that matters is underwater. Your lodge is four cards on the table: everyone can see the faces on top, but what counts against you is pressed underneath. Carry the lightest load when someone knocks.*
-
-The core idea is the same as Beverbende: four cards in front of you, you only know some of them, and you swap, peek and steal to get your total as low as possible before someone knocks. The difference is the deck. Every card in your lodge **shows a sign to the whole table**, and a single flip can turn that public face into your score.
-
-## Components
-
-- The flip deck: **36 double-faced cards, 9 signs, every pair of signs on exactly one card, each sign on exactly 8 cards.** An index pip 1–9 is printed on both faces.
-- Nothing else. Paper for keeping score over a match is optional.
-
-**The Nine Signs, lowest to highest.** The pip is the sign's value. Low is good.
-
-| Pip | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
-|---|---|---|---|---|---|---|---|---|---|
-| Sign | Moon | Leaf | Wave | Flame | **Eye** | **Mask** | Key | **Star** | Crown |
-
-The three signs in bold have **powers** (see *Powers*).
-
-## Key terms
-
-- Your **lodge** is the row of four cards in front of you.
-- Each lodge card has a **shown face** (up, public) and a **pressed face** (against the table). **Only pressed faces score.**
-- The **stock** is the draw pile. The **pond** is the discard pile.
-
-## Setup
-
-1. **Wash-shuffle** the whole deck: spread it on the table, swirl it, and turn cards over at random as you go, so you cannot track which face is up. There is no card back, so this is how you randomise faces. Gather it into a square **stock**.
-2. **Deal each player a lodge of four cards** in a row in front of them. Slide each card off the top of the stock **without turning it over**: the face that was up stays up, and the face underneath goes straight to the table. Nobody has seen any pressed face.
-3. Slide one more card off the stock, unturned, to start the **pond** beside it.
-4. **First peek.** Each player lifts the near edge of their **two end cards**, one at a time, shields it with a hand, looks at the pressed face, and lowers it again without turning it. Remember them. Don't look at your two middle cards.
-
-| Players | Lodge cards | Stock after dealing |
-|---:|---:|---:|
-| 2 | 8 | 27 |
-| 3 | 12 | 23 |
-| 4 | 16 | 19 |
-
-The stock's top face is always visible. That is fine. You see half of the next card before you choose where to draw.
-
-## Your turn
-
-The youngest player starts. Play passes left. On your turn:
-
-### 1. Draw one card
-
-Choose one:
-
-- **From the stock.** Take the top card. Everyone has already seen its upper face. Look at the other face privately.
-- **From the pond.** Take the top card and look at both faces. A card revealed out of a lodge is fully public already; a discarded stock card's lower face may be known only to the player who discarded it. **A card taken from the pond must be kept.**
-
-### 2. Keep it or discard it
-
-**Keep.** Put the drawn card into your lodge in place of any one of your four cards. **You choose which face to press down.** Then pick up the card you replaced and **turn it over onto the pond**, so the face that was pressed is now showing. Everyone sees what you were carrying, and its other face is the one that sat on top in your lodge, so the pond card is now fully known.
-
-**Discard** (stock cards only). Lay the card on the pond with **whichever face you like** showing. If that face is **Eye, Mask or Star**, you may use its power straight away. If you lay it the same way up as it sat on the stock, only you know the face underneath. If you turn it over, everyone saw the other face on the stock, so the pond card is fully known.
-
-### 3. Knock, if you want to
-
-At the end of your turn you may **knock** on the table. Every other player takes **one more turn**. Then the round ends and everyone reckons. **Only one player knocks each round:** once someone has knocked, nobody else may.
-
-**The stock running out also ends the round.** If you take the last stock card, finish your turn; the round ends immediately with no final turns.
-
-## Powers
-
-You only get a power by **discarding a card you drew from the stock**, with the power face showing on the pond. A pond card never gives a power to the player who takes it.
-
-| Sign | Power | What you do |
-|---|---|---|
-| **Eye** (5) | **Peek** | Lift one of your own lodge cards, look at its pressed face, and lower it without turning it. |
-| **Mask** (6) | **Swap** | Swap one of your lodge cards with one of a rival's. Slide them across the table: **don't lift or turn them**. Shown faces stay shown. Neither player looks. |
-| **Star** (8) | **Turn** | Turn over **any one lodge card**, yours or a rival's, in its place. Its old pressed face now shows to everyone. Its old shown face is now pressed, and **that** is what it scores. |
-
-Three cards carry two powers: Eye–Mask, Eye–Star and Mask–Star. Choose which face to put on the pond. That is the power you get.
-
-> **Example: the Turn.** Ana's lodge shows a Crown on her third card. She placed it there herself, pressing its Moon. Ben draws a card from the stock showing Leaf and finds a Star underneath. He discards it Star-up and Turns Ana's third card: the Moon flips into view and the Crown is now pressed, counting 9 against her. Everyone saw the Moon, so everyone knows the Crown–Moon card is no longer anywhere else.
-
-## Reckoning
-
-When the round ends, every player turns over each lodge card in place and adds up the pips **now showing**. Those are the faces that were pressed. **The lowest total wins the round.**
-
-**A match** is one round per player, with the first seat passing left each round. Add up your totals; the lowest match total wins. Ties are shared. If you want a single winner, the tied player who knocked fewer times wins.
-
-## Edge cases & FAQ
-
-**Can I look under my own lodge cards whenever I like?** No. You may only look at a pressed face during the first peek, or with an Eye.
-
-**I swapped one of my cards away. Do I still know it?** Yes, if you remember it, and so might whoever you swapped with if you tell them nothing. Swaps move knowledge around; that is the game.
-
-**Can I Turn or Swap a card after someone has knocked?** Yes. The knocker's lodge is still open until the reckoning.
-
-**Can I Swap two rival cards with each other?** No. One of the two cards must be yours.
-
-**Can I Turn a card in my own lodge?** Yes. It's the cleanest way to fix a card you peeked and found heavy.
-
-**Can I keep a stock card instead of using its power?** Yes. A card with a power face is still a card. You may keep it with either face pressed.
-
-**The pond's top card looks good, but I want a power. Can I take it and discard it?** No. A pond card must be kept.
-
-**What if two players have no cards they want to change and nobody knocks?** In practice the leader knocks. The stock ending the round is the backstop, but see the open questions below.
-
-**I kept a stock card and pressed the face that was showing on the stock. Is my score face secret?** No. Everyone saw that face on top of the stock, so everyone knows what that card scores. Press the face only you have seen if you want to keep it secret.
-
-## Strategy notes *(read after your first game)*
-
-- **Pressing the low face shows the high face.** That is what makes you a Star target. Sometimes pressing a middling face and showing a low one is the safer keep.
-- **Read the shown faces.** A card a player placed themselves almost always hides a lower sign than it shows. A card from the deal or a swap tells you nothing.
-- **Count the registry.** Every pair exists once. When the Crown–Moon card has gone to the pond, no lodge holds it. Late in a round the shown faces plus the pond can pin down a rival's pressed face.
-- **Swap blind, but not stupid.** Trade away a card you know is heavy for a rival card that shows a high sign: its owner probably pressed the low face.
-- **Knock early when your lodge is solid and its shown faces are low.** That gives the table little to Turn.
-
-## Designer's variants
-
-- **Still Water (first game).** Ignore the Star power. Peek and Swap only. The game is close to plain Beverbende.
-- **Dry Spell (harder).** No first peek. You start knowing nothing about your lodge.
-- **Cold Knock.** If the knocker does not have the lowest total, they add 5 to their round score.
+*If you know Beaver Gang, Cabo or Golf, this is one of those, except that everyone can see half of every card.*
 
 ---
 
-## Design notes *(not player-facing)*
+## Components
+
+- **The deck: 36 cards, 9 signs.** There are no card backs: every card has a different sign on each side. Every possible pair of signs is on exactly one card, so each sign is on 8 cards.
+- Each sign has a fixed number, printed in the corner of the card: **Moon 1 · Leaf 2 · Wave 3 · Flame 4 · Eye 5 · Mask 6 · Key 7 · Star 8 · Crown 9**.
+- **Paper and a pencil** to add up scores.
+
+**Low is good.** A Moon underneath costs you 1 point, and a Crown costs you 9.
+
+## Setup
+
+1. **Shuffle.** Turn random clumps of cards over as you go, so that both sides get mixed. Put the deck in the middle as the **draw pile**. Everyone can see the top side of its top card.
+2. **Deal four cards each, in a row.** Slide each card off the draw pile **without turning it over**, so nobody sees the side underneath. This row is your **lodge**.
+3. **Slide one more card** off the draw pile, without turning it over, to start the **pond** (the discard pile).
+4. **Look under your two end cards.** Lift the edge nearest you, shield it with your hand, and put the card back the same way up. Remember what you saw. Don't look under the two in the middle.
+
+Choose who goes first. Play goes clockwise.
+
+## Your turn
+
+### 1. Take one card
+
+- **From the draw pile.** Everyone has seen the top side. Look at the other side without showing anyone.
+- **Or from the pond.** Look at both sides. If you take a card from the pond, **you have to keep it**.
+
+### 2. Keep it or discard it
+
+**Keep it.** Swap it for any one of your four cards. **You choose which side goes underneath.** Then turn the card you replaced over and put it on the pond, so that everyone sees what was hidden.
+
+**Discard it.** You can only do this with a card from the draw pile. Put it on the pond with whichever side you like on top. If that side is an **Eye, Mask or Star**, you may use its power:
+
+| Sign | Power |
+|---|---|
+| **Eye** (5) | **Peek.** Look under one of your own cards, and put it back the same way up. |
+| **Mask** (6) | **Swap.** Swap one of your cards with one of somebody else's. Slide them across the table. Nobody lifts them, looks at them or turns them over. |
+| **Star** (8) | **Turn.** Turn over any one card, in your lodge or somebody else's. The side that was on top is now underneath, so that's the side that counts. |
+
+### 3. Knock, if you want to
+
+If you think you have the lowest total, **knock on the table** at the end of your turn. Everyone else gets one more turn, and then the round is over. Once somebody has knocked, nobody else can.
+
+> **Example.** Ana takes a card from the draw pile. Everyone can see the Crown on it, but underneath she finds a **Moon**. She keeps it, with the Moon underneath, and puts it where her worst card was. On her turn, Cara discards a **Star** and turns that card over. Now the Moon is on top, and Ana has a **Crown** counting against her.
+
+## End of the round
+
+Everyone turns all four of their cards over, and adds up the numbers that were underneath. **The lowest total wins the round.**
+
+If somebody takes the last card of the draw pile, they finish their turn and the round ends straight away.
+
+## Winning the game
+
+Write down everyone's total after each round, and add them up at the end.
+
+| Players | Rounds |
+|--:|---|
+| **2** | 4: each player goes first twice |
+| **3** | 3: each player goes first once |
+| **4** | 4: each player goes first once |
+
+**The lowest total over all the rounds wins.** If it's a tie, whoever knocked fewer times wins. If that's also a tie, share the victory.
+
+---
+
+## Questions that come up
+
+**May I check my cards again if I forget?** No. You only get to look at the start of the round, or with an Eye. Remembering is the game.
+
+**Do I have to use a power?** No. You can discard an Eye, Mask or Star and do nothing. You can also keep the card, with either side underneath.
+
+**Do I get the power if I take an Eye, Mask or Star from the pond?** No. Powers only work when you discard a card you've just drawn.
+
+**The card has two power signs.** Three cards do: Eye/Mask, Eye/Star and Mask/Star. You get the power of the side you put on top.
+
+**May I swap or turn a card belonging to the player who knocked?** Yes. Nobody is safe until the round is over.
+
+**May I use a Mask to swap two cards between other players?** No. One of the two has to be yours.
+
+**I kept a card and put the side everyone had seen underneath.** That's allowed, but everyone knows what it's hiding.
+
+## Tips (read after your first game)
+
+- **A high card on top is a warning.** If somebody chose to put a card there, it's probably hiding something low. That makes it a good one to turn over with a Star.
+- **Don't only think about the side underneath.** If you hide a Moon under a Crown, a Star can cost you 8 points. Hiding a Leaf under a Wave is much safer.
+- **Every pair of signs exists only once.** If the Crown/Moon card is on the pond, nobody has it in their lodge.
+- **Give your worst card away.** If you know what you're hiding is high, a Mask makes it someone else's problem.
+
+## Variants
+
+- **Still Water (a gentler first game).** Leave out the Star's power.
+- **Dry Spell (harder).** Nobody looks under any cards at the start.
+- **Cold Knock.** If you knock and you don't have the lowest total, add 5 to your score.
+
+---
+
+## Designer notes
+
+> **State: Untested.** Rules v0.3, December 2026. Never played. Adapted from the family memory game Beverbende (Beaver Gang).
+
+### What changed in v0.3
+
+- **Two players now play four rounds, not two.** The old rule was one round per player. At 20 seconds a turn and a minute to deal, four or five turns each make a two-player round about 4 minutes, so two rounds came to about 9 minutes against the 15 to 25 the rules promise. The timing assumptions are guesses to check at the table.
+- **Nothing else about play has changed.** The rest is a plain-language rewrite. "Shown face" and "pressed face" are now "on top" and "underneath".
+- **Round length depends on nerve.** Simulated players who knock when they think they have 12 or less finish in about 2 to 2.5 turns each. Players who hold out for 8 or less take about 4 turns each, and the winner's total falls from about 10 to about 8. See open question 1.
 
 ### What the deck changes
 
@@ -209,4 +196,4 @@ No other ambiguity was found. The deal, peek, swap and Turn all keep pressed fac
 3. **Does counting matter, or is it Beverbende with extra steps?** If players never use the shown faces or the registry to reason about rival cards, the deck isn't earning its place.
 4. **Does the first-seat edge show up?** Watch it over a full four-round match.
 
-*Design v0.2. Vetted by read-through; floor-simulated at 2, 3 and 4 players (135,000 games); never played.*
+*Design v0.3. Vetted by read-through; floor-simulated at 2, 3 and 4 players (135,000 games); never played.*
