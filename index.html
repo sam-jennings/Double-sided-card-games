@@ -98,7 +98,7 @@
     .brand-name { display: none; }
     .nav { gap: 2px; }
     .nav a { padding: 9px 10px; font-size: 11px; letter-spacing: 0.04em; }
-    .nav a[href="#pairs"], .nav a[href="#signs"] { display: none; }
+    .nav a[href="#pairs"], .nav a[href="#signs"], .nav a[href="#print"] { display: none; }
   }
 
   /* ---------- Hero ---------- */
@@ -266,6 +266,29 @@
   .scard { border: 1px dashed var(--line); border-radius: 4px; background: var(--card); display: flex; align-items: center; justify-content: center; }
   .scard svg { width: 54%; height: 54%; }
 
+  /* ---------- Start here ---------- */
+  section.block { scroll-margin-top: 40px; }
+  .start-h { font: 700 clamp(30px, 5vw, 42px)/1.08 'Fraunces', serif; letter-spacing: -0.01em; }
+  .start-h em { font-style: italic; color: var(--accent); }
+  .start-step { display: flex; align-items: center; gap: 12px; margin: 38px 0 14px; font: 700 21px/1.2 'Fraunces', serif; }
+  .start-step span { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); font: 700 14px/27px 'IBM Plex Mono', monospace; text-align: center; }
+  .start-list { padding-left: 20px; max-width: 66ch; }
+  .start-list li { margin-bottom: 8px; font-size: 15.5px; color: var(--ink-soft); }
+  .start-list b, .start-more b { color: var(--ink); font-weight: 600; }
+  .start-signs { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin: 18px 0; max-width: 720px; }
+  @media (max-width: 640px) { .start-signs { grid-template-columns: repeat(5, 1fr); } }
+  .start-signs div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 4px; text-align: center; font: 600 12.5px/1.3 'Inter', sans-serif; }
+  .start-signs svg { display: block; width: 26px; height: 26px; margin: 5px auto; }
+  .start-signs b { font: 700 15px/1 'IBM Plex Mono', monospace; }
+  .start-games { display: grid; gap: 12px; }
+  @media (min-width: 760px) { .start-games { grid-template-columns: repeat(3, 1fr); } }
+  .start-games a { display: block; padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-card); color: var(--ink-soft); text-decoration: none; font-size: 14.5px; }
+  .start-games a:hover, .start-games a:focus-visible { border-color: var(--accent); outline: none; }
+  .start-games i { display: block; font: 600 12px/1.3 'Inter', sans-serif; color: var(--accent); }
+  .start-games b { display: block; margin: 5px 0; font: 900 22px/1.15 'Fraunces', serif; color: var(--ink); }
+  .start-more { margin: 14px 0 20px; max-width: 66ch; font-size: 15.5px; color: var(--ink-soft); }
+  .start-more a { color: var(--accent); }
+
   /* ---------- Final CTA ---------- */
   .final { text-align: center; padding: 100px 0 110px; }
   .final h2 { font: 900 clamp(34px, 7vw, 58px)/1.02 'Fraunces', serif; letter-spacing: -0.015em; margin: 14px 0 16px; }
@@ -302,6 +325,7 @@
     <span class="brand-name">The Deck</span>
   </a>
   <nav class="nav" aria-label="Site">
+    <a href="#start">Start here</a>
     <a href="#pairs">The Idea</a>
     <a href="#signs">The Signs</a>
     <a href="#print">Print &amp; Play</a>
@@ -319,15 +343,15 @@
       <div class="fan" id="fan"></div>
     </div>
 
-    <p class="eyebrow">Thirty-six cards · Nine signs · Thirty-six games</p>
+    <p class="eyebrow">Thirty-six cards · Nine signs · Thirty-seven games</p>
     <h1>One deck.<br><em>Endless play.</em></h1>
-    <p class="lead">Every card in this deck has two faces, and every pairing of the nine signs exists on exactly one card. From that single sheet of maths comes a whole shelf of games.</p>
+    <p class="lead">Every card in this deck has two faces, and every pairing of the nine signs exists on exactly one card. That one idea is behind a whole shelf of games.</p>
     <p class="hint">↑ the cards flip — try one</p>
     <div class="cta-row">
-      <a class="btn btn-primary" href="games.html">Browse the 37 games
+      <a class="btn btn-primary" href="#start">Got a deck? Start here
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
-      <a class="btn btn-ghost" href="#flip">How it works</a>
+      <a class="btn btn-ghost" href="games.html">Browse the 37 games</a>
     </div>
 
     <div class="scroll-cue" aria-hidden="true">
@@ -339,6 +363,38 @@
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track" id="ticker-track"></div>
   </div>
+
+  <!-- ================= START HERE ================= -->
+  <section class="block" id="start">
+    <div class="inner">
+      <p class="eyebrow">Got a deck?</p>
+      <h2 class="start-h">Start <em>here.</em></h2>
+
+      <h3 class="start-step"><span>1</span> Learn the cards</h3>
+      <ul class="start-list">
+        <li><b>There are no card backs.</b> Every card has a picture on each side, called its <b>sign</b>. The two sides are always different.</li>
+        <li><b>There are nine signs, and each has a fixed number.</b> Rules sometimes call the number a <b>pip</b>. Moon is always 1 and Crown is always 9.</li>
+        <li><b>No two cards are the same.</b> There is only one Moon/Crown card, for example. That lets you work out what a card might be hiding.</li>
+      </ul>
+      <div class="start-signs" id="start-signs"></div>
+      <ul class="start-list">
+        <li><b>To shuffle,</b> turn random clumps of cards over as you go, so that both sides get mixed.</li>
+        <li><b>To keep your hand secret,</b> tilt it towards your chest. The others can see the far side of your cards if you hold them upright.</li>
+      </ul>
+
+      <h3 class="start-step"><span>2</span> Pick a first game</h3>
+      <div class="start-games">
+        <a href="games.html#silk-cut"><i>2 players · 20 min</i><b>SILK CUT</b>Split three cards into two piles. Your opponent picks one, but you decide what they see.</a>
+        <a href="games.html#deadlock"><i>2 players · 20 min</i><b>DEADLOCK</b>Take turns claiming cards in a square. Get four in a line of six to win the line.</a>
+        <a href="games.html#blight"><i>3, 4 or 6 players · 25 min</i><b>BLIGHT</b>Play a card, flip them all, and hope you don’t have to take them.</a>
+      </div>
+      <p class="start-more">These three have been played and work well. <b>On your own?</b> Try <a href="games.html#cairn">CAIRN</a>. <b>Five of you?</b> Try <a href="games.html#wildfire">WILDFIRE</a>. Both of those are still being worked on. Everything else is in <a href="games.html">the full list</a>, marked with how much it has been tested.</p>
+
+      <h3 class="start-step"><span>3</span> Tell the designer how it went</h3>
+      <p class="start-more">What was fun, what dragged, and above all <b>anything in the rules you had to guess at</b>. If you get stuck, agree on something sensible, keep playing, and write down what you decided.</p>
+      <div class="cta-row left"><a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLScIy_up8yC6ie-li2f0HpA8MmgQfdBNSf48_NFjg8dB4SoSRA/viewform" target="_blank" rel="noopener">Send feedback</a></div>
+    </div>
+  </section>
 
   <!-- ================= TWO FACES ================= -->
   <section class="block" id="flip">
@@ -417,13 +473,13 @@
   <section class="final">
     <div class="inner">
       <p class="eyebrow reveal">The library</p>
-      <h2 class="reveal">Thirty-six games.<br><em>Zero extra decks.</em></h2>
+      <h2 class="reveal">Thirty-seven games.<br><em>Zero extra decks.</em></h2>
       <p class="reveal">Solo puzzles, trick-takers, bluffing duels, hidden movement, a correspondence game for a shelf — every one played with the same 36 cards, rules a tap away.</p>
       <div class="stats reveal">
         <div class="stat"><span class="n">36</span><span class="l">Cards</span></div>
         <div class="stat"><span class="n">9</span><span class="l">Signs</span></div>
         <div class="stat"><span class="n">37</span><span class="l">Games</span></div>
-        <div class="stat"><span class="n">1–8</span><span class="l">Players</span></div>
+        <div class="stat"><span class="n">1–9</span><span class="l">Players</span></div>
       </div>
       <div class="cta-row reveal">
         <a class="btn btn-primary" href="games.html">Open the games library
@@ -474,7 +530,6 @@ function faceHTML(sign, cls) {
   return '<div class="face ' + cls + '" style="color:' + s.hue + '">' +
     '<span class="pip">' + s.rank + '</span>' +
     '<span class="glyph">' + svgFor(sign, s.hue) + '</span>' +
-    '<span class="pip pip-b">' + s.rank + '</span>' +
     '<span class="cname">' + sign + '</span>' +
   '</div>';
 }
@@ -492,6 +547,10 @@ function makeCard(a, b, cls) {
   });
   return el;
 }
+
+/* ---------- Start here: the nine signs ---------- */
+document.getElementById('start-signs').innerHTML = ORDER.map(n =>
+  '<div><b>' + SIGN[n].rank + '</b>' + svgFor(n, SIGN[n].hue) + n + '</div>').join('');
 
 /* ---------- Hero fan ---------- */
 const fan = document.getElementById('fan');
