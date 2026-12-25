@@ -424,7 +424,7 @@ The OUROBOROS episode is retained here as the worked example of confronting-then
 
 | Property | Games that use it |
 |---|---|
-| Flipping as the core action | WILDFIRE, CROSSROADS, TWELVE TRIALS, THE ORRERY, RELAY, ICARUS |
+| Flipping as the core action | WILDFIRE, CROSSROADS, THE ORRERY, RELAY, ICARUS |
 | Edge-adjacency / chaining cards by a shared sign | CAIRN, RELAY |
 | Flipping as defection/denial | TURNCOAT, THE COUNCIL, SLEEPER |
 | Pair uniqueness as deduction engine | JANUS, FORKED TONGUE, CROSSROADS, FACE VALUE, SILK CUT, CARAVAN, ICARUS, AFTERIMAGE |
