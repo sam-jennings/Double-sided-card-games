@@ -66,12 +66,14 @@ Bug references below are from [playtest 02](CROSSROADS_playtest_02.md): **Bug 1*
 
 ---
 
-## Phase 3 — End-of-game trigger *(Bug 2, twice-flagged HIGH)*
+## Phase 3 — End-of-game trigger *(Bug 2, twice-flagged HIGH)* — ✅ DONE for 2P (sim); table-pending
 
-- [ ] In the N-player sim, test the **eighth-dim end trigger** (game ends when all eight cities are dimmed / all shared flips spent) — confirm it terminates crisply at 2/3/4P (the 2P sim already shows ~20-turn clean ends).
-- [ ] Check the trigger removes the **asymmetric-readiness** unfairness (no player trapped watching others build).
-- [ ] If the eighth-dim clock alone doesn't resolve it, test the secondary condition floated in playtest 02: *a player may declare a stop only if their entire hand is completed contracts.*
-- [ ] Document the chosen trigger; retire the old "double-pass" wording.
+**Outcome (December 2026, v1.3):** skipping puts out a light, the game ends on the eighth light, and the last light can't flip a road. See [design analysis §9](CROSSROADS_design_analysis.md). Not simulated at 3P or 4P.
+
+- [x] *(2P only)* In the N-player sim, test the **eighth-dim end trigger** (game ends when all eight cities are dimmed / all shared flips spent) — confirm it terminates crisply at 2/3/4P (the 2P sim already shows ~20-turn clean ends).
+- [ ] *(table question)* Check the trigger removes the **asymmetric-readiness** unfairness (no player trapped watching others build).
+- [x] *(not needed: a skip now moves the clock)* If the eighth-dim clock alone doesn't resolve it, test the secondary condition floated in playtest 02: *a player may declare a stop only if their entire hand is completed contracts.*
+- [x] Document the chosen trigger; retire the old "double-pass" wording.
 
 ---
 

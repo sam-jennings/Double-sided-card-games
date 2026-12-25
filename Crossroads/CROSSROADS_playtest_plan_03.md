@@ -2,6 +2,16 @@
 
 *Pairs with the forthcoming `CROSSROADS_playtest_03.md`. Written per [playtesting.md](../.kiro/steering/playtesting.md). Hypotheses come from the "Next session must answer" list in [CROSSROADS_playtest_02.md](CROSSROADS_playtest_02.md), the open items in [CROSSROADS_tasks.md](CROSSROADS_tasks.md) Phases 1–5, [CROSSROADS_design_analysis.md](CROSSROADS_design_analysis.md) §6–§7, and the `COLLECTION_OVERVIEW.md` outstanding questions. Numbered 03 to pair with the third session's report.*
 
+## Update, December 2026: play the v1.3 rules
+
+The rulebook now settles every item in "Open before the session" below, so **play it as written** and ignore the session conventions. What changes in this plan:
+
+- **Ending (H5).** Skipping puts out a light, and the game ends on the eighth light. There is no double pass and no snapshot score. *New prediction:* nobody says they are stuck waiting while the other plays on, and nobody calls the ending unfair. *Falsified if* a player who is behind feels the game was closed on them with nothing they could do.
+- **Duel B.** The passer skips every turn, which now puts out a light each time. The sim says the passer wins about 1 game in 10.
+- **Owner markers.** One player puts a coin on each road they build. Watch whether it gets forgotten, or knocked off by a flip.
+- **New to watch:** can a city card be turned sideways without disturbing the roads touching it? Does anyone forget that the last light can't flip a road?
+- The simulation numbers below come from the old ending and from bots that could see each other's hands. Use [design analysis §9](CROSSROADS_design_analysis.md) instead.
+
 ## Open before the session
 
 The rulebook is **behind the settled design**, and its own banner says so. None of the changes called for since playtest 01 has been written into the rules text. The session runs on the banner's interim instructions plus the conventions below. Don't edit the rules before the report.
