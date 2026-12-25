@@ -1,22 +1,6 @@
----
-record_type: game
-game: "RELAY"
-state: In the workshop
-players: [2, 3, 4]
-player_count: "2, 3, 4"
-duration: "20–25 min"
-genre: "Network route race"
-complexity: Medium
-min_players: 2
-max_players: 4
-min_minutes: 20
-max_minutes: 25
-physically_playtested: false
-public_document: "Relay/RELAY_design_analysis.md"
-next_step: "Decide the open points in the RELAY_rulebook.md draft (place markers at 4P; one action vs build-then-re-aim; build connectivity), then vet it and table it at 2P or 3P."
-catalog_order: 20
----
-# RELAY — Design Analysis (structural sim)
+# RELAY — Design Analysis
+
+> **Current rules: [RELAY_rulebook.md](RELAY_rulebook.md) v0.2.** The December 2026 section at the end covers them. Everything before it describes the older structural sim, whose skill figures compare a greedy bot with random play. Its claim that a quarter of goals fall to a flip does not hold once players look ahead (see the end).
 
 *Concept: [NEW_GAME_CONCEPTS.md §14](../NEW_GAME_CONCEPTS.md). Sim: [relay_sim.py](relay_sim.py). 250 games/cell, seeds 42 + 7, 1-ply bots. Player count scales by subset: 2P = 7 signs/21 cards, 3P = 8/28, 4P = 9/36. Hand 3, market 3, 3 face-up goals, shared flip pool 6/8/9.*
 
@@ -123,6 +107,43 @@ The problem: at 4P all 36 cards are roads or goals, so there's nothing left to m
 - *For:* plays exactly the simulated 9-sign game (3.70×), and keeps the subset-scaling story intact.
 - *Against:* a component the deck can't supply. The collection's generic counter kit (C5) is unlabelled, so this needs either a new labelled-marker class or a printed sheet, which the component policy resists. A sketched ring is a free prototype method, but not a product answer.
 
-**Recommendation (for the designer to accept or reject):** **B** is the smallest honest fix if 4P matters: it stays deck-only and has sim support. **A** is the cleanest if it doesn't. C is worth it only if a printed reference sheet becomes a collection-wide component anyway (see DECK_CONVENTIONS T2). Until you choose, RELAY stays In the workshop with `players: [2, 3, 4]` unchanged.
+**Recommendation (for the designer to accept or reject):** **B** is the smallest honest fix if 4P matters: it stays deck-only and has sim support. **A** is the cleanest if it doesn't. C is worth it only if a printed reference sheet becomes a collection-wide component anyway (see DECK_CONVENTIONS T2). *(December 2026: the v0.2 rules cover 2 and 3 players, which need no choice here. This question now only decides whether 4 players is added.)*
 
 *Caveat:* 1,000 games per cell meets the collection standard. The bots are still 1-ply, so the gaps are floors.
+
+## Table rules, v0.2 (December 2026)
+
+Sim: [relay_table_sim.py](relay_table_sim.py). It compares the rules v0.1 left open. The bots know only what a person at the table knows: the web, the goals showing, the market and their own hand.
+
+- **Naive but sensible:** takes a goal if it can, otherwise joins up the two ends of a goal.
+- **Careful:** also weighs what the next players could finish, and what it could finish next turn. It treats rivals' hands as unknown.
+
+All-careful tables, 600 games per row, seed 42. "Careful wins" is one careful player among naive ones (fair is 50% with 2 players, 33% with 3).
+
+| Rules | Turns 2P / 3P | Claimed by a flip | Careful wins | Win share by turn order 2P / 3P |
+|---|---|---|---|---|
+| v0.1 draft | 13.9 / 19.4 | 3% / 8% | 89% / 59% | 56/44 · 32/38/30 |
+| **v0.2** | **12.2 / 17.8** | **7% / 10%** | **89% / 55%** | **50/50 · 37/33/30** |
+| v0.2, passing allowed | 12.4 / 18.8 | 6% / 11% | 88% / 56% | 53/47 · 34/37/30 |
+| v0.2, turning straight back allowed | 13.6 / 18.2 | 3% / 8% | 90% / 58% | 52/48 · 38/30/32 |
+| v0.2, build then turn in one turn | 7.5 / 9.5 | 60% / 61% | 64% / 35% | 52/48 · 35/39/26 |
+| v0.2, builds must connect | 12.2 / 18.6 | 6% / 11% | 87% / 53% | 49/51 · 36/36/28 |
+| v0.2, route must use your road | 12.4 / 18.2 | 7% / 9% | 90% / 55% | 50/50 · 37/31/32 |
+| v0.2, no turning at all | 8.9 / 11.7 | 0% | 81% / 51% | 54/46 · 40/32/28 |
+
+No game in any row hit the 300-turn cap.
+
+**Longer runs of v0.2** (1,500 games each, seeds 42 / 7): 2P 12.1 / 12.1 turns, first player wins 51% / 54%. 3P 17.8 / 17.7 turns, first player wins 37% / 37%. So going first is a small advantage with 3 players, and at most a small one with 2. Fewer than 0.2 goals per game are left when the cards run out.
+
+**What was decided, and why**
+
+1. **One action per turn.** Build-then-turn makes almost every goal a one-turn grab. With 3 players, looking ahead stops helping (35% against a fair 33%).
+2. **No passing.** Passing until you can score is a losing plan (a bot that did it won 1–3%), so passing was not an exploit. It was removed because its ending, everyone passing in a row, already felt unfair in CROSSROADS, and removing it costs nothing.
+3. **No turning straight back.** With 2 players, about 3 of the 4.8 turned roads per game undid the turn just before. The rule removes that.
+4. **Build anywhere; claim any finished goal.** The stricter versions change nothing that matters and add a rule to remember.
+
+**Correction to the older reading.** The structural sim found 23–27% of claims came from a flip. Careful players leave fewer routes one flip from done, so it is 7–11%. Flips mostly block: removing them cuts the game by about a third.
+
+**4 players on 8 signs** (Option B, 500 games): it works, but less well. 22.8 turns, 15% of goals taken were already finished when they were laid out (4% at 2P, 8% at 3P), and 0.6 goals are left over. Still undecided.
+
+**What this does not show:** whether people can read the map, whether it is fun, or how long a turn takes. The bots look about one turn ahead.

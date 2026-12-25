@@ -12,7 +12,7 @@ For detailed, combinable filters in Obsidian, open [Game Catalog](GAME_CATALOG.m
 
 ## At a glance
 
-**39 games:** 3 Proven · 10 Rough edges · 14 Untested · 11 In the workshop · 1 Shelved.
+**39 games:** 3 Proven · 10 Rough edges · 15 Untested · 10 In the workshop · 1 Shelved.
 
 **13 have been physically played:** BLIGHT, SILK CUT, TWELVE TRIALS, THE ORRERY, TRIGON, WILDFIRE, GLEAN, CROSSROADS, JANUS, OUROBOROS, CAIRN, HINGE, DEADLOCK.
 
@@ -61,7 +61,7 @@ This is the complete roster. Player counts are exact: `3, 4, 6` does not imply f
 | [THE COUNCIL](The%20Council/COUNCIL_rulebook.md) | **Untested** | 3–6 | ~25 min | No | First 4P table test: is the minority game real, and do stacks build to a climax? |
 | [SLEEPER](Sleeper/SLEEPER_rulebook.md) | **In the workshop** | 4–6 | ~25 min | No | Fix the last-mover edge; decide what the registry reveals. |
 | [WISP](Wisp/WISP_rulebook.md) | **In the workshop** | 2, 3 | ~20 min | No | Choose balance dials (v0.1 dials are a near-certain catch). |
-| [RELAY](Relay/RELAY_design_analysis.md) | **In the workshop** | 2–4 | 20–25 min | No | Settle the rulebook draft's open points (4P place markers first). |
+| [RELAY](Relay/RELAY_rulebook.md) | **Untested** | 2, 3 | ~15 min | No | First table test at 2 or 3 players: can people read the roads at a glance, and does turning a road feel worth a turn? |
 | [SNARE](Snare/SNARE_rulebook.md) | **In the workshop** | 2 | 10–15 min | No | Choose a seat-balance rule (second claimer wins every careful game). |
 | [STRATA](Strata/STRATA_concept.md) | **In the workshop** | 3–5 | ~20 min | No | Develop rules if selected. |
 | [AUGURY](Augury/AUGURY_concept.md) | **In the workshop** | 4–8 | ~30 min | No | Develop rules if selected. |
@@ -310,6 +310,14 @@ Concentration for a deck with no backs: all 36 cards lie flat, each showing a si
 
 *First table questions (2P first; plan: [AFTERIMAGE_playtest_plan_01.md](Afterimage/AFTERIMAGE_playtest_plan_01.md)): can humans recall flipped cards well enough to beat guessing? Does counting feel like a satisfying "it's safe" moment or like homework? Does a strong memory win every time? Do sideways-marked flips help? Is a lucky first match noticeable?*
 
+**RELAY** [Relay/](Relay) · 2, 3 · ~15 min · Network route race · **Untested** · `v0.2 rulebook, sim-checked`
+
+A race to finish routes on a shared map, built to avoid the CROSSROADS table problems. Cards are one-way roads between a ring of places, and the ring is made from the cards the player count leaves over. Take a card, then build a road or turn one around; if that finishes a goal's route, you take it, whoever built the rest. You can't pass, so there is no pass-to-win and no ending on passes. See [RELAY_rulebook.md](Relay/RELAY_rulebook.md).
+
+*Sim (December 2026, information-honest bots):* every game ends, after about 12 turns with 2 players and 18 with 3. One careful player among naive ones wins 89% / 55%. Turning a road mostly blocks a rival; it finishes 7–11% of goals. **4 players is still open:** all nine signs leave no cards to mark the places, and playing on eight signs works less well. See [RELAY_design_analysis.md](Relay/RELAY_design_analysis.md).
+
+*First table questions: can people read the map at a glance? Does turning a road feel worth a turn? Is it over too soon?*
+
 ### In the workshop — not playable yet
 
 #### Rules drafted, with a known problem to solve first
@@ -329,14 +337,6 @@ The collection's first pursuit game — and the wildcard batch's first concept t
 *First table questions: does the hunters' candidate arithmetic read as a tightening noose or as homework? Is the base escape/Raid balance a chase or a coin-flip (or a move-3 slaughter)? And the one genuine handling risk — does an 8-card overlapped trail plus a squared sprint packet excavate cleanly without card slippage?*
 
 *Vetting and floor sim (November 2026; exact-deduction hunters, lookahead Wisp, 2,000 games per row plus a 54-setting sweep):* v0.1a fixes a hand leak (a held fan's outer face could name the Wisp's road, so roads are now chosen below the table edge). **The v0.1 dials are a move-3-to-5 slaughter:** careful hunters catch a careful Wisp 99.8% of the time. Balanced settings exist (~42–51% escapes, with skill mattering on both sides) but trade Raids against hand size. One Raid with a 12-card hand gives an early, one-shot chase; 2–3 Raids with a 14–16-card hand gives a real arc but a heavy hand. Needs a designer choice. See [WISP_design_analysis.md](Wisp/WISP_design_analysis.md).
-
-**RELAY** [Relay/](Relay) · 2–4 · ~20–25 min · Network route-race / drafting · **In the workshop** · `structural sim done · rulebook draft v0.1`
-
-A clean-sheet networking game built to design out the four CROSSROADS table bugs. Every card is both a **directed road** (to build) and a **unique connection goal** (to claim); because every pair exists once, each goal is the only connection between its two signs, and a **flip re-aims** a road to make or break a route. Hand of three fed by an open draft (no 14-card wall); pass-to-win scores 0 by construction. Structural sim (1,000 games per cell): terminates at 2–4P (0% caps), skill gap 1.9×/2.8×/3.7× (2/3/4P), flips drive ~23–27% of claims. See [RELAY_design_analysis.md](Relay/RELAY_design_analysis.md) and [NEW_GAME_CONCEPTS.md](NEW_GAME_CONCEPTS.md) §14.
-
-*Rulebook draft (November 2026):* [RELAY_rulebook.md](Relay/RELAY_rulebook.md) v0.1 follows the simulated rules. Writing it exposed a handling gap: a road's source is its pressed face, so every road must touch a visible place marker. The removed Star cards (2P) and Crown cards (3P) supply the markers; **4P has no spare cards and is blocked until the designer picks a marker.** Three costed options with sim evidence are in the analysis: 2–3P only; 4P on 8 signs (sim 3.55× fair, deck-only); or nine external markers. Two concept-vs-sim differences are also open for the designer: one action per turn, and whether builds must connect to the web.
-
-*Next step: settle the draft's open points, vet it, then a first 2P or 3P table test. First questions: does the open draft cure first-turn paralysis? Do flips feel central or incidental at the table? Is the web readable?*
 
 **SNARE** [Snare/](Snare) · 2 · ~10–15 min · Perfect-information abstract / avoidance · **In the workshop** · `rulebook draft v0.1 · exact solve + floor sim (Nov 2026)`
 
@@ -454,11 +454,12 @@ The OUROBOROS episode is retained here as the worked example of confronting-then
 | **JANUS** | **6 omen tokens** — *"any 6 small objects"* (coins/pebbles); a shared hint-economy counter pool |
 | **THE COUNCIL** | **1 Speaker token** — *"any object"*; rotating first-player/turn-order marker |
 | **SLEEPER** | *(optional)* **1 first-player token** — any object; generic, as sanctioned by THE COUNCIL |
+| **RELAY** | **6 or 8 generic counters** (2 or 3 players), from the shared kit; each turned road spends one |
 | **CONCORD** | **4 generic counters** — 2 per player, from the shared kit |
 | **BRAVADO** | **An opaque bag** (or the box base, house-kit container, [DECK_CONVENTIONS](Project/Deck/DECK_CONVENTIONS.md) rung 4) + **round-win counters** from the shared kit. The second game to need rung 4, which was previously load-bearing for JANUS alone |
 | **THE ORRERY** | none required — paper *optional* for scoring ("helps, but is not necessary") |
 | **PRETENDER** · **CABAL** | **An opaque bag** (or the box base), as in BRAVADO |
-| WILDFIRE · TWELVE TRIALS · TURNCOAT · TRIGON · THE UNPLAYED PAIR · BLIGHT · GLEAN · FACE VALUE · OUROBOROS · FORKED TONGUE · CROSSROADS · CAIRN · RELAY · SILK CUT · CARAVAN · ICARUS · LODGE | **none — deck only** |
+| WILDFIRE · TWELVE TRIALS · TURNCOAT · TRIGON · THE UNPLAYED PAIR · BLIGHT · GLEAN · FACE VALUE · OUROBOROS · FORKED TONGUE · CROSSROADS · CAIRN · SILK CUT · CARAVAN · ICARUS · LODGE | **none — deck only** |
 
 ### The component policy this reveals
 

@@ -21,7 +21,7 @@ Portfolio coverage at a glance:
 | 11 | GLEAN | Trick-taking / majority | 3–4–6 | Each captured card scores toward *two* symbol-majorities at once; pair-uniqueness makes the contested card specific |
 | 12 | BLIGHT | Trick-taking / avoidance | 3–4–6 | The *hidden* face is the penalty — the back of the card is the poison; shoot-the-moon by taking it all |
 | 13 | CAIRN *(Ready)* | Compact solo chain patience | 1 | A card is an edge; cards chain by a shared sign — the edge-adjacency property, unused since OUROBOROS was cut, now in a ≤4-pile footprint |
-| 14 | RELAY *(Draft — sim-validated, needs rulebook)* | Network route-race / drafting | 2–4 | Each card is a directed road *and* a unique connection goal; "each sign on 8 cards" bounds the map; a flip re-aims a road to make or break a directed route |
+| 14 | RELAY *(Untested — see its rulebook)* | Network route-race / drafting | 2–4 | Each card is a directed road *and* a unique connection goal; "each sign on 8 cards" bounds the map; a flip re-aims a road to make or break a directed route |
 | 15 | SLEEPER *(Draft — rulebook v0.1, untested)* | Social deduction / hidden loyalty | 4–6 | Your loyalty is one guarded double-faced card — the only persistent secret a backless deck holds cleanly; a flip swings a decree to its single printed alternative |
 | 16 | SILK CUT *(Ready — sim-certified floor, rulebook v0.2, untested)* | I-cut-you-choose / bluff & deduction | 2 (3–4 variant) | The cut has two layers — partition *and* presentation: the cutter chooses which face of every offered card shows, and pair-uniqueness bounds what a dressed lot can hide |
 | 17 | ICARUS *(Ready — sim-certified floor, rulebook v0.1, untested)* | Push-your-luck | 2–4 | The backless deck-top shows half of every gamble; pair-uniqueness + the public registry make the bust odds exactly countable |
@@ -381,7 +381,9 @@ That engine is identical in both games. The *only* difference is what you are tr
 
 ---
 
-## 14. RELAY — race the nine roads *(Draft — sim-validated, rulebook pending)*
+## 14. RELAY — race the nine roads *(now has a rulebook)*
+
+> **Superseded by [RELAY_rulebook.md](Relay/RELAY_rulebook.md) (v0.2, December 2026).** What follows is the original concept.
 
 *2–4 players · ~20–25 min · network route-race / drafting · **deck-only, no extra components** · name RELAY (formerly MERIDIAN; alts considered: LODESTAR, CONFLUENCE, KEYSTONE)*
 

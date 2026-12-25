@@ -1,135 +1,140 @@
+---
+record_type: game
+game: "RELAY"
+state: Untested
+players: [2, 3]
+player_count: "2, 3"
+duration: "~15 min"
+genre: "Network route race"
+complexity: Medium
+min_players: 2
+max_players: 3
+min_minutes: 15
+max_minutes: 15
+physically_playtested: false
+public_document: "Relay/RELAY_rulebook.md"
+next_step: "First table test at 2 or 3 players: can people read the roads at a glance, and does turning a road feel worth a turn?"
+catalog_order: 20
+---
 # RELAY
 
-*A route race for 2–4 players · ~20–25 minutes · ages 10+*
+*A race to finish routes on a shared map · 2 or 3 players · about 15 minutes · ages 10+*
 
-> **⚠️ Draft v0.1 (November 2026). Not yet playable at 4 players. RELAY stays In the workshop.** Written from the simulated goal-race rules in [relay_sim.py](relay_sim.py) ([RELAY_design_analysis.md](RELAY_design_analysis.md)). Where the concept sheet and the sim differ, this draft follows the sim, because the sim is the version that was validated. Decisions only the designer can make are listed in the **Design notes** at the end. The biggest is **how to mark the nine places at 4 players**: the deck has no spare cards to do it.
-
-Nine signs, and every pair of them joined by exactly one road. Build roads into one shared web, aim them toward the places you need, and swing a rival's road around at the last moment. The first player to complete a route to a goal claims it, wherever the roads came from.
+**In one minute:** the table is a ring of places, and your cards are one-way roads between them. Each goal asks for a route from one place to another. On your turn, take a card, then either build a road or turn one around. **If that finishes a route, you take the goal**, whoever built the rest of it. The most points wins.
 
 ---
 
 ## Components
 
-- The flip deck: **36 double-faced cards, 9 signs, every pair of signs on exactly one card, each sign on exactly 8 cards.** An index pip 1–9 is printed on both faces.
-- **Flip counters:** 6 / 8 / 9 small objects from the house counter kit (any coins or beads) at 2 / 3 / 4 players.
-- At 4 players only: **nine place markers.** *(Open: see Design notes.)*
-
-The player count sets which signs you use:
-
-| Players | Signs used | Remove every card showing… | Roads in play | Goals | Flip counters |
-|---:|---|---|---:|---:|---:|
-| 2 | Moon–Key (1–7) | Star or Crown | 21 | 5 | 6 |
-| 3 | Moon–Star (1–8) | Crown | 28 | 6 | 8 |
-| 4 | all nine | nothing | 36 | 7 | 9 |
-
-## The places
-
-Each sign in play is a **place**. Roads run between places, so the table needs a marker for each place:
-
-- **2 players:** from the removed cards, take the seven that pair a sign 1–7 with **Star**. Lay them in a ring, Star face down, in pip order clockwise. Each shows one place, 1–7.
-- **3 players:** take the eight removed **Crown** cards. Lay them in a ring, Crown face down, in pip order clockwise, exactly as in CROSSROADS. Each shows one place, 1–8.
-- **4 players:** *not yet decided* (no cards are left over).
-
-Put the other removed cards back in the box. Leave space inside the ring for roads and outside it for goals.
+- **The deck.** There are no card backs: every card has a different sign on each side. Every possible pair of signs is on exactly one card.
+- Each sign has a fixed number, printed in the corner of the card: **Moon 1 · Leaf 2 · Wave 3 · Flame 4 · Eye 5 · Mask 6 · Key 7 · Star 8 · Crown 9**.
+- **Tokens:** 6 coins or beads with 2 players, 8 with 3 players.
 
 ## Setup
 
-1. Shuffle the cards in play, turning chunks over as you go so which face is up is random (there is no card back).
-2. **Goals.** Deal 5 / 6 / 7 cards (by player count) into a squared, upright **goal stack**. Reveal three goals (see *Goals* below).
-3. **Hands.** Self-deal: pass the squared deck round; each player takes 3 cards one at a time straight into hand. The face showing on the deck as each card is taken is seen by everyone, and that's fine. Hold your hand privately, tilted toward your chest. You may look at both faces of your own cards at any time.
-4. **Market.** Lay the next 3 cards face up in a row: the **market**. Anyone may pick up and examine any market card, both sides, at any time. Return it as found.
-5. **Stock.** The rest is the **stock**, a squared, upright stack beside the market. Its top face is public.
-6. Put the **flip counters** in a shared pool.
-7. The youngest player goes first. Play passes left.
+**1. Make the ring of places.**
+
+| Players | Take out every card with... | Use these as places | Put back in the box | Cards left to play with |
+|---:|---|---|---|---:|
+| 2 | a Star or a Crown on either side | the 7 cards that pair a **Star** with Moon, Leaf, Wave, Flame, Eye, Mask or Key | the other 8 | 21 |
+| 3 | a Crown on either side | all 8 of them | none | 28 |
+
+Lay the place cards in a wide ring, in number order. With 2 players, put the **Star side down**. With 3 players, put the **Crown side down**. Each card now shows one place. Leave plenty of room inside the ring for roads, and some outside it for goals.
+
+**2. Shuffle the other cards.** Turn random clumps over as you go, so that both sides get mixed.
+
+**3. Deal the goals.** Put **5 cards** (2 players) or **6 cards** (3 players) in a neat pile, for the goals. Lay out the first three, as described under *Goals*.
+
+**4. Deal the hands.** Everyone gets **3 cards**. Look at both sides of your own cards whenever you like, and tilt them towards your chest so that nobody sees the far side. (Everyone sees one side of each card during the deal. That's fine.)
+
+**5. Lay out the market.** Put 3 cards in a row, and the rest beside them in a neat pile. Anyone may pick up a market card, look at both sides and put it back as it was. Don't look under the pile.
+
+**6. Put the tokens in the middle,** and choose who goes first. Play goes clockwise.
 
 ## Goals
 
-A **goal** is a card on the table that names a **destination** and an **origin**. To reveal one, take the top card of the goal stack *without turning it over*:
+A goal asks for a route **from** one place **to** another.
 
-- The face that was **showing** is the **destination**.
-- The face underneath is the **origin**.
+To lay one out, slide the top card off the goal pile **without turning it over**. The side facing up is where the route must **end**. Peek underneath, and tell everyone what's there: that is where the route must **start**. Put the goal outside the ring, **touching the place where it starts**.
 
-Show both faces to the table. Then lay the goal **outside the ring, touching its origin place, showing its destination**. A goal always sits at the place you must start from, and shows where you must get to.
+So every goal sits at its start and shows its finish. It is worth **both of its numbers added together**.
 
-A goal is worth **both of its pips added together** (Moon–Crown is worth 10).
+## Roads
 
-## How roads work
+Every road is one-way. To build one, put a card inside the ring, **touching the place it leaves and showing the place it goes to**. You choose which way it runs.
 
-A road card is **built from one of its two places to the other**. Lay it inside the ring **touching its source place, showing the destination face** and angled toward the destination place. Traffic flows one way: toward the face it shows.
+A **route** is a chain of roads that you can follow from start to finish, always going the right way. It can be as long as you like, and it can use anybody's roads. Nobody owns a road.
 
-A **route** from place A to place B is a chain of built roads: the first leaves A, each next road leaves the place the previous one reached, and the last arrives at B. Every road is travelled in the direction it shows.
+**To turn a road around,** flip the card over and move it, so that it touches the place it used to go to. It now runs the other way.
 
-**Flipping a road** turns it over and moves it so it touches its new source, the place it used to point at. It's the same road, now pointing the other way. Anyone may flip any built road; nobody owns the web.
+> **For example:** the Leaf/Key card touching Leaf and showing Key is a road from Leaf to Key. Turn it around, and it touches Key and shows Leaf.
 
 ## Your turn
 
-1. **Draft.** Take one card from the market into your hand. Refill the market from the stock, if any is left.
-2. **Act.** Do exactly one of these:
-   - **Build** a road from your hand, from either of its places toward the other. Its source doesn't have to touch any existing road.
-   - **Flip** any one built road. Spend one flip counter to do it. When the pool is empty, no more flips.
-   - **Pass.**
-3. **Claim.** If your build or flip has made a route from any goal's origin to its destination, take that goal into your face-up **score pile**. Claim every goal it completes. Then reveal new goals until three are showing, or the goal stack is empty.
+**1. Take a card** from the market into your hand. Refill the gap from the pile. If the market is empty, skip this step.
 
-**Only the player who builds or flips claims.** Passing never claims.
+**2. Do one of these:**
 
-> **Example: a claim by flip.** A goal sits at Leaf showing Key: *reach Key from Leaf*. The web has a road from Leaf to Mask and a Mask–Key road pointing *at Mask*. Ben spends a flip counter, turns the Mask–Key road over and moves it so it touches Mask, now showing Key. The route Leaf → Mask → Key exists, and Ben claims the goal (2 + 7 = 9 points).
+- **Build** one road from your hand, anywhere on the map. It doesn't have to join another road.
+- **Turn one road around.** Throw a token away to do it. When the tokens run out, nobody can turn any more roads. **You can't turn a road that was turned on the turn just before yours.**
 
-## Game end & scoring
+You can't pass. If you have no cards and there's nothing you can turn, miss your turn.
 
-The game ends at once when **the last goal is claimed**. It also ends if the stock and market are empty and **every player passes in a row**.
+**3. Take any finished goals.** If there is now a route from a goal's start to its finish, take that goal and keep it in front of you. You can take more than one. Then lay out new goals until there are three again, or the pile runs out.
 
-Add up the goal values in your score pile. **The highest total wins.** Tiebreak: most goals claimed. Still tied: shared.
+> **Example: finishing with a turn.** A goal touches Flame and shows Eye, so it needs a route from Flame to Eye. There is a road from Flame to Mask, and another from Eye to Mask. That second one runs the wrong way. Ben throws a token away and turns it around. Now you can go from Flame to Mask to Eye, so Ben takes the goal. It's worth 4 + 5 = **9 points**.
 
-## Edge cases & FAQ
+> **Example: starting safely.** A goal needs a route from Leaf to Key. Ana has both the Leaf/Wave card and the Wave/Key card. She builds a road from Leaf to Wave. Nobody else can add the road from Wave to Key, because she has the only one. So Ben turns Ana's road around, and it now runs from Wave to Leaf. Ana can't turn it straight back, so she has to do something else this turn.
 
-**A goal is revealed and its route already exists.** Nobody claims it yet. The next player who builds or flips claims it, even if their action had nothing to do with it.
+## Ending the game
 
-**Can I build a road that touches nothing else?** Yes. Isolated roads are legal; they just don't help until something joins them.
+The game ends as soon as **the last goal is taken**, or when **every card has been built**: the pile, the market and all the hands are empty.
 
-**Can I flip a road my rival just flipped?** Yes. The flip pool is the only limit, and it's shared, so every flip you make is one fewer for everybody.
-
-**Is a goal card a road?** No. Goals never join the web.
-
-**What's hidden?** Only your hand (three or four cards). The web, the goals, the market and every score pile are public.
-
-**Must I draft?** Yes, while the market has cards. Your hand can grow past three if you pass.
-
-**Can one road complete a goal?** Never. A goal *is* the only card for its pair, so there is no direct road between its origin and destination. Every route to a goal goes through at least one other place.
-
-## Strategy notes *(read after your first game)*
-
-- **Draft toward the goal row.** A market card whose signs touch a goal's origin or destination is worth more than a high-pip card that touches nothing.
-- **Flips score.** About a quarter of simulated claims came from a flip, not a build. A rival's half-finished route, pointed the wrong way, is a gift.
-- **Don't build the last step for someone else.** Since only the active player claims, a road that leaves a goal one flip from done hands it to the next player who has a counter.
-- **Count the pool.** When the flip counters run out, every road points where it points forever. Late in the game, the player with the last flip often takes the last goal.
-
-## Designer's variants
-
-- **Open road (first game):** ignore flips entirely. It plays as a pure connection race and is good for learning route-reading.
-- **Long haul:** reveal only two goals at a time. Fewer targets mean more contention and more denial.
+Add up the numbers on your goals, both sides of each card. **The highest total wins.** If it's a tie, whoever has more goals wins. If that's a tie too, share the win.
 
 ---
 
-## Design notes *(not player-facing)*
+## Questions that come up
 
-### Open decisions for the designer
+**What if a new goal already has a finished route?** It stays on the table. The next player to build or turn a road takes it, even if their road has nothing to do with it.
 
-1. **Place markers at 4 players (blocking at 4P).** A road shows only its destination; its source is the face pressed to the table. So a route can be read only if every road touches a visible marker for its source, as in CROSSROADS. The concept's "a node is simply where roads meet" doesn't work physically. At 2P and 3P, the removed Star or Crown cards make exact markers, deck-native and with no new components. At 4P all 36 cards are in play. Three costed options are in [RELAY_design_analysis.md](RELAY_design_analysis.md) under *4P place markers*, with sim evidence: (A) make RELAY 2–3P only, (B) play 4P on 8 signs with the Crown cards as markers, (C) nine external markers. This draft leaves 4P unplayable until you choose.
-2. **Turn structure.** The concept says build, then optionally re-aim, in the same turn. The validated sim gives **one action** (build, flip or pass). This draft follows the sim. Changing it needs a re-sim.
-3. **Build connectivity.** The concept says a road joins the web at a shared sign. The sim allows any build, anywhere. This draft follows the sim. A connectivity rule may improve legibility and is a table question.
-4. **Flip counters vs dimming.** The sim's shared pool (6/8/9) is tracked with house-kit counters (convention C5). Dimming the place markers, as in CROSSROADS, would need one marker per flip; that fits 3P (8 and 8) but not 2P (7 places, 6 flips) or 4P.
-5. **Goal handling.** Laying each goal touching its origin place is this draft's answer to "a goal's origin is its pressed face". Without that, players would have to remember origins, which would be involuntary hidden-face memory.
+**What if I finish a goal and don't notice?** The same thing happens: the next player to build or turn a road takes it. If you spot it before the next player starts their turn, you can still have it.
 
-### Physical-handling checklist
+**I turned a road last turn, and my opponent turned it back. Can I turn it again?** Not yet. That road was turned on the turn just before yours. If it's still that way round next time, you can.
 
-- **What can each player see?** Every place marker, every built road (its destination face, and its source by what it touches), every goal (its destination face and origin place), the market, the stock top, all score piles.
-- **What can each player inspect?** Their own hand; any market card; any goal (lift and return as found).
-- **What is hidden, and is it really hidden?** Only hands, held tilted to the chest (the F8 fan leak is accepted as in SILK CUT and CARAVAN).
-- **Is required state visible?** Yes, given place markers. The road's source is shown by position, not by its pressed face.
-- **Can the table verify legality without memory?** Yes. A claim is checked by tracing the route on the table.
+**Can one road finish a goal by itself?** No. The only card with those two signs is the goal, so every route needs at least two roads.
 
-### What the sim covers and what it doesn't
+**Can I look under a road?** You don't need to. The place it touches is the sign underneath. If a road gets knocked, lift it to check.
 
-The rules here are the sim's GOAL mode: subset by player count, goals 5/6/7 with 3 showing, value = both pips, hand 3, market 3, shared flip pool 6/8/9, one action per turn, and only the active player claims. The analysis reports (1,000 games per cell, November 2026): no turn-cap hits at 2–4P; one-ply skill gap 1.92 / 2.81 / 3.70× fair; a passer scores 0; ~23–27% of claims come by flip. Two draft rules aren't in the sim: ending at once when the last goal is claimed (score-equivalent, since nothing scores after it) and the shared-tie line. The sim doesn't model place markers, layout, or route-reading effort. Those are the main table risk.
+**Can I have more than three cards?** Yes. Every time you turn a road instead of building one, you keep an extra card.
 
-*Design v0.1, draft. Structurally simulated (goal-race fork); never played; 4P blocked on place markers.*
+## Tips (read after your first game)
+
+- **Don't build the first half of a route unless you have the second half.** If the card that finishes it is in the market, the next player will take it and score.
+- **Every pair of signs is on only one card.** If a card is in your hand, nobody else can build that road.
+- **Turning a road is often a block.** Look for the goal that the next player is about to finish, and turn a road it needs. Then remember that turning it back is possible a turn later.
+- **Count the tokens.** Once they're gone, every road stays as it is.
+
+---
+
+## Designer notes
+
+> **State: Untested.** Rules v0.2, December 2026. Never played by people. The numbers below come from [relay_table_sim.py](relay_table_sim.py); the full tables are in [RELAY_design_analysis.md](RELAY_design_analysis.md).
+
+### What changed in v0.2
+
+- **2 or 3 players.** The spare Star or Crown cards mark the places. With 4 players and all nine signs there are no spare cards, so 4 players is still an open question.
+- **No passing.** v0.1 allowed it and ended the game when everyone passed in a row, which is the ending that felt unfair in CROSSROADS. Now you always build or turn a road, and the game ends when the goals or the cards run out.
+- **You can't turn a road straight back.** Without this rule, about 60% of the turned roads in simulated 2-player games were the same road going back and forth.
+- **One action per turn, kept.** Building and then turning a road in the same turn was tried. Games shrank to about 4 turns each and thinking ahead stopped mattering with 3 players.
+- **Build anywhere, kept.** Making roads connect changed almost nothing, so the rule isn't worth its words.
+- **Plain-language rewrite,** with one place to look for each step.
+
+### What the table has to settle
+
+1. **Can people read the map?** By the end there can be about ten roads on it. Count how often someone misses a finished route.
+2. **Does turning a road feel worth a turn?** Simulated players mostly use it to block.
+3. **Is it over too soon?** Simulated games last about six turns each.
+4. **Does the first half of the game have enough to do?** The first goal usually falls on about the fifth turn with 2 players and the seventh with 3.
+5. **Is a goal that arrives already finished annoying?** It happens about once every five games with 2 players and once every two games with 3.
+6. **Rematch.** Again, right now?

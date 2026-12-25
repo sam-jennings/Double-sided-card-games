@@ -597,17 +597,18 @@ const GAMES = [
     ]
   },
   {
-    id: 'relay', name: 'RELAY', tag: 'Route-race', pair: ['Leaf', 'Wave'],
-    players: '2–4', pmin: 2, pmax: 4, time: 22, timeLabel: '20–25 min', weight: 'Medium',
-    supported: [2, 3, 4], played: false,
-    state: 'In the workshop', stage: 'In the workshop · rulebook draft v0.1; 4-player place markers undecided',
-    deck: 'Full 36', rulebook: 'Relay/RELAY_design_analysis.md', docKind: 'design',
-    tagline: 'Race the nine roads; flip to re-aim them.',
-    idea: 'A network route-race where every card is both a directed road to build and a unique connection goal to claim. Because every pair exists once, each goal is the only link between its two signs — and a flip re-aims a road to make or break a route.',
+    id: 'relay', name: 'RELAY', tag: 'Route race', pair: ['Leaf', 'Wave'],
+    players: '2, 3', pmin: 2, pmax: 3, time: 15, timeLabel: '~15 min', weight: 'Medium',
+    supported: [2, 3], played: false,
+    state: 'Untested', stage: 'Untested · v0.2 rulebook, sim-checked',
+    note: 'Rules not yet reviewed by the designer',
+    deck: 'All 36 cards · 6 or 8 tokens', rulebook: 'Relay/RELAY_rulebook.md', docKind: 'rules',
+    tagline: 'Finish the route before they turn it around.',
+    idea: 'A race to finish routes on a shared map. Your cards are one-way roads between a ring of places, and anyone can turn a road around. Whoever finishes a route takes its goal, no matter who built the rest.',
     plays: [
-      'Draft a card into a hand of three, then build it as a directed road between two signs.',
-      'Claim a goal by completing the directed route it names; flip a road to re-aim it toward you or away from a rival.',
-      'First to claim their target connections wins. (Design is sim-validated; a player-facing rulebook is still to be written.)'
+      'Take a card from the market, then build one road or spend a token to turn one around.',
+      'If that finishes a route from a goal’s start to its finish, take the goal.',
+      'When the goals run out, add up the numbers on yours. The highest total wins.'
     ]
   },
   {
