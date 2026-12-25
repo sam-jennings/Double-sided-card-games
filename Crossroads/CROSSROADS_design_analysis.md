@@ -255,8 +255,24 @@ A repeat on 300 fresh deals (seed 7) agreed: skipper 9–10%, quitter 12–20%, 
 
 The seventh ending (last light can't flip) was added after a first small run of the other six showed how often the final flip decided the game. The targets did not change.
 
+### Putting the lights out first, then improving
+
+The designer asked whether one player could skip until a single light is left, then improve their position and end the game at the best moment. The first run did not include that plan, so it was added (`burn` option, 200 games per cell, seed 42). The burner skips until one light is left, then plays as the planner.
+
+| Rival | Burner wins | Planner wins without burning |
+|---|---:|---:|
+| Builder who never thinks to end the game | 58% | 92% |
+| Builder who ends it once ahead | 17% | 85% |
+| Denier who ends it once ahead | 20% | 71% |
+| Planner | 24% | 50% |
+
+A repeat on fresh deals (seed 7) gave 63%, 18%, 20% and 23%. A stronger planner behind the plan did no better (22% and 18% against the two rivals who end it once ahead).
+
+The plan gives the rival a turn for every skip, and the last light belongs to both players. It works only on a rival who doesn't realise they can end the game, and even then normal play does better. No rule change was made, but the rulebook now tells players to put out the last light when they think they are ahead. Skipping early and stopping at three or five lights is an ordinary choice: it did no better than even against the planner (47% and 50%).
+
 ### What only a table can answer
 
+- Does a player notice when they are ahead with one light left? The rival's kept cards are hidden, so they have to judge it.
 - Does closing the game while ahead feel earned, or does the player who is behind feel shut out? In the simulator the longest run of skips while the other player acted averaged about one turn, but a bot doesn't resent it.
 - Can players keep track of who built which road? Toll depends on it and the cards don't record it. v1.3 asks one player to mark their roads.
 - Is turning a city card sideways awkward once roads touch it?
