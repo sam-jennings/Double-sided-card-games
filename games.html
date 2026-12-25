@@ -419,7 +419,7 @@ const GAMES = [
     ]
   },
   {
-    id: 'blight', name: 'BLIGHT', tag: 'Trick-taking', pair: ['Flame', 'Moon'], hue: 'Leaf',
+    id: 'blight', name: 'BLIGHT', pictures: true, tag: 'Trick-taking', pair: ['Flame', 'Moon'], hue: 'Leaf',
     players: '3, 4, 6', pmin: 3, pmax: 6, time: 25, timeLabel: '~25 min', weight: 'Medium',
     supported: [3, 4, 6], played: true,
     state: 'Proven', stage: 'Proven · physically played',
@@ -610,7 +610,7 @@ const GAMES = [
     ]
   },
   {
-    id: 'silk-cut', name: 'SILK CUT', tag: 'Bluff & deduction', pair: ['Mask', 'Star'], hue: 'Mask',
+    id: 'silk-cut', name: 'SILK CUT', pictures: true, tag: 'Bluff & deduction', pair: ['Mask', 'Star'], hue: 'Mask',
     players: '2 (3–4 variants)', pmin: 2, pmax: 4, time: 20, timeLabel: '~20 min', weight: 'Medium',
     supported: [2, 3, 4], played: true,
     state: 'Proven', stage: 'Proven · repeated positive playtests; written 3–4P variants untested',
@@ -711,7 +711,7 @@ const GAMES = [
     ]
   },
   {
-    id: 'deadlock', name: 'DEADLOCK', tag: 'Territory duel', pair: ['Moon', 'Leaf'], hue: 'Wave',
+    id: 'deadlock', name: 'DEADLOCK', pictures: true, tag: 'Territory duel', pair: ['Moon', 'Leaf'], hue: 'Wave',
     players: '2', pmin: 2, pmax: 2, time: 20, timeLabel: '~20 min', weight: 'Medium',
     supported: [2], played: true,
     state: 'Proven', stage: 'Proven · v1.0 · first playtest Nov 2026 · formerly VIGIL',
@@ -1028,6 +1028,7 @@ function openSheet(id) {
     '</div>' +
     '<div class="rules-actions d-jump">' +
       '<button class="rules-btn" id="rules-jump" type="button">' + dk.btn + '</button>' +
+      (g.pictures ? '<a class="rules-link" href="walkthrough.html#' + g.id + '">See a round in pictures</a>' : '') +
       '<a class="rules-link" href="index.html#start">New to this deck? Start here</a>' +
     '</div>' +
     (g.issue ? '<div class="d-issue"><b>Known issue:</b> ' + g.issue + '</div>' : '') +

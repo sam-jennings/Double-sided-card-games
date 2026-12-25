@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A first round in pictures — The Deck</title>
+<link rel="preload" href="assets/fonts/Spectral-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 22px 0 20px; }
+  .tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border-radius: 999px; background: var(--rim); text-decoration: none; font-weight: 600; font-size: 16px; }
+  .tabs a:hover { background: var(--line); }
+  .tabs a[aria-current] { background: var(--night); color: var(--ivory); }
+
+  .show { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 44px; align-items: start; padding-bottom: 64px; }
+  .words { padding-top: 26px; }
+  .text { min-height: 340px; }
+  .count { font-size: 15.5px; font-weight: 600; color: var(--quiet); }
+  .words h1 { margin: 6px 0 14px; font-size: clamp(29px, 3.6vw, 42px); outline: none; }
+  .words p { margin-bottom: 13px; max-width: 52ch; font-size: 18px; }
+  .words .why { padding: 13px 17px; border-radius: 14px; background: var(--rim); font-size: 16.5px; }
+  .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
+  .steps .btn[disabled] { opacity: .35; cursor: default; }
+  .ends { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 20px; font-weight: 600; font-size: 16px; }
+  .ends a { padding: 8px 0; }
+
+  .picture { min-height: 560px; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 26px; border-radius: 22px; color: #fff; background: var(--hue); overflow: hidden; }
+  .zone h2 { font: 600 16.5px/1.35 var(--sans); letter-spacing: 0; margin-bottom: 10px; }
+  .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .zones.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .cards { display: flex; flex-wrap: wrap; gap: 14px 12px; }
+  .cards.mid { justify-content: center; }
+  .cards .c { width: var(--w, 118px); }
+  .cards.hand { --w: 68px; gap: 12px 9px; }
+  .cards.pile { --w: 46px; gap: 6px; }
+
+  .c { display: block; position: relative; }
+  .c .body { display: block; position: relative; perspective: 700px; }
+  .c .turn { display: block; position: relative; transform-style: preserve-3d; }
+  .c .side { display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; filter: drop-shadow(0 2px 3px rgba(12, 22, 28, .4)); }
+  .c .side + .side { position: absolute; inset: 0; transform: rotateY(180deg); }
+  .c.flips .turn { animation: flip 700ms 450ms cubic-bezier(.35, .1, .25, 1) backwards; }
+  @keyframes flip { from { transform: rotateY(180deg); } }
+  .c.dim { opacity: .38; }
+  .c.hot .body { outline: 4px solid #F7DC58; outline-offset: 3px; border-radius: 13%/9%; }
+  .c .tag { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 8px; font: 600 14.5px/1.2 var(--sans); text-align: center; }
+  .c .tag svg { width: 18px; flex: none; }
+  .cards.hand .tag { margin-top: 5px; }
+  .piles { display: flex; justify-content: center; gap: 34px; }
+  .piles .zone h2 { text-align: center; }
+  .piles .cards { flex-wrap: nowrap; }
+  .sum { font: 700 23px/1.3 var(--sans); text-align: center; }
+  .key { font-size: 15px; line-height: 1.45; }
+
+  /* DEADLOCK's square */
+  .seat { text-align: center; font-weight: 600; font-size: 15.5px; }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 540px; margin: 0 auto; }
+  .board.scored { grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, .8fr); }
+  .cell { position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+  .cell .c { width: 66%; transform: rotate(var(--r)); }
+  .cell.new .c { animation: claim 600ms var(--wait, 400ms) ease-in-out backwards; }
+  @keyframes claim { from { transform: rotate(90deg); } }
+  .cell.new .c.flips .turn { animation-delay: 300ms; }
+  .cell.dim { opacity: .3; }
+  .cell .who { position: absolute; left: 1px; bottom: 1px; width: 21px; height: 21px; border-radius: 50%; font: 700 13px/21px var(--sans); text-align: center; color: var(--ink); background: #F7DC58; }
+  .cell .who.S { background: var(--ink); color: #fff; }
+  .cell.new::before { content: ""; position: absolute; inset: 0; border: 3px solid #F7DC58; border-radius: 9px; }
+  .total { display: flex; align-items: center; justify-content: center; font: 700 16px/1.1 var(--sans); min-height: 30px; }
+  .total.none { opacity: .55; font-weight: 500; }
+  .read { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; text-align: center; font-size: 16px; line-height: 1.4; }
+  .read .cell .c { width: 60%; }
+
+  /* Tables of tricks and scores */
+  .rows { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .rows th { font-weight: 600; text-align: center; padding: 0 4px 8px; font-size: 15px; }
+  .rows td { padding: 6px 4px; border-top: 1px solid rgba(255, 255, 255, .28); text-align: center; vertical-align: middle; }
+  .rows th:first-child, .rows td:first-child { text-align: left; }
+  .rows .win { font-weight: 700; }
+  .rows .c { width: 42px; margin: 0 auto; }
+  .rows .c.hot .body { outline-width: 3px; outline-offset: 2px; }
+  .rows .sg { display: flex; align-items: center; gap: 7px; }
+  .rows .sg .c { width: 30px; margin: 0; }
+  .rows .big td { font-weight: 700; font-size: 20px; }
+
+  @media (max-width: 860px) {
+    .tabs { flex-wrap: nowrap; overflow-x: auto; padding: 12px 0 10px; scrollbar-width: none; }
+    .tabs a { flex: none; padding: 8px 14px; font-size: 15px; }
+    .show { display: flex; flex-direction: column; align-items: stretch; min-height: calc(100svh - 122px); padding-bottom: 0; }
+    .words { display: contents; }
+    .text { order: 1; min-height: 0; padding: 6px 0 12px; } .text h1 { margin: 3px 0 8px; font-size: 28px; } .words p { font-size: 17px; margin-bottom: 10px; }
+    .picture { order: 2; min-height: 0; padding: 18px 14px; margin: 0 -6px; border-radius: 18px; gap: 18px; }
+    .steps { order: 4; position: sticky; bottom: 0; z-index: 5; flex-wrap: nowrap; margin: auto -18px 0; padding: 10px 18px calc(10px + env(safe-area-inset-bottom)); background: var(--ivory); border-top: 1px solid var(--line); }
+    .steps .btn { flex: 1; } .steps .btn.line { flex: 0 1 120px; }
+    .ends { order: 3; margin: 10px 0; }
+    .cards { gap: 12px 10px; } .cards .c { width: var(--w, 92px); }
+    .cards.hand { display: grid; grid-template-columns: repeat(6, minmax(0, 54px)); gap: 11px 8px; } .cards.hand .c { width: auto; } .cards.hand .tag { font-size: 13.5px; gap: 2px; } .cards.hand .tag svg { width: 15px; }
+    .zones .cards { --w: min(68px, 17.4vw); gap: 10px 8px; } .cards.pile { --w: 40px; gap: 5px; }
+    .zones { gap: 14px; } .piles { gap: 20px; } .piles .cards { gap: 8px; } .piles .c { width: min(88px, 23vw); }
+    .board { gap: 2px; } .cell .c { width: 68%; }
+    .cell .who { width: 17px; height: 17px; font-size: 11px; line-height: 17px; }
+    .total { font-size: 14px; }
+  }
+  @media (max-width: 860px) and (min-width: 600px) { .picture { padding: 26px; } }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wide">
+  <a class="brand" href="index.html" aria-label="The Deck — home"><span class="brand-cards"></span>The Deck</a>
+  <nav class="nav" aria-label="Site">
+    <a href="index.html#start">Start here</a>
+    <a class="primary" href="games.html">All games</a>
+  </nav>
+</div></div>
+
+<main class="wide">
+  <nav class="tabs" id="tabs" aria-label="Pick a game"></nav>
+  <div class="show">
+    <div class="words">
+      <div class="text" id="text" aria-live="polite"></div>
+      <div class="steps">
+        <button class="btn line" id="back" type="button">Back</button>
+        <button class="btn" id="next" type="button">Next</button>
+      </div>
+      <div class="ends" id="ends"></div>
+    </div>
+    <div class="picture" id="picture"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="foot-signs"></div>
+  <p>These rounds use one real deal of the 36 cards. Yours will be different.</p>
+</footer>
+
+<script src="assets/deck.js"></script>
+<script>
+/* Step-by-step example rounds. If a rulebook changes, check its walkthrough here too.
+   A card is written as two digits: the number showing, then the number on its other side.
+   Trick winners, line values and scores are worked out from the cards, not typed in. */
+const name = n => ORDER[n - 1];
+const list = s => s.split(' ');
+const flipped = c => c[1] + c[0];
+const total = a => a.reduce((x, y) => x + +y, 0);
+
+/* One card. o: small (simplified art), flip (animates from its other side), dim, hot (yellow outline), tag */
+function card(c, o = {}) {
+  const draw = o.small ? miniSvg : cardSvg;
+  return '<span class="c' + (o.flip ? ' flips' : '') + (o.dim ? ' dim' : '') + (o.hot ? ' hot' : '') + '" role="img" aria-label="' + name(c[0]) + ' ' + c[0] + ', with ' + name(c[1]) + ' ' + c[1] + ' on the other side">' +
+    '<span class="body"><span class="turn"><span class="side">' + draw(name(c[0])) + '</span>' + (o.flip ? '<span class="side">' + draw(name(c[1])) + '</span>' : '') + '</span></span>' +
+    (o.tag === 'other' ? '<span class="tag">' + signSvg(name(c[1]), SIGN[name(c[1])].midnight, deepHue(HUE)) + c[1] + '</span>' : o.tag ? '<span class="tag">' + o.tag + '</span>' : '') + '</span>';
+}
+const cards = (cls, html) => '<div class="cards ' + cls + '">' + html + '</div>';
+const zone = (title, html) => '<div class="zone"><h2>' + title + '</h2>' + html + '</div>';
+/* A hand, with each card's other side underneath. `pick` lists the cards that can be played or were chosen. */
+function hand(title, s, pick) {
+  return zone(title, cards('hand', list(s).map(c => card(c, { small: 1, tag: 'other', dim: pick && !pick.includes(c), hot: pick && pick.includes(c) })).join('')));
+}
+const KEY = '<p class="key">The small sign under each card is its other side.</p>';
+const why = t => '<p class="why">' + t + '</p>';
+let HUE = 'Mask';
+
+/* ================= SILK CUT ================= */
+const SILK = {
+  ana: '81 34 29 19 28 41 83 93 46', ben: '16 25 73 57 23 35 96 87 17',
+  end: ['92 61 52 91 79 68 93 75 76 94 85 51 74 32 72 31 42 87', '81 43 73 82 83 96 98 64 62 41 65 54 84 63 53 21 95 17']
+};
+const two = (a, b) => '<div class="piles">' + zone('Pile of two', cards('', a)) + zone('Pile of one', cards('', b)) + '</div>';
+const won = (ana, ben) => '<div class="zones">' + zone('In front of Ana', cards('', ana)) + zone('In front of Ben', cards('', ben)) + '</div>';
+const showing = (s, n) => list(s).filter(c => +c[0] === n).length;
+function silkScore() {
+  let a = 0, b = 0;
+  const rows = [9, 8, 7, 6, 5, 4, 3, 2, 1].map(n => {
+    const x = showing(SILK.end[0], n), y = showing(SILK.end[1], n);
+    if (x > y) a += n; if (y > x) b += n;
+    return '<tr><td><span class="sg">' + card('' + n + (n === 1 ? 2 : 1), { small: 1 }).replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"') + name(n) + '</span></td><td' + (x > y ? ' class="win"' : '') + '>' + x + '</td><td' + (y > x ? ' class="win"' : '') + '>' + y + '</td><td>' + (x === y ? 'Tied, nobody' : (x > y ? 'Ana' : 'Ben') + ' scores ' + n) + '</td></tr>';
+  }).join('');
+  return '<table class="rows"><thead><tr><th>Sign</th><th>Ana has</th><th>Ben has</th><th>Result</th></tr></thead><tbody>' + rows + '<tr class="big"><td>Total</td><td>' + a + '</td><td>' + b + '</td><td>' + (a > b ? 'Ana' : 'Ben') + ' wins</td></tr></tbody></table>';
+}
+const silk = [
+  ['Take nine cards each', '<p>Ana and Ben shuffle, then take nine cards each from the top of the deck. The other 18 are the draw pile.</p><p>This is Ana’s hand. She may look at both sides of her own cards.</p>',
+    () => hand('Ana’s hand', SILK.ana) + KEY],
+  ['Ana picks three cards', '<p>Ana goes first, so she is the <b>cutter</b>. She picks three cards from her hand.</p>' + why('She wants the Crown on the back of her Leaf card. So she’ll try to make Ben take something else.'),
+    () => hand('Ana’s hand', SILK.ana, ['81', '34', '29']) + KEY],
+  ['Ana puts out two piles', '<p>She lays the cards out as <b>a pile of two and a pile of one</b>, and chooses which side of each card is up.</p><p>This is all Ben can see. He can’t touch the cards or look underneath.</p>',
+    () => two(card('81') + card('34'), card('29'))],
+  ['Ben takes a pile', '<p>Ben is the <b>chooser</b>. A Star and a Wave look better than one Leaf, so he takes the pile of two.</p><p>Ana has to keep the pile he left.</p>',
+    () => two(card('81', { hot: 1, tag: 'Ben' }) + card('34', { hot: 1, tag: 'Ben' }), card('29', { tag: 'Ana' }))],
+  ['Each card becomes one sign', '<p>Now they look at both sides of the cards they got and choose which side to keep up. <b>That is the sign the card counts for, and it can’t be flipped again.</b></p><p>Ben goes first. He keeps Star and turns Wave over to Flame. Ana turns her Leaf over: it’s a <b>Crown</b>.</p>',
+    () => won(card('92', { flip: 1 }), card('81') + card('43', { flip: 1 }))],
+  ['Ana draws back up to nine', '<p>Ana draws three cards, one at a time. Ben sees the top side of each one as she takes it, and he can try to remember them.</p><p>That’s the end of the first turn. Now they swap jobs.</p>',
+    () => zone('What Ben sees', cards('mid', ['13', '47', '56'].map(c => card(c)).join('')))],
+  ['Now Ben cuts', '<p>Ben picks three cards from his hand and puts out his two piles.</p><p>The Key looks tempting. What are the other two hiding?</p>' + why('Ana can work some of it out. She is holding the only Moon/Crown card, and the only Leaf/Crown card is already in front of her. So neither of these is hiding a Crown.'),
+    () => two(card('16') + card('25'), card('73'))],
+  ['Ana takes the pile of two', '<p>Ana guesses that the plain-looking pile is the good one. She’s right: the cards are hiding a <b>Mask</b> and an <b>Eye</b>, and she turns both over.</p><p>Ben gets the Key and keeps it as a Key.</p>',
+    () => won(card('92') + card('61', { flip: 1 }) + card('52', { flip: 1 }), card('81') + card('43') + card('73'))],
+  ['After one turn each', '<p>Ben draws back up to nine. Then Ana cuts again, and so on.</p><p>If the game stopped here, each player would score the number of every sign they lead: Ana 9 + 6 + 5 = <b>20</b>, Ben 8 + 7 + 4 = <b>19</b>.</p>',
+    () => won(['92', '61', '52'].map(c => card(c)).join(''), ['81', '43', '73'].map(c => card(c)).join(''))],
+  ['After twelve turns, it’s over', '<p>Each player cuts six times. The draw pile runs out after turn 6, and then the hands shrink until all the cards are gone.</p><p>Everyone’s cards have been sorted by sign, ready to count.</p>',
+    () => SILK.end.map((s, i) => zone('In front of ' + ['Ana', 'Ben'][i], cards('pile', list(s).sort((a, b) => b[0] - a[0]).map(c => card(c, { small: 1 })).join('')))).join('')],
+  ['Add up the scores', '<p>For each sign, whoever has <b>more cards</b> scores its number, once. If it’s a tie, nobody scores it.</p><p>Ana won the Crowns, but Ben won more signs, and the game.</p>', silkScore]
+];
+
+/* ================= DEADLOCK ================= */
+const DEAD = {
+  start: list('93 64 45 29 24 69 23 89 94 36 57 67 31 97 95 48 68 56 25 71 19 16 62 37 15 85 83 43 81 82 72 35 74 87 41 21'),
+  moves: list('24 29 27 26 28 25 30f 17f 5f 6f 0f 12f 18 20f 8f 32f 2f 4f 3f 14 10 35 11f 23f 22 19 21 34 16 9f 13 15 33 31 7f 1')
+};
+const ROW = r => [0, 1, 2, 3, 4, 5].map(i => r * 6 + i), COL = k => [0, 1, 2, 3, 4, 5].map(i => i * 6 + k);
+function after(n) {
+  const b = DEAD.start.map(c => ({ c, who: '' }));
+  DEAD.moves.slice(0, n).forEach((m, t) => { const x = b[parseInt(m)]; x.flip = m.endsWith('f'); if (x.flip) x.c = flipped(x.c); x.who = t % 2 ? 'S' : 'N'; });
+  return b;
+}
+function lineScore(b, line) {
+  const n = line.filter(i => b[i].who === 'N').length, counts = {};
+  line.forEach(i => { counts[b[i].c[0]] = (counts[b[i].c[0]] || 0) + 1; });
+  return { who: n > 3 ? 'N' : n < 3 ? 'S' : '', value: Math.max(...Object.values(counts)) };
+}
+const TURN = { '': 90, N: 180, S: 0 };
+/* The square after n claims. o: news = how many of the last claims to animate, only = cells to keep bright, score */
+function board(n, o = {}) {
+  const b = after(n), fresh = DEAD.moves.slice(n - (o.news || 0), n).map(m => parseInt(m));
+  const label = s => '<div class="total' + (s.who ? '' : ' none') + '">' + (s.who ? s.who + ' ' + s.value : '3–3') + '</div>';
+  let html = '';
+  b.forEach((x, i) => {
+    const k = fresh.indexOf(i);
+    html += '<div class="cell' + (k >= 0 ? ' new' : '') + (o.only && !o.only.includes(i) ? ' dim' : '') + '" style="--r:' + TURN[x.who] + 'deg;--wait:' + (k >= 0 && x.flip ? 1000 : 400) + 'ms">' + card(x.c, { small: 1, flip: k >= 0 && x.flip }) + (x.who ? '<span class="who ' + x.who + '">' + x.who + '</span>' : '') + '</div>';
+    if (o.score && i % 6 === 5) html += label(lineScore(b, ROW((i - 5) / 6)));
+  });
+  if (o.score) html += [0, 1, 2, 3, 4, 5].map(k => label(lineScore(b, COL(k)))).join('') + '<div></div>';
+  return '<div><p class="seat">North sits here</p><div class="board' + (o.score ? ' scored' : '') + '">' + html + '</div><p class="seat">South sits here</p></div>';
+}
+function deadTotals() {
+  const b = after(36), t = { N: 0, S: 0 };
+  for (let i = 0; i < 6; i++) [ROW(i), COL(i)].forEach(l => { const s = lineScore(b, l); if (s.who) t[s.who] += s.value; });
+  return t;
+}
+const reading = (r, who, text) => '<div><div class="cell" style="--r:' + r + 'deg">' + card('97') + (who ? '<span class="who ' + who + '">' + who + '</span>' : '') + '</div>' + text + '</div>';
+const dead = [
+  ['Lay out the square', '<p>Shuffle, then lay all 36 cards out in <b>6 rows of 6</b>, all turned sideways and pointing the same way.</p><p>North and South sit on opposite sides. We’re looking from South’s seat.</p>', () => board(0)],
+  ['Which way up is it?', '<p>The way a card points tells you who owns it.</p><p>The small N and S badges in these pictures are only here to help. On the table, you just look at which way up the card is.</p>',
+    () => '<p class="seat">What South sees</p><div class="read">' + reading(90, '', '<b>Sideways</b><br>Nobody’s yet') + reading(0, 'S', '<b>Right way up</b><br>South’s') + reading(180, 'N', '<b>Upside down</b><br>North’s') + '</div>'],
+  ['North claims a card', '<p>North goes first. On your turn, you pick any sideways card and turn it the right way up for you.</p><p>North takes the <b>Moon</b> at the start of the fifth row.</p>', () => board(1, { news: 1 })],
+  ['South claims a card', '<p>South takes the <b>Star</b> at the other end of the same row.</p><p>You need <b>four of the six cards</b> to win a line, so both of them have a long way to go.</p>', () => board(2, { news: 1 })],
+  ['A deadlock', '<p>They take two more cards each in that row. Now it’s <b>three each</b>, so nobody can get four. The row is deadlocked and will score nothing.</p>' + why('Three cards is enough to block a line.'), () => board(6, { news: 4, only: ROW(4) })],
+  ['North flips a card first', '<p>You may flip a card over before you claim it. North claims the bottom card of the first column, and flips it from Key to <b>Leaf</b>.</p>' + why('A line is worth the number of cards that match. There are now three Leaves in this column, so it would be worth 3.'), () => board(7, { news: 1, only: COL(0) })],
+  ['South flips one back', '<p>A few turns later, South claims one of those Leaves and flips it to <b>Wave</b>.</p>' + why('Both players’ cards count towards what a line is worth. South can’t un-claim North’s cards, but can spoil the match.'), () => board(10, { news: 1, only: COL(0) })],
+  ['North tries again', '<p>North claims the top card and flips it from Crown to <b>Wave</b>. Now the column has three Waves, so it’s worth 3 again.</p>', () => board(11, { news: 1, only: COL(0) })],
+  ['South spoils it again', '<p>South claims the third card and flips it from Wave to <b>Moon</b>. The most common sign is back down to two cards.</p>', () => board(12, { news: 1, only: COL(0) })],
+  ['North wins the column', '<p>North claims the last card. That makes <b>four of the six</b>, so the column is North’s.</p><p>It shows two Waves, two Moons and two Leaves. The most cards that match is two, so it’s worth <b>2 points</b>.</p>', () => board(13, { news: 1, only: COL(0) })],
+  ['Fill the whole square', '<p>They keep taking turns until all 36 cards are claimed, 18 each.</p><p>Every card is in a row <b>and</b> a column, so each claim counts twice.</p>', () => board(36)],
+  ['Score the rows and columns', '<p>Check all 12 lines. The numbers here are what each line is worth, and who won it.</p><p>Look at the fifth row: it has <b>four Stars</b>, but it’s 3–3, so nobody gets them.</p>', () => board(36, { score: 1 })],
+  ['Add it up, then swap', '<p>The first game is close. For a full match, swap who goes first, play again, and <b>add your two scores together</b>. Going first is an advantage, so this makes it fair.</p><p>Only time for one game? South adds 1 point for going second.</p>',
+    () => { const t = deadTotals(); return '<p class="sum">North ' + t.N + ' · South ' + t.S + '</p>' + board(36, { score: 1 }); }]
+];
+
+/* ================= BLIGHT ================= */
+const NAMES = ['Ana', 'Ben', 'Cara'];
+const BLIGHT = {
+  hands: ['87 51 97 71 58 35 56 69 93 18 19 26', '47 76 72 98 61 54 38 29 21 43 42 86', '37 32 36 64 75 41 25 28 31 49 95 48'],
+  /* leader, then the cards in the order they were played */
+  tricks: ['A 51 54 52', 'B 12 14 17', 'A 56 89 57', 'C 23 26 24', 'A 58 29 59', 'C 13 18 16', 'A 93 68 94', 'C 64 69 67', 'A 35 34 36', 'C 37 79 38', 'B 47 48 19', 'C 82 87 27']
+};
+const TRICKS = BLIGHT.tricks.map(s => {
+  const [who, ...played] = list(s), lead = 'ABC'.indexOf(who), led = played[0][0];
+  const plays = played.map((c, i) => ({ p: (lead + i) % 3, c }));
+  const winner = plays.filter(x => x.c[0] === led).sort((a, b) => b.c[1] - a.c[1])[0].p;
+  return { lead, led, plays, winner, points: total(plays.map(x => x.c[1])) };
+});
+/* What a player still holds just before trick n (from 0). */
+function holding(p, n) {
+  const gone = TRICKS.slice(0, n).map(t => t.plays.find(x => x.p === p).c);
+  return list(BLIGHT.hands[p]).filter(c => !gone.includes(c) && !gone.includes(flipped(c))).join(' ');
+}
+const canFollow = (s, led) => list(s).filter(c => c.includes(led));
+/* The cards on the table: before the flip, or after it with the winner marked. */
+function trick(n, o = {}) {
+  const t = TRICKS[n];
+  return cards('mid', t.plays.slice(0, o.first || 3).map(x => o.flip
+    ? card(flipped(x.c), { flip: 1, hot: x.p === t.winner, tag: NAMES[x.p] })
+    : card(x.c, { tag: NAMES[x.p] })).join(''));
+}
+const adds = n => '<p class="sum">' + TRICKS[n].plays.map(x => x.c[1]).join(' + ') + ' = ' + TRICKS[n].points + ' penalty points</p>';
+function restOfTricks() {
+  return '<table class="rows"><thead><tr><th>Trick</th>' + NAMES.map(n => '<th>' + n + '</th>').join('') + '<th>Taken by</th></tr></thead><tbody>' + TRICKS.slice(3).map((t, i) =>
+    '<tr><td>' + (i + 4) + '</td>' + [0, 1, 2].map(p => '<td>' + card(flipped(t.plays.find(x => x.p === p).c), { small: 1, hot: p === t.winner }) + '</td>').join('') + '<td class="win">' + NAMES[t.winner] + '<br>' + t.points + '</td></tr>').join('') + '</tbody></table>';
+}
+const taken = (p, upTo) => TRICKS.slice(0, upTo).filter(t => t.winner === p).flatMap(t => t.plays.map(x => flipped(x.c)));
+const rot = upTo => NAMES.map((n, p) => { const c = taken(p, upTo); return zone(n + ': ' + total(c.map(x => x[0])), cards('pile', c.map(x => card(x, { small: 1 })).join('') || 'Nothing yet')); }).join('');
+const blight = [
+  ['Deal out all the cards', '<p>Ana, Ben and Cara are playing. With three players, everyone gets 12 cards.</p><p>This is Ana’s hand. She may look at both sides of her own cards.</p>' + why('You’re trying <b>not</b> to take cards. The lowest score wins.'),
+    () => hand('Ana’s hand', BLIGHT.hands[0]) + KEY],
+  ['Ana plays the first card', '<p>Ana leads. She can play any card, with either side showing. She plays an <b>Eye</b>.</p>' + why('She picked it because the other side is a Moon. That’s only 1, the lowest number there is, so she can’t end up taking this trick.'), () => trick(0, { first: 1 })],
+  ['Everyone follows', '<p>Ben and Cara must each play an Eye if they have one <b>on either side</b> of any card.</p><p>They both do, so they play it with the Eye showing. Now all three cards look the same.</p>', () => trick(0)],
+  ['Flip all the cards', '<p>Now for the twist. Turn every card over. <b>The highest number takes them all</b>, and that’s Ben’s Flame.</p><p>The numbers you can see now are penalty points.</p>', () => trick(0, { flip: 1 }) + adds(0)],
+  ['Ben keeps them in front of him', '<p>This is Ben’s <b>rot pile</b>. The cards stay just as they landed. Don’t turn them back over.</p><p>Ben took the trick, so he plays first in the next one.</p>', () => rot(1)],
+  ['Ben leads a Moon', '<p>Cara has two cards with a Moon, and she plays one. Now it’s Ana’s turn. She has to play a Moon too, and three of her cards have one.</p>' + why('All of them hide a big number: 7, 8 or 9. She plays the 7 and hopes Cara’s is higher.'),
+    () => trick(1, { first: 2 }) + hand('Ana’s hand', holding(0, 1), canFollow(holding(0, 1), '1'))],
+  ['Ana takes this one', '<p>Flip them all. Ana’s Key is the highest, so she takes all three cards and leads next.</p>', () => trick(1, { flip: 1 }) + adds(1)],
+  ['Ben can’t follow', '<p>Ana leads an <b>Eye</b>. Ben checks both sides of all his cards, and there isn’t an Eye on any of them.</p><p>So he can play <b>anything he likes</b>, and it can’t take the trick.</p>' + why('This is the time to get rid of your worst card. He plays Star, with a Crown on the other side.'),
+    () => trick(2, { first: 2 }) + hand('Ben’s hand', holding(1, 2), [flipped('89')])],
+  ['Cara gets Ben’s Crown', '<p>Cara follows with an Eye. Flip them all.</p><p>Ben’s 9 is the highest number, but <b>he didn’t follow, so it doesn’t count</b>. Between Ana’s 6 and Cara’s 7, Cara’s is higher. She takes everything, Crown included.</p>', () => trick(2, { flip: 1 }) + adds(2)],
+  ['Play the other nine tricks', '<p>They go on until everyone’s hand is empty. These are the cards after each flip. The outlined card took the trick.</p><p>Where a higher number didn’t win, that player couldn’t follow.</p>', restOfTricks],
+  ['Count the rot piles', '<p>Add up all the numbers showing in front of you. That’s your score for the round.</p><p><b>Ben did best</b>, because he has the lowest total.</p>', () => rot(12)],
+  ['Shuffle and go again', '<p>Write the scores down, shuffle and deal again. The next player to the left leads first.</p><p>You play one round per player, so that’s three rounds here. After the last one, <b>the lowest total wins</b>.</p>',
+    () => '<table class="rows"><thead><tr><th>Round</th>' + NAMES.map(n => '<th>' + n + '</th>').join('') + '</tr></thead><tbody><tr class="big"><td>1</td>' + [0, 1, 2].map(p => '<td>' + total(taken(p, 12).map(x => x[0])) + '</td>').join('') + '</tr><tr class="big"><td>2</td><td>…</td><td>…</td><td>…</td></tr><tr class="big"><td>3</td><td>…</td><td>…</td><td>…</td></tr></tbody></table>']
+];
+
+/* ================= The page ================= */
+const GAMES = {
+  'silk-cut': { name: 'SILK CUT', hue: 'Mask', steps: silk },
+  deadlock: { name: 'DEADLOCK', hue: 'Wave', steps: dead },
+  blight: { name: 'BLIGHT', hue: 'Leaf', steps: blight }
+};
+const $ = id => document.getElementById(id);
+let game = 'silk-cut', step = 0;
+
+/* Each step has its own address, such as walkthrough.html#blight/4. */
+function read() {
+  const [g, n] = location.hash.slice(1).split('/');
+  game = Object.hasOwn(GAMES, g) ? g : 'silk-cut';
+  step = Math.min(Math.max((parseInt(n) || 1) - 1, 0), GAMES[game].steps.length - 1);
+  draw();
+}
+function draw() {
+  const g = GAMES[game], [title, words, picture] = g.steps[step], last = step === g.steps.length - 1;
+  HUE = g.hue;
+  document.title = g.name + ' in pictures — The Deck';
+  $('tabs').innerHTML = Object.entries(GAMES).map(([id, x]) => '<a href="#' + id + '"' + (id === game ? ' aria-current="page"' : '') + '>' + x.name + '</a>').join('');
+  $('text').innerHTML = '<p class="count">' + g.name + ' · step ' + (step + 1) + ' of ' + g.steps.length + '</p><h1>' + title + '</h1>' + words;
+  $('picture').style.setProperty('--hue', deepHue(g.hue));
+  $('picture').innerHTML = picture();
+  $('back').disabled = step === 0;
+  $('next').textContent = last ? 'Read the rules' : 'Next';
+  $('ends').innerHTML = last ? '<a href="#' + game + '">Watch again</a>' : '<a href="games.html#' + game + '">Go to the full rules</a>';
+}
+function go(by) {
+  const to = step + by;
+  if (to < 0) return;
+  if (to >= GAMES[game].steps.length) { location.href = 'games.html#' + game; return; }
+  step = to;
+  history.replaceState(null, '', '#' + game + '/' + (step + 1));
+  draw();
+  if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
+}
+$('back').addEventListener('click', () => go(-1));
+$('next').addEventListener('click', () => go(1));
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowRight' && step < GAMES[game].steps.length - 1) go(1);
+  if (e.key === 'ArrowLeft') go(-1);
+});
+window.addEventListener('hashchange', () => { read(); window.scrollTo({ top: 0, behavior: 'instant' }); });
+read();
+</script>
+
+</body>
+</html>

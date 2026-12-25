@@ -43,11 +43,14 @@
   .nine { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 12px; margin: 30px 0; }
   .nine .card { filter: drop-shadow(0 1px 1px rgba(38, 55, 61, .22)) drop-shadow(0 6px 10px rgba(38, 55, 61, .14)); }
   .games3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .games3 a { display: flex; flex-direction: column; text-decoration: none; border-radius: 20px; overflow: hidden; background: var(--rim); transition: transform 180ms ease; }
-  .games3 a:hover { transform: translateY(-4px); }
+  .games3 .first { display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: var(--rim); transition: transform 180ms ease; }
+  .games3 .first:hover { transform: translateY(-4px); }
+  .games3 a { text-decoration: none; }
+  .games3 .walk { margin: auto 22px 22px; padding: 12px 16px; border: 2px solid var(--night); border-radius: 999px; text-align: center; font-weight: 600; font-size: 16px; line-height: 1.25; }
+  .games3 .walk:hover { background: var(--night); color: var(--ivory); }
   .games3 .table { display: block; aspect-ratio: 36 / 23; }
   .games3 .table svg { width: 100%; height: 100%; }
-  .games3 .say { display: block; padding: 20px 22px 24px; color: var(--soft); }
+  .games3 .say { display: block; padding: 20px 22px 18px; color: var(--soft); }
   .games3 b { display: block; font: 600 27px/1.1 var(--serif); color: var(--ink); }
   .games3 i { display: block; margin: 6px 0 10px; font-style: normal; font-weight: 600; font-size: 15.5px; color: var(--ink); }
   .more { margin: 20px 0 24px; max-width: 68ch; color: var(--soft); }
@@ -164,9 +167,9 @@
 
     <h3 class="step"><span>2</span> Pick a first game</h3>
     <div class="games3">
-        <a href="games.html#silk-cut"><span class="table" id="t-silk-cut"></span><span class="say"><b>SILK CUT</b><i>2 players · 20 min</i>Split three cards into two piles. Your opponent picks one, but you decide what they see.</span></a>
-        <a href="games.html#deadlock"><span class="table" id="t-deadlock"></span><span class="say"><b>DEADLOCK</b><i>2 players · 20 min</i>Take turns claiming cards in a square. Get four in a line of six to win the line.</span></a>
-        <a href="games.html#blight"><span class="table" id="t-blight"></span><span class="say"><b>BLIGHT</b><i>3, 4 or 6 players · 25 min</i>Play a card, flip them all, and hope you don’t have to take them.</span></a>
+        <div class="first"><a href="games.html#silk-cut"><span class="table" id="t-silk-cut"></span><span class="say"><b>SILK CUT</b><i>2 players · 20 min</i>Split three cards into two piles. Your opponent picks one, but you decide what they see.</span></a><a class="walk" href="walkthrough.html#silk-cut">See SILK CUT in pictures</a></div>
+        <div class="first"><a href="games.html#deadlock"><span class="table" id="t-deadlock"></span><span class="say"><b>DEADLOCK</b><i>2 players · 20 min</i>Take turns claiming cards in a square. Get four in a line of six to win the line.</span></a><a class="walk" href="walkthrough.html#deadlock">See DEADLOCK in pictures</a></div>
+        <div class="first"><a href="games.html#blight"><span class="table" id="t-blight"></span><span class="say"><b>BLIGHT</b><i>3, 4 or 6 players · 25 min</i>Play a card, flip them all, and hope you don’t have to take them.</span></a><a class="walk" href="walkthrough.html#blight">See BLIGHT in pictures</a></div>
       </div>
       <p class="more">These three have been played and work well. <b>On your own?</b> Try <a href="games.html#cairn">CAIRN</a>. <b>Five of you?</b> Try <a href="games.html#wildfire">WILDFIRE</a>. Both of those are still being worked on. Everything else is in <a href="games.html">the full list</a>, marked with how much it has been tested.</p>
 
