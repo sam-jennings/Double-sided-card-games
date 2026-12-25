@@ -146,7 +146,7 @@ From [twelve_trials_sim.py](twelve_trials_sim.py):
 
 - **Finishing is hard at first, but never hopeless.** Somebody who takes trios as they see them finishes the whole deck first time in about 3% of games, and usually gets stuck with nine or ten made. Breaking up three trios each time they're stuck gets them there after about 10 dead ends. With seven signs, they finish first time in 28% of games.
 - **The deal makes no difference to finishing.** Which side is up doesn't matter to what counts as a trio, so it's the same puzzle every time. And there's a method that never fails: make trios in sets of three that use all nine signs once each. In 20,000 tries it never got stuck. The first player found this at the table. After that, finishing is routine, and the expert game is the one worth replaying.
-- **The expert game does depend on the deal, and on the player.** Finishing without looking at the top sides gives 3 bright trios on average. Taking bright trios first gives 5.5. The best possible is 6.8 on average, and was between 6 and 8 in about three deals out of four.
+- **The expert game does depend on the deal, and on the player.** Finishing without looking at the top sides gives 3 bright trios on average. Taking bright trios first gives 5.5. The best possible is about 6.7 on average, and was between 6 and 8 in about three deals out of four.
 
 These are computer players. Nobody has measured what people score, or how long they take.
 
