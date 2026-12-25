@@ -1,5 +1,7 @@
 # BRAVADO — Playtest Plan 01
 
+> **Rules changed since this plan (v0.2, December 2026).** All-bust rounds now have no winner, as proposed below. The game is first to two round wins, cards are drawn from a bag, and the separate first-game rules are gone.
+
 *Pairs with the forthcoming `BRAVADO_playtest_01.md`. Written per `.kiro/steering/playtesting.md`. Hypotheses come from the ranked table questions in [BRAVADO_design_analysis.md](BRAVADO_design_analysis.md) §7 and the first-table questions in `COLLECTION_OVERVIEW.md`.*
 
 ## Open before the session

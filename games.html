@@ -523,22 +523,22 @@ const GAMES = [
     ]
   },
   {
-    id: 'favours', name: 'FAVOURS', tag: 'Party', pair: ['Leaf', 'Key'],
+    id: 'favours', name: 'FAVOURS', pictures: true, tag: 'Party', pair: ['Leaf', 'Key'],
     players: '5–9', pmin: 5, pmax: 9, time: 10, timeLabel: '~10 min', weight: 'Light',
     supported: [5, 6, 7, 8, 9], played: false,
     state: 'Untested', stage: 'Untested · sim-checked; awaiting a first table test at 7P',
     note: 'Rules not yet reviewed by the designer',
-    deck: 'Sub-deck built from the players’ own signs (10–36) · counters', rulebook: 'Favours/FAVOURS_rulebook.md',
+    deck: '10 to 36 cards, depending on how many are playing · counters', rulebook: 'Favours/FAVOURS_rulebook.md',
     tagline: 'Every card names two people at the table.',
     idea: 'The collection’s ambient party game. Everyone is one of the signs, so every card in play names exactly two people sitting at the table — and every pair of people appears on exactly one card. Give a favour where it will arrive alone; two arriving at once overwhelm the recipient and both are refused.',
     plays: [
       'Secretly choose a card and give it to one of the two people printed on it.',
-      'A favour arriving alone is kept and scores; crowded favours are all refused.',
-      'The face pressed to the table names the person you passed over — and they can look.'
+      'A gift arriving alone is kept, and you both score. Two or more are all refused. No talking about the gifts!',
+      'Play two deals and add your scores. The other side of a gift names the person who was passed over, and they can look.'
     ]
   },
   {
-    id: 'caravan', name: 'CARAVAN', tag: 'Cut-and-choose', pair: ['Wave', 'Key'],
+    id: 'caravan', name: 'CARAVAN', pictures: true, tag: 'Cut-and-choose', pair: ['Wave', 'Key'],
     players: '2, 3, 4', pmin: 2, pmax: 4, time: 15, timeLabel: '~15 min', weight: 'Medium',
     supported: [2, 3, 4], played: false,
     state: 'Untested', stage: 'Untested · sim-certified floor; awaiting a first table test at 3P',
@@ -654,18 +654,18 @@ const GAMES = [
     ]
   },
   {
-    id: 'bravado', name: 'BRAVADO', tag: 'Party · Push-your-luck', pair: ['Mask', 'Flame'],
-    players: '3–6', pmin: 3, pmax: 6, time: 20, timeLabel: '15–25 min', weight: 'Light',
+    id: 'bravado', name: 'BRAVADO', pictures: true, tag: 'Party · Push-your-luck', pair: ['Mask', 'Flame'],
+    players: '3–6', pmin: 3, pmax: 6, time: 20, timeLabel: '15–30 min', weight: 'Light',
     supported: [3, 4, 5, 6], played: false,
     state: 'Untested', stage: 'Untested · exact odds, sim-certified floor',
     note: 'Rules not yet reviewed by the designer',
-    deck: 'Full 36 · box base as draw well', rulebook: 'Bravado/BRAVADO_rulebook.md', docKind: 'rules',
+    deck: 'All 36 cards · a bag you can’t see into · a few counters', rulebook: 'Bravado/BRAVADO_rulebook.md', docKind: 'rules',
     tagline: 'You see one face. They see the other — and they may lie.',
     idea: 'A social push-your-luck built on the one trick only a backless deck can do: a rival holds a single card upright, so you see one face and the whole table sees the other. You name the sign you can see, they give you one word — “higher” or “lower” — and they already know the answer. Call right and your streak grows; bank it, or push and risk the lot.',
     plays: [
-      'The Caller draws blind from the box and holds the card up: you see one face, everyone else sees the other.',
+      'The Caller takes a card from the bag and holds it up: you see one side, they see the other.',
       'Say what you see, hear one word of advice from a rival who knows the truth, then call higher or lower.',
-      'Correct calls build a streak up to six. Bank it or push — and the longest banked streak takes the round.'
+      'Correct calls build a streak up to six. Bank it or push — and the longest banked streak wins the round. First to two rounds wins.'
     ]
   },
   {

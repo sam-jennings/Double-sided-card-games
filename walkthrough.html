@@ -7,7 +7,7 @@
 <link rel="preload" href="assets/fonts/Spectral-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/deck.css">
 <style>
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 22px 0 20px; }
+  .tabs { position: relative; display: flex; flex-wrap: wrap; gap: 8px; padding: 22px 0 20px; }
   .tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border-radius: 999px; background: var(--rim); text-decoration: none; font-weight: 600; font-size: 16px; }
   .tabs a:hover { background: var(--line); }
   .tabs a[aria-current] { background: var(--night); color: var(--ivory); }
@@ -49,6 +49,12 @@
   .piles { display: flex; justify-content: center; gap: 34px; }
   .piles .zone h2 { text-align: center; }
   .piles .cards { flex-wrap: nowrap; }
+  .seats { width: 100%; max-width: 520px; margin: 0 auto; }
+  .says { font-size: 19px; line-height: 1.35; text-align: center; } .says + .says { margin-top: -12px; }
+  .blank { display: flex !important; align-items: center; justify-content: center; aspect-ratio: 62 / 88; border: 3px dashed rgba(255, 255, 255, .6); border-radius: 15.3% / 10.8%; font: 700 48px/1 var(--sans); }
+  .duo { display: flex; gap: 34px; } .duo .cards, .cards.row { flex-wrap: nowrap; }
+  .duo .c, .cards.row .c { width: 92px; }
+  .key.mid, .zone:has(> .mid) h2 { text-align: center; }
   .sum { font: 700 23px/1.3 var(--sans); text-align: center; }
   .key { font-size: 15px; line-height: 1.45; }
 
@@ -79,7 +85,7 @@
   .rows .c { width: 42px; margin: 0 auto; }
   .rows .c.hot .body { outline-width: 3px; outline-offset: 2px; }
   .rows .sg { display: flex; align-items: center; gap: 7px; }
-  .rows .sg .c { width: 30px; margin: 0; }
+  .rows .sg .c { width: 30px; margin: 0; } .rows .sg svg:not(.card) { width: 24px; }
   .rows .big td { font-weight: 700; font-size: 20px; }
 
   @media (max-width: 860px) {
@@ -95,6 +101,8 @@
     .cards { gap: 12px 10px; } .cards .c { width: var(--w, 92px); }
     .cards.hand { display: grid; grid-template-columns: repeat(6, minmax(0, 54px)); gap: 11px 8px; } .cards.hand .c { width: auto; } .cards.hand .tag { font-size: 13.5px; gap: 2px; } .cards.hand .tag svg { width: 15px; }
     .zones .cards { --w: min(68px, 17.4vw); gap: 10px 8px; } .cards.pile { --w: 40px; gap: 5px; }
+    .seats { max-width: 300px; }
+    .duo { gap: 24px; } .duo .cards, .cards.row { gap: 8px; } .duo .c, .cards.row .c { width: min(70px, 18.5vw); } .says { font-size: 17.5px; }
     .zones { gap: 14px; } .piles { gap: 20px; } .piles .cards { gap: 8px; } .piles .c { width: min(88px, 23vw); }
     .board { gap: 2px; } .cell .c { width: 68%; }
     .cell .who { width: 17px; height: 17px; font-size: 11px; line-height: 17px; }
@@ -130,7 +138,7 @@
 
 <footer>
   <div class="foot-signs"></div>
-  <p>These rounds use one real deal of the 36 cards. Yours will be different.</p>
+  <p>Each round is an example, using cards from a real deck. Yours will be different.</p>
 </footer>
 
 <script src="assets/deck.js"></script>
@@ -307,11 +315,148 @@ const blight = [
     () => '<table class="rows"><thead><tr><th>Round</th>' + NAMES.map(n => '<th>' + n + '</th>').join('') + '</tr></thead><tbody><tr class="big"><td>1</td>' + [0, 1, 2].map(p => '<td>' + total(taken(p, 12).map(x => x[0])) + '</td>').join('') + '</tr><tr class="big"><td>2</td><td>…</td><td>…</td><td>…</td></tr><tr class="big"><td>3</td><td>…</td><td>…</td><td>…</td></tr></tbody></table>']
 ];
 
+/* ================= Seats round a table, drawn for BRAVADO, CARAVAN and FAVOURS =================
+   Seat 0 is nearest us and play goes clockwise, so the player on someone's left is the next seat.
+   people: [name, sign (optional), small line under the name]; gifts: [from, to, refused] */
+function table(people, gifts = []) {
+  const n = people.length, at = i => [250 - 175 * Math.sin(2 * Math.PI * i / n), 235 + 165 * Math.cos(2 * Math.PI * i / n)];
+  const arrows = gifts.map(([a, b, refused]) => {
+    const [x1, y1] = at(a), [x2, y2] = at(b), d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+    const side = 10, sx = x1 + ux * 60 - uy * side, sy = y1 + uy * 60 + ux * side, ex = x2 - ux * 63 - uy * side, ey = y2 - uy * 63 + ux * side;
+    const c = refused ? '#fff' : '#F7DC58';
+    return '<g stroke="' + c + '" fill="' + c + '"><path d="M' + sx + ' ' + sy + ' L' + (ex - ux * 10) + ' ' + (ey - uy * 10) + '" stroke-width="5"' + (refused ? ' stroke-dasharray="4 9"' : '') + ' stroke-linecap="round" fill="none"/>' +
+      '<path d="M' + ex + ' ' + ey + ' L' + (ex - ux * 20 - uy * 10) + ' ' + (ey - uy * 20 + ux * 10) + ' L' + (ex - ux * 20 + uy * 10) + ' ' + (ey - uy * 20 - ux * 10) + ' Z" stroke="none"/></g>';
+  }).join('');
+  const seats = people.map(([who, sign, note], i) => {
+    const [x, y] = at(i);
+    return '<circle cx="' + x + '" cy="' + y + '" r="51" fill="#FFFCF5"/>' + (sign ? signAt(sign, x, y - (note ? 21 : 13), note ? 32 : 38, SIGN[sign].ivory, '#FFFCF5') : '') +
+      '<text x="' + x + '" y="' + (y + (sign ? note ? 13 : 25 : note ? 1 : 7)) + '" text-anchor="middle" font-family="Hanken Grotesk, Arial, sans-serif" font-weight="700" font-size="' + (sign ? 18 : 21) + '" fill="#26373D">' + who + '</text>' +
+      (note ? '<text x="' + x + '" y="' + (y + (sign ? 31 : 21)) + '" text-anchor="middle" font-family="Hanken Grotesk, Arial, sans-serif" font-weight="600" font-size="14" fill="#4B5C63">' + note + '</text>' : '');
+  }).join('');
+  const said = people.map(([who, sign, note]) => who + (sign ? ' is ' + sign : '') + (note ? ' (' + note + ')' : '')).join(', ') + '. ' + gifts.map(([a, b, r]) => people[a][0] + ' to ' + people[b][0] + (r ? ', refused' : '')).join('; ');
+  return '<svg class="seats" viewBox="0 0 500 470" role="img" aria-label="' + said + '"><ellipse cx="250" cy="235" rx="175" ry="165" fill="#fff" opacity=".09"/>' + arrows + seats + '</svg>';
+}
+const grid = (heads, rows) => '<table class="rows"><thead><tr>' + heads.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+
+/* ================= BRAVADO ================= */
+/* Each card: what the player sees, then the hidden side; who the Caller is; the Caller's word; the player's call. */
+const FOUR = ['Ana', 'Ben', 'Cara', 'Dev'];
+const RUNS = [
+  ['28 Ben Lower Higher', '83 Cara Lower Lower', '59 Dev Higher Higher'],
+  ['64 Cara Higher Higher'],
+  ['15 Dev Lower Higher', '72 Ana Higher Lower', '37 Ben Higher Higher', '94 Dev Lower Lower'],
+  ['26 Ana Higher Higher', '85 Ben Higher Lower', '41 Cara Lower Higher']
+].map(run => run.map(s => { const [c, caller, word, call] = list(s); return { c, caller, word, call, right: (c[1] > c[0]) === (call === 'Higher') }; }));
+const banked = i => RUNS[i].every(x => x.right) ? RUNS[i].length : 0;
+const views = (who, x, o = {}) => '<div class="piles">' + zone('What ' + who + ' sees', cards('', card(x.c))) + zone('The other side', cards('', o.hide ? '<span class="c"><span class="body blank" role="img" aria-label="Hidden from ' + who + '">?</span></span>' : card(flipped(x.c), { flip: o.flip }))) + '</div>';
+const says = (...lines) => lines.map(([who, what]) => '<p class="says"><b>' + who + '</b> “' + what + '”</p>').join('');
+const runTable = i => grid(['Sees', 'Other side', 'Caller says', FOUR[i] + ' says', ''], RUNS[i].map(x => [card(x.c, { small: 1 }), card(flipped(x.c), { small: 1 }), x.caller + ':<br>' + x.word, x.call, '<b>' + (x.right ? 'Right' : 'Bust') + '</b>']));
+const bravado = [
+  ['Put the cards in a bag', '<p>Ana, Ben, Cara and Dev are playing. They mix all 36 cards up in a bag.</p><p>Ana goes first. The player on her left, Ben, is the first <b>Caller</b>.</p>' + why('You’re trying to get as many cards right in a row as you can.'),
+    () => table([['Ana', '', 'playing'], ['Ben', '', 'Caller'], ['Cara'], ['Dev']])],
+  ['Ben holds up a card', '<p>Ben takes a card from the bag without letting Ana see it. He holds it upright in front of her, about an arm’s length away.</p><p>Ana sees one side, and says it out loud. She has to guess whether the other side is <b>higher or lower</b>.</p>',
+    () => views('Ana', RUNS[0][0], { hide: 1 }) + says(['Ana', 'I see Leaf, two.'])],
+  ['Ben gives some advice', '<p>Ben can see the other side, so he knows the answer. He gives Ana <b>one word</b> of advice, and he’s allowed to lie.</p>' + why('Only a Moon is lower than a Leaf. Do you believe him?'),
+    () => views('Ana', RUNS[0][0], { hide: 1 }) + says(['Ana', 'I see Leaf, two.'], ['Ben', 'Lower.'])],
+  ['Ana makes her call', '<p>Ana thinks Ben is lying, so she calls <b>Higher</b>.</p><p>It’s a Star, 8. She’s right! The card goes in front of her, and her streak is 1.</p>',
+    () => views('Ana', RUNS[0][0], { flip: 1 }) + says(['Ana', 'Higher!'])],
+  ['Stop, or go again?', '<p>Ana can <b>bank</b> her streak and stop, or <b>push</b> and play another card. She pushes.</p><p>Now the next player, Cara, is the Caller. Ana sees a Star. Cara says “Lower”, and this time it’s the truth. Ana’s streak is 2.</p>',
+    () => views('Ana', RUNS[0][1], { flip: 1 }) + says(['Cara', 'Lower.'], ['Ana', 'Lower.'])],
+  ['A coin toss', '<p>Ana pushes again. Dev holds up an <b>Eye</b>. It’s the middle number, so higher and lower are just as likely.</p><p>Dev says “Higher”. Ana decides to trust him, and it’s a Crown. Her streak is 3.</p>',
+    () => views('Ana', RUNS[0][2], { flip: 1 }) + says(['Dev', 'Higher.'], ['Ana', 'Higher.'])],
+  ['Ana banks three', '<p>One wrong call would lose her everything, so Ana stops. Her three cards are safe.</p><p>Now it’s Ben’s run, and the others have to <b>beat</b> three. If they only match it, Ana still wins, because she banked first.</p>',
+    () => zone('Ana’s streak: ' + banked(0), cards('mid', RUNS[0].map(x => card(x.c)).join('')))],
+  ['Ben goes bust', '<p>Ben sees a Mask. Cara says “Higher”, and he believes her. It’s a Flame, which is lower.</p><p>He’s wrong, so he’s <b>bust</b>. His run is over, and he gets nothing.</p>',
+    () => views('Ben', RUNS[1][0], { flip: 1 }) + says(['Cara', 'Higher.'], ['Ben', 'Higher.'])],
+  ['Cara has to push', '<p>Cara gets three right. That only matches Ana, so she has to go again. She gets the fourth one right too, and banks <b>four</b>.</p><p>The Caller changes after every card. After Ben it would be Cara, but it’s her run, so it goes on to Dev.</p>', () => runTable(2)],
+  ['Dev needs five', '<p>Dev has to beat four. He gets two right, then sees a Flame and calls Higher. That’s usually the better bet, but the other side is a Moon.</p><p>Dev is bust.</p>', () => runTable(3)],
+  ['Cara wins the round', '<p>Everyone has had one run. Cara has the <b>longest banked streak</b>, so she takes a counter.</p><p>If everybody goes bust, nobody wins the round.</p>',
+    () => { const best = Math.max(...FOUR.map((_, i) => banked(i))); return grid(['Player', 'Banked', ''], FOUR.map((n, i) => ['<b>' + n + '</b>', banked(i) || 'Bust', banked(i) === best ? '<b>Wins the round</b>' : ''])); }],
+  ['Mix them up and go again', '<p>All the cards go back in the bag. Ben goes first this time.</p><p><b>The first player to win two rounds wins the game.</b></p>',
+    () => table([['Ana'], ['Ben', '', 'goes first'], ['Cara', '', '1 round won'], ['Dev']])]
+];
+
+/* ================= CARAVAN ================= */
+const THREE = ['Ana', 'Ben', 'Cara'];
+const CARAVAN = {
+  ana: '27 43 91 63 59 37', draw: '89 53 29 94 25 68 12 78 65',
+  /* packed by Ana, Ben and Cara: pile of two, pile of one, and which pile was taken */
+  packs: [['72', '43', '19', 'two'], ['51', '23', '84', 'one'], ['16', '39', '62', 'two']],
+  placed: [['91', '61', '93'], ['51', '32', '72', '43'], ['62', '84']],
+  end: ['91 61 93 29 54 49 53 21 75 85 97', '72 43 51 32 28 87 63 13 86 42 52 41 71', '84 62 59 98 74 65 96 83 81 73 64 76']
+};
+const LEFT = [[0, 1], [1, 2], [2, 0]], RIGHT = LEFT.map(([a, b]) => [b, a]);
+const seen = c => CARAVAN.packs.some(p => p.includes(c)); /* still the way up it was offered */
+const packed = (i, o = {}) => { const [a, b, c, took] = CARAVAN.packs[i], from = THREE[i], to = THREE[(i + 1) % 3], tag = p => o.took ? { tag: took === p ? to : from, hot: took === p } : {}; return zone(from + '’s piles, in front of ' + to, '<div class="duo"><div class="cards">' + card(a, tag('two')) + card(b, tag('two')) + '</div><div class="cards">' + card(c, tag('one')) + '</div></div>'); };
+/* Who has most of each sign, for any number of players. */
+function signScores(names, ends) {
+  const totals = names.map(() => 0);
+  const rows = [9, 8, 7, 6, 5, 4, 3, 2, 1].map(n => {
+    const has = ends.map(e => showing(e, n)), most = Math.max(...has), first = has.indexOf(most), alone = has.lastIndexOf(most) === first;
+    if (alone) totals[first] += n;
+    return ['<span class="sg">' + signSvg(name(n), SIGN[name(n)].midnight, deepHue(HUE)) + name(n) + '</span>', ...has.map((x, i) => alone && i === first ? '<b>' + x + '</b>' : x), alone ? names[first] + ' +' + n : 'Tied'];
+  });
+  const win = totals.indexOf(Math.max(...totals));
+  return grid(['Sign', ...names, 'Scores'], [...rows, ...[['Total', ...totals, names[win] + ' wins'].map(x => '<b>' + x + '</b>')]]);
+}
+const caravan = [
+  ['Take six cards each', '<p>Ana, Ben and Cara shuffle, then take six cards each from the top of the deck. The rest are the draw pile.</p><p>This is Ana’s hand. She may look at both sides of her own cards.</p>', () => hand('Ana’s hand', CARAVAN.ana) + KEY],
+  ['Everyone packs for one neighbour', '<p>In the first round, you all put out cards for the player <b>on your left</b>. So Ana packs for Ben, Ben packs for Cara, and Cara packs for Ana.</p><p>Nobody waits for a turn. You all play at once.</p>', () => table(THREE.map(n => [n]), LEFT)],
+  ['Ana picks three cards', '<p>Ana picks three cards for Ben: <b>a pile of two and a pile of one</b>. She chooses which side of each card he’ll see.</p>' + why('She’ll get back the pile Ben doesn’t take. She wants the Crown, so she’ll show him the Moon on its other side.'), () => hand('Ana’s hand', CARAVAN.ana, ['27', '43', '91']) + KEY],
+  ['All the piles go down together', '<p>When everyone is ready, they put their piles down at the same time.</p><p>You can look at everyone’s piles, but don’t touch them.</p>', () => [2, 0, 1].map(i => packed(i)).join('')],
+  ['Ana looks at her two piles', '<p>These are the piles Cara packed for Ana. Which would you take?</p>' + why('The Moon can’t be hiding a Crown, because Ana had the only Moon/Crown card herself. But the Wave might be. And two cards are more than one.'), () => packed(2)],
+  ['Everyone takes a pile', '<p>They count to three, and each put a hand on the pile they want. Ana and Ben take a pile of two. Cara takes the single Star.</p><p><b>Whoever packed the cards gets the other pile back.</b></p>', () => [2, 0, 1].map(i => packed(i, { took: 1 })).join('')],
+  ['Each card becomes one sign', '<p>Now they look at both sides of the cards they got, and choose which side to keep up. <b>That is the sign the card counts for, and it can’t be flipped again.</b></p><p>The Wave really was hiding a Crown. With her own Crown back too, Ana has two.</p>',
+    () => THREE.map((n, i) => zone('In front of ' + n, cards('row', CARAVAN.placed[i].map(c => card(c, { flip: !seen(c) })).join('')))).join('')],
+  ['Everyone draws three cards', '<p>They pass the draw pile round, and each take three cards, so they’re back up to six.</p><p>The top side of each card can be seen by everyone, so try to remember what the others took.</p>',
+    () => THREE.map((n, i) => zone(n + ' draws', cards('row', list(CARAVAN.draw).slice(i * 3, i * 3 + 3).map(c => card(c)).join('')))).join('')],
+  ['Now it goes the other way', '<p>In round 2, you pack for the player <b>on your right</b>. Ana packs for Cara, and Ben packs for Ana.</p><p>With three players, you play four rounds: left, right, left, right.</p>' + why('Look at what your neighbour has already won before you pack for them.'), () => table(THREE.map(n => [n]), RIGHT)],
+  ['After four rounds, it’s over', '<p>The draw pile runs out after round 2. In the last round, you put out the last three cards in your hand.</p><p>Everyone’s cards have been sorted by sign, ready to count.</p>', () => THREE.map((n, i) => zone('In front of ' + n, cards('pile', list(CARAVAN.end[i]).sort((a, b) => b[0] - a[0]).map(c => card(c, { small: 1 })).join('')))).join('')],
+  ['Add up the scores', '<p>For each sign, whoever has <b>more cards than anyone else</b> scores its number, once. If it’s a tie for the most, nobody scores it.</p><p>Cara wins, even though she got the fewest cards in round 1.</p>', () => signScores(THREE, CARAVAN.end)]
+];
+
+/* ================= FAVOURS ================= */
+const FIVE = ['Ana', 'Ben', 'Cara', 'Dev', 'Ella'], me = i => name(i + 1);
+/* Hands, and what each player gives in each round: the card, turned to show the sign of whoever gets it. */
+const FAVOURS = { hands: ['24 35', '13 12', '14 25', '23 45', '15 34'], rounds: ['24 31 14 32 43', '35 12 25 54 15'] };
+const GIFTS = FAVOURS.rounds.map(r => {
+  const g = list(r).map((c, from) => ({ c, from, to: c[0] - 1 }));
+  return g.map(x => ({ ...x, kept: g.filter(y => y.to === x.to).length === 1 }));
+});
+const giving = r => table(FIVE.map((n, i) => [n, me(i)]), GIFTS[r].map(x => [x.from, x.to, !x.kept]));
+const favourScore = upTo => {
+  const all = GIFTS.slice(0, upTo).flat().filter(x => x.kept), rows = FIVE.map((n, i) => [n, all.filter(x => x.to === i).length, all.filter(x => x.from === i).length]);
+  return grid(['Player', 'Gifts kept', 'Counters', 'Points'], rows.map(([n, a, b]) => [n, a, b, '<b>' + (a + b) + '</b>']));
+};
+const favours = [
+  ['Everyone is a sign', '<p>Five people are playing. They sit in a circle and count off the signs, going clockwise: Moon, Leaf, Wave, Flame, Eye.</p><p>That’s your sign for the whole game. Ana is <b>Moon</b>.</p>', () => table(FIVE.map((n, i) => [n, me(i)]))],
+  ['Find the cards you need', '<p>Keep only the cards where <b>both signs</b> belong to someone at the table. For five players, that’s these ten.</p><p>So every card names two people, and there’s only one card for each pair.</p>',
+    () => zone('The ten cards', cards('hand', ['12', '13', '14', '15', '23', '24', '25', '34', '35', '45'].map(c => card(c, { small: 1, tag: 'other' })).join(''))) + KEY],
+  ['Ana gets two cards', '<p>They shuffle those ten cards and deal two each.</p><p>Ana’s first card is Leaf and Flame, so she could give it to <b>Ben or Dev</b>. Her other card is for <b>Cara or Ella</b>.</p>' + why('Hold your cards flat against your chest, so nobody can see the back.'),
+    () => cards('mid', list(FAVOURS.hands[0]).map(c => card(c, { tag: FIVE[c[0] - 1] + ' or ' + FIVE[c[1] - 1] })).join('')) + '<p class="key mid">Other sides: Flame on the first, Eye on the second.</p>'],
+  ['Ana chooses in secret', '<p>Everyone picks a card, and picks which of its two people to give it to. Ana decides to give Ben the Leaf.</p>' + why('A gift only counts if it’s the <b>only one</b> that person gets. So she has to guess who the others will pick. Chat about anything you like, but not about the gifts.'), () => zone('Ana’s choice: Ben', cards('mid', card('24')))],
+  ['One, two, three, give!', '<p>Everybody puts their card in front of someone at the same moment, showing that person’s sign.</p><p>Ben, Ana and Dev each get one gift. <b>Cara gets two</b>, and Ella gets none.</p>', () => giving(0) + '<p class="key mid">Dotted lines are gifts that get refused.</p>'],
+  ['One gift is kept', '<p>If you get exactly one gift, you keep it in front of you. Whoever gave it takes a <b>counter</b> from the bowl.</p><p>Ana’s guess worked. Ben keeps the Leaf, and Ana gets a counter.</p>',
+    () => cards('mid', GIFTS[0].filter(x => x.kept).map(x => card(x.c, { tag: FIVE[x.from] + ' to ' + FIVE[x.to] })).join(''))],
+  ['Two gifts are both refused', '<p>Cara got a Wave from Ben and another from Dev. That’s too many, so she refuses <b>both</b>. They go in the middle of the table, and nobody scores for them.</p>',
+    () => cards('mid', GIFTS[0].filter(x => !x.kept).map(x => card(x.c, { tag: FIVE[x.from] + ' to ' + FIVE[x.to] })).join(''))],
+  ['The points so far', '<p>You score 1 point for each gift you’ve kept, and 1 for each counter.</p><p>Ana kept a gift from Cara and has a counter, so she has 2 points.</p>', () => favourScore(1)],
+  ['Round two', '<p>Now everyone has one card left. Ben’s card is Moon and Leaf. He <b>is</b> Leaf, and you can’t give a card to yourself, so he has to give it to Ana.</p>' + why('Ana still has a choice. Cara and Ella have both kept nothing so far. She picks Cara.'),
+    () => '<div class="piles">' + zone('Ben’s last card', cards('', card('12', { tag: 'Ana only' }))) + zone('Ana’s last card', cards('', card('35', { tag: 'Cara or Ella' }))) + '</div>'],
+  ['Everybody gives again', '<p>This time Ana gets two gifts, from Ben and from Ella, so she refuses them both.</p><p>Cara, Ben and Ella each get one, and keep it.</p>', () => giving(1) + '<p class="key mid">Dotted lines are gifts that get refused.</p>'],
+  ['Add up the first deal', '<p>Everyone’s hand is empty, so that’s the end of the first deal. Ana and Cara are level.</p>', () => favourScore(2)],
+  ['Deal again, then add both scores', '<p>Write the scores down and put the counters back. Shuffle the same ten cards and play a second deal, keeping the same signs.</p><p><b>The highest total over both deals wins.</b> With more players you get more cards each, so each deal has more rounds.</p>', () => table(FIVE.map((n, i) => [n, me(i), GIFTS.flat().filter(x => x.kept && (x.to === i || x.from === i)).length + ' points']))]
+];
+
 /* ================= The page ================= */
 const GAMES = {
   'silk-cut': { name: 'SILK CUT', hue: 'Mask', steps: silk },
   deadlock: { name: 'DEADLOCK', hue: 'Wave', steps: dead },
-  blight: { name: 'BLIGHT', hue: 'Leaf', steps: blight }
+  blight: { name: 'BLIGHT', hue: 'Leaf', steps: blight },
+  /* Not played at a table yet, so the page says so. */
+  bravado: { name: 'BRAVADO', hue: 'Flame', steps: bravado, untested: true },
+  caravan: { name: 'CARAVAN', hue: 'Key', steps: caravan, untested: true },
+  favours: { name: 'FAVOURS', hue: 'Eye', steps: favours, untested: true }
 };
 const $ = id => document.getElementById(id);
 let game = 'silk-cut', step = 0;
@@ -328,7 +473,9 @@ function draw() {
   HUE = g.hue;
   document.title = g.name + ' in pictures — The Deck';
   $('tabs').innerHTML = Object.entries(GAMES).map(([id, x]) => '<a href="#' + id + '"' + (id === game ? ' aria-current="page"' : '') + '>' + x.name + '</a>').join('');
-  $('text').innerHTML = '<p class="count">' + g.name + ' · step ' + (step + 1) + ' of ' + g.steps.length + '</p><h1>' + title + '</h1>' + words;
+  const tab = $('tabs').querySelector('[aria-current]');
+  $('tabs').scrollLeft = tab.offsetLeft - ($('tabs').clientWidth - tab.offsetWidth) / 2;
+  $('text').innerHTML = '<p class="count">' + g.name + ' · step ' + (step + 1) + ' of ' + g.steps.length + (g.untested ? ' · new, untested' : '') + '</p><h1>' + title + '</h1>' + words;
   $('picture').style.setProperty('--hue', deepHue(g.hue));
   $('picture').innerHTML = picture();
   $('back').disabled = step === 0;

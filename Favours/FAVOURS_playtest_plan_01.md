@@ -1,5 +1,7 @@
 # FAVOURS — Playtest Plan 01
 
+> **Rules changed since this plan (v0.2, December 2026).** Players may no longer talk about the gifts, and two deals are standard. H1 (the table lobbies) now applies only to the *Open Talk* variant.
+
 *Pairs with the forthcoming `FAVOURS_playtest_01.md`. Written per `.kiro/steering/playtesting.md`. Hypotheses come from the first-table questions in `COLLECTION_OVERVIEW.md`, the rulebook's "Design intent, and what is being tested" section, and [favours_sim.py](favours_sim.py) (re-run for this plan, seed 2026).*
 
 ## Open before the session
