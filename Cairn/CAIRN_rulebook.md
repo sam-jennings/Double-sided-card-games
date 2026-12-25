@@ -19,84 +19,100 @@ catalog_order: 10
 ---
 # CAIRN
 
-*A compact solo chain-patience for 1 player · ~10 minutes · ages 10+*
+*A card puzzle for one player · about 10 minutes · ages 10+*
 
 > **Known issue:** It has been played once, but the notes were lost. Still open: do the choices feel meaningful, and does getting stuck feel foreseeable or just unlucky?
 
-A trail crosses bare country. You mark it by raising **cairns** — small stacks of stones, each stone carved with two waymarks. A stone can only be added to a cairn when one of its waymarks matches the sign on top; you set it down so its *other* waymark now faces the sky, and the trail reaches on. Lay every stone and the trail is complete. Box yourself in and the trail dies where you stand.
+**In one minute:** you have three small piles, called cairns, and a hand of four cards. Play a card on a cairn by matching the sign on top, and put it down with its **other** side up. That gives the cairn a new sign to match. Get all 21 cards onto the cairns without getting stuck.
 
-Everything fits on a tray. There is never more than a small hand of stones, a face-up draw pile, and three short stacks.
+*A cairn is a pile of stones that marks a path. The whole game fits on a tray.*
 
 ---
 
 ## Components
 
-The **36-card** master deck: 9 signs, every possible pair of signs appearing on exactly one double-faced card.
+- **21 cards.** Take out every card with a **Star or a Crown** on either side, and put those 15 cards away. That leaves seven signs: **Moon, Leaf, Wave, Flame, Eye, Mask and Key**. There are no card backs: every card has a different sign on each side. Every possible pair of the seven signs is on exactly one card, so each sign is on 6 cards.
 
-The standard game uses a **7-sign sub-deck of 21 cards**. Set aside the two greatest signs — **Star (8)** and **Crown (9)** — by removing every card that shows either of them on either face. That removes 15 cards and leaves the complete 7-sign deck: signs **Moon (1), Leaf (2), Wave (3), Flame (4), Eye (5), Mask (6), Key (7)** — every pair among the seven, once each.
-
-No tokens, board, or paper are required.
-
-> Each card shows **one sign per face**. There is no card back: a card on the table always shows exactly one of its two signs. You may freely look at both faces of any card in your hand.
-
----
-
-## Core idea
-
-Each card is a **link between two signs**. A cairn is a stack whose **top card shows one sign** — the cairn's current **waymark**.
-
-To extend a cairn, play a card that carries its waymark. The two cards meet at that shared sign (the *join*), so you place the new card showing its **other** sign. The old waymark is now buried and finished with; the new sign becomes the cairn's waymark, and the trail continues from there.
-
-You are trying to lay **all 21 cards** onto your three cairns without ever reaching a position where nothing in your hand can be played.
-
----
+The numbers on the cards don't matter in this game.
 
 ## Setup
 
-1. Build the 21-card sub-deck (signs 1–7) as above.
-2. Shuffle thoroughly, flipping random chunks as you go so each card's showing face is randomised.
-3. Square the cards into a face-up **stock** (a draw pile). Only its top card is visible; that is fine.
-4. Deal three cards to start the three **cairns**, in a row. For **each**, choose which face shows — that sign is the cairn's starting waymark.
-5. Draw **four cards** into your **hand**. You may look at both faces of your hand cards at any time.
+1. **Shuffle the 21 cards.** Turn random clumps over as you go, so that both sides get mixed.
+2. **Put them in a pile.** This is the **draw pile**. You can see the top side of its top card, and that's meant to help you.
+3. **Take three cards to start your three cairns.** Put them in a row. Look at both sides of each one, and choose which side goes on top.
+4. **Take four more cards as your hand.** You can look at both sides of the cards in your hand whenever you like.
 
-The stock now holds 14 cards. You are ready.
+There should be 14 cards left in the draw pile.
 
----
+## Your turn
 
-## How to play
+1. **Play a card.** Choose a card from your hand that has the same sign as the top of one of your cairns. Either side of your card can be the match. Put it on that cairn with its **other side up**.
+2. **Draw a card.** Take the top card of the draw pile, so you have four again.
 
-On your turn:
+If you can play a card, you have to.
 
-1. **Play one card from your hand** onto a cairn whose waymark matches one of that card's two signs. Set it on top, turned so its **other** sign now shows — that becomes the cairn's new waymark.
-2. **Refill** your hand to four by drawing the top card of the stock. (Once the stock is empty, your hand simply shrinks as you keep playing.)
+> **Example.** One of your cairns is showing a Wave. You have a card with a Wave on one side and a Leaf on the other. The Wave matches, so you play it with the **Leaf** up. Now that cairn needs a Leaf.
 
-That is the whole turn: play one, draw one.
+**Look at the draw pile before you play.** You're about to draw its top card, and you can already see one of its signs. If you leave that sign on top of a cairn, you know you'll be able to play it.
 
-**The free look.** The stock's top card always shows one face. Before you commit, you already know one sign of the card you will draw next — use it. (You never need to touch the stock to learn this; it is just sitting there, face up.)
-
-**Buried stones are done.** Once a card is covered on a cairn, you never consult it again. The only live information is the three waymarks on top and the cards in your hand.
-
----
+**When the draw pile is empty,** keep playing without drawing, until your hand is empty too.
 
 ## Winning and losing
 
-- **You win** when every card is on the cairns — the stock is empty and your hand is empty. The trail is complete.
-- **You are blocked** (the trail dies) when, at the start of your turn, **no card in your hand can be legally played on any cairn**. The game ends immediately.
+**You win if you play every card.**
 
-Your **score is the number of stones left unlaid** — the cards still in your hand (plus any still in the stock). **Zero is a win.** Lower is closer.
+**If you can't play any card in your hand, you're stuck,** and the game is over. Count the cards you didn't play, in your hand and in the draw pile. The fewer the better.
 
-| Stones left | Result |
+| Cards left | How you did |
 |---:|---|
-| **0** | **Trail complete** — a clean crossing |
-| 1–2 | The trail all but reaches; one bad ridge |
-| 3–5 | Lost in the open |
-| 6+ | Turned back early |
+| **0** | **You won!** The path is complete. |
+| 1–2 | So close |
+| 3–5 | Lost on the way |
+| 6 or more | You turned back early |
 
-A clean crossing is the real goal. When you win comfortably, raise the difficulty (see Variants) rather than chasing a sub-score — CAIRN's rating ladder is its difficulty levels, not points.
+If you're winning easily, try a harder version below.
 
 ---
 
-## Why it belongs to this deck
+## Questions that come up
+
+**Two cairns are showing the same sign. Which one do I play on?** Either. It makes no difference.
+
+**May I look through the cards in a cairn?** No. Once a card is covered, it's finished with. If you want to know which signs have been used up, keep count as you go.
+
+**May I choose not to draw?** No. Always draw back up to four while there are cards in the draw pile.
+
+**Can every game be won?** Nearly every one, if you play carefully. If you got stuck, there was probably a better way.
+
+## Tips (read after your first game)
+
+- **Don't leave a sign on top that has run out.** Each sign is on only six cards. When they've all been played, nothing can go on that cairn again.
+- **Keep the three cairns different.** If two of them show the same sign, you have fewer places to play, and you'll use that sign up faster.
+- **Think two turns ahead.** You don't often need to look further than that.
+- **Play your awkward cards early,** while you still have somewhere to put them.
+
+## Variants
+
+- **First Trail (easier).** Start with **four** cairns instead of three. This is a good way to learn.
+- **Pathfinder (harder).** Hold **three** cards instead of four.
+- **The Long Trail (hardest).** Use all 36 cards and nine signs, with three cairns and a hand of **five**. Each sign is on 8 cards. Try it when you're comfortable with the normal game.
+
+---
+
+## Designer notes
+
+> **State: Rough edges.** Rules v0.2, December 2026. Played once, before the notes were lost (see [CAIRN_playtest_01.md](CAIRN_playtest_01.md)).
+
+### What changed in v0.2
+
+- A plain-language rewrite. The game is the same as v0.1. A cairn's "waymark" is now "the sign on top", the "stock" is the "draw pile", and "stones" are cards.
+- v0.1 told players to count the cards that had been played, but also to treat covered cards as gone. The rules now say plainly that you can't look through a cairn, so any counting is done in your head.
+
+### Simulation
+
+`cairn_sim.py`, standard game: random play clears about 41% of deals, simple counting about 74%, and planning two turns ahead about 98%. Seeing every card in advance clears 100%. Pathfinder: about 48% with counting and 75% with planning. In The Long Trail, the bigger hand is there because a hand of four at nine signs is mostly luck.
+
+### Why it belongs to this deck
 
 A card here is literally an **edge between two signs**, and the whole game is chaining edges by a shared vertex — something an ordinary deck cannot do, because an ordinary card carries no second sign to chain from. Three properties of the all-pairs deck carry the game:
 
@@ -106,67 +122,7 @@ A card here is literally an **edge between two signs**, and the whole game is ch
 
 It also stays honest about double-faced cards. The only state you ever read is the **visible top** of three short stacks plus your hand. Nothing important is ever buried or pressed face-down — the failure that sank OUROBOROS. There is no hidden-face memory; there is deliberate, open counting.
 
----
-
-## Strategy notes
-
-- **Keep your waymarks alive.** A cairn topped by a sign with no unplaced cards left is a **dead stack** — nothing can ever extend it. Before exposing a sign, ask how many of its cards remain.
-- **Keep the three waymarks different.** Two cairns showing the same sign waste a landing spot and both feed on one dwindling supply. Diversity keeps your options open.
-- **Use the free look.** If the next stock card shows Flame, leaving a cairn topped with Flame guarantees that card a home. Steering your play toward the sign you can already see coming is the cheapest skill in the game.
-- **Look two moves ahead.** You rarely need to plan deeper than the card in front of you and the one after it. A little foresight beats a lot of luck here.
-- **Spend your awkward cards early**, while you still have cairns flexible enough to take them; don't hoard a card that only fits one fading sign.
-
----
-
-## Variants
-
-### First Trail (gentle)
-
-Use **four** cairns instead of three (deal four starting cards). The extra landing spot makes blocking much rarer — the best way to learn the flow before tightening to three.
-
-### Pathfinder (hard)
-
-Hold a hand of **three** instead of four. Less choice each turn, more dead-ends to foresee. The same 21-card trail, sharper.
-
-### The Long Trail (expert · whole deck)
-
-Use all **9 signs / 36 cards**, **three** cairns, and a hand of **five**. The full deck is a genuinely harder crossing — the larger hand is what keeps it a game of planning rather than luck (a tight hand at nine signs is mostly draw-luck; the wider hand restores control without spreading you across the table). Recommended only once the standard trail feels comfortable.
-
-> The hand grows, the table does not — The Long Trail still lives in three short stacks plus a held fan. That is the whole design: when the country gets harder, you carry more stones, you don't build wider.
-
----
-
-## Edge cases & FAQ
-
-**Must I play a card every turn?**
-Yes. If you *can* play, you must. You only stop when you win (everything placed) or you are blocked (nothing playable).
-
-**Can I choose not to draw?**
-No. After playing, you always refill to a full hand while the stock lasts. The shrinking hand at the end is part of the squeeze.
-
-**What if two cairns share the same waymark and my card matches both?**
-Play it on either — you choose. (The result is the same exposed sign either way; pick the cairn whose position you prefer.)
-
-**My card matches one cairn on *both* of its signs — what happens?**
-That only occurs if a cairn's waymark equals one of the card's signs; you expose the other sign as normal. A single card can't match the same cairn two different ways, because a cairn shows only one waymark.
-
-**Can I look at the buried cards in a cairn?**
-There is no need, and the game is built so you never have to. Treat buried cards as gone.
-
-**Can I rearrange my hand or inspect both faces of held cards?**
-Freely. Held cards are yours to study on both sides; that is legal and expected.
-
-**The stock ran out — now what?**
-Keep playing from your hand without refilling. You win if you empty it; you lose if you get stuck first.
-
-**Is it ever impossible to win a deal?**
-Rarely, yes — a few shuffles cannot be cleared even with perfect play. Simulation suggests a careful player clears the great majority of standard deals, so a loss usually means a better line existed.
-
----
-
-## Open playtest questions
-
-*The game has reached a table, but the detailed first-session notes were not recovered during the catalogue migration. Answer these explicitly on the next recorded test.*
+### Open playtest questions
 
 1. **Do the chaining choices feel meaningful, or like arithmetic?** The central fun question — is "which waymark do I expose?" a satisfying decision or dry bookkeeping?
 2. **Does getting blocked feel fair?** When the trail dies, does it read as a foreseeable mistake (good) or an arbitrary bad shuffle (bad)?
@@ -175,6 +131,4 @@ Rarely, yes — a few shuffles cannot be cleared even with perfect play. Simulat
 5. **Is the footprint genuinely tray-sized** in practice (three growing stacks + a held fan), including The Long Trail at nine signs?
 6. **Does the difficulty ladder land** — First Trail → standard → Pathfinder → The Long Trail — as a satisfying progression?
 
----
-
-*Design v0.1 — sim-validated and physically played; the detailed first-session notes remain to be recovered. Structure, hand-vs-reserve, and realistic-information planning agents checked in `cairn_sim.py`; the 7-sign hand game cleared the skill gate (careful play approaches the clairvoyant ceiling). See [CAIRN_playtest_01.md](CAIRN_playtest_01.md) and concept sheet §13 in `NEW_GAME_CONCEPTS.md`.*
+*Design v0.2. See also concept sheet §13 in `NEW_GAME_CONCEPTS.md`.*

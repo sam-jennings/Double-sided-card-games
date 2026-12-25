@@ -60,6 +60,9 @@
   .zone.line { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; } .zone.line h2 { margin: 0; } .line h2 b { font-size: 24px; }
   .told { display: flex; align-items: center; justify-content: center; gap: 22px; font-size: 18px; } .told .c { width: 76px; } .told .tag { margin-top: 5px; white-space: nowrap; }
   .told .says + .says { margin-top: 2px; }
+  .cards.trail { display: grid; grid-template-columns: repeat(3, minmax(0, 92px)) minmax(0, 20px) minmax(0, 92px); gap: 12px; } .cards.trail .c { width: auto; }
+  .c.gone { aspect-ratio: 62 / 88; }
+  .c.none { align-self: start; display: flex; align-items: center; justify-content: center; aspect-ratio: 62 / 88; border: 2px dashed rgba(255, 255, 255, .6); border-radius: 13% / 9%; padding: 4px; font-size: 14px; line-height: 1.25; text-align: center; }
   .cards.fit { flex-wrap: nowrap; } .cards.fit .c { flex: 0 1 100px; width: auto; min-width: 0; }
   .c.spent .body { transform: rotate(90deg) scale(.7); }
   .tally { display: flex; justify-content: space-between; max-width: 520px; } .tally span { display: flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; font-size: 19px; } .tally svg { width: 26px; }
@@ -124,6 +127,7 @@
     .picture:has(.line) { gap: 12px; } .picture:has(.seven) { gap: 13px; } .zone:has(.seven) h2 { margin-bottom: 6px; } .seven .c.hot .body { outline-width: 3px; outline-offset: 1px; }
     .zone.line { grid-template-columns: 44px 1fr; gap: 8px; } .told { font-size: 16.5px; } .told .c { width: 52px; }
     .cards.four { grid-template-columns: repeat(4, minmax(0, 56px)); gap: 10px; } .cards.four .tag { font-size: 13.5px; }
+    .cards.trail { grid-template-columns: repeat(3, minmax(0, 72px)) minmax(0, 8px) minmax(0, 72px); gap: 9px; } .cards.trail .tag { font-size: 13.5px; }
     .cards.seven { gap: 9px 6px; } .cards.seven .tag { font-size: 13px; gap: 1px; } .cards.seven .tag svg { width: 14px; }
     .cards.fit { gap: 8px; } .tally span { gap: 2px; padding: 2px 4px; font-size: 16px; } .tally svg { width: 20px; }
     .duo { gap: 24px; } .duo .cards, .cards.row { gap: 8px; } .duo .c, .cards.row .c { width: min(70px, 18.5vw); } .says { font-size: 17.5px; }
@@ -646,6 +650,145 @@ const pretender = [
   ['Cara wins the round', '<p>Cara is the <b>last player with any cards</b>, so she wins the round. She was telling the truth, so calling her a liar wouldn’t have saved Ben.</p><p>Put all the cards back in the bag and play again. <b>The first player to win two rounds wins the game.</b></p>', () => rowsAt(9, { quiet: 1 })]
 ];
 
+/* ================= CAIRN ================= */
+const CAIRN = {
+  /* Three starting cards, a hand of four, then the draw pile from the top down, each with the side you see first */
+  deal: '63 35 46 23 73 31 72 26 41 24 45 34 71 21 15 76 74 25 61 65 57',
+  /* The card, the way up it lands, then which cairn it goes on */
+  plays: '23 2, 72 2, 26 1, 37 2, 14 3, 42 1, 54 1, 13 2, 71 2, 21 3, 67 2, 15 1, 52 3, 61 1, 56 1, 75 1, 47 1, 34 1'.split(', ').map(list),
+  careless: '65 3'.split(' ')
+};
+const without = (hand, c) => hand.filter(x => x !== c && x !== flipped(c));
+function cairnsAfter(n) {
+  const d = list(CAIRN.deal), piles = d.slice(0, 3).map(c => [c]), draw = d.slice(7); let hand = d.slice(3, 7);
+  CAIRN.plays.slice(0, n).forEach(([c, k]) => { hand = without(hand, c); piles[k - 1].push(c); if (draw.length) hand.push(draw.shift()); });
+  return { piles, hand, draw };
+}
+const howMany = n => n + (n === 1 ? ' card' : ' cards');
+/* The cairns and the draw pile. o.play: the last card played turns over as it lands. hot: cairns to outline */
+const cairns = (s, o = {}) => '<div class="cards trail">' + s.piles.map((p, i) => card(p[p.length - 1], { hot: o.hot && o.hot.includes(i + 1), flip: o.play === i + 1, tag: howMany(p.length) })).join('') +
+  '<span></span>' + (s.draw.length ? card(s.draw[0], { tag: 'Draw pile' }) : '<span class="c none">Draw pile empty</span>') + '</div>';
+const cairnHand = (cs, o = {}) => zone(o.title || 'Ana’s hand', cards('four', cs.map(c => card(c, { tag: 'other', hot: o.hot && o.hot.includes(c), dim: o.hot && !o.hot.includes(c) })).join('')));
+const trail = (n, o = {}) => { const s = cairnsAfter(n); return zone('The three cairns', cairns(s, o)) + cairnHand(s.hand, { hot: o.pick }); };
+/* Just after play n, before she draws */
+const played = (n, o = {}) => { const s = cairnsAfter(n), before = cairnsAfter(n - 1), [c, k] = CAIRN.plays[n - 1]; return zone('The three cairns', cairns({ ...s, draw: before.draw }, { play: +k, hot: [+k], ...o })) + cairnHand(without(before.hand, c)); };
+const stuck = () => { const s = cairnsAfter(14), [c, k] = CAIRN.careless; s.piles[k - 1].push(c); return zone('The three cairns', cairns(s, { play: +k })) + cairnHand(without(s.hand, c), { title: 'Nowhere to go' }); };
+const cairnGame = [
+  ['Take out 21 cards', '<p>This is a puzzle for one player. Take out every card with a <b>Star or a Crown</b> on it, and put those away.</p><p>That leaves <b>seven signs and 21 cards</b>. Shuffle them, turning some over as you go.</p>', () => zone('Play with these seven signs', cards('seven', [1, 2, 3, 4, 5, 6, 7].map(n => card('' + n + (n % 7 + 1), { small: 1 })).join(''))) + zone('Put these away', cards('seven', card('81', { small: 1, dim: 1 }) + card('91', { small: 1, dim: 1 })))],
+  ['Start three cairns', '<p>Ana takes three cards and puts them in a row. These are her <b>cairns</b>, the piles she’s going to build on.</p><p>She can look at both sides, and choose which side goes on top. She likes these three, because they’re all different.</p>', () => zone('The three cairns', cards('mid', cairnsAfter(0).piles.map(p => card(p[0], { tag: 'other' })).join(''))) + '<p class="key mid">The small sign under each card is its other side.</p>'],
+  ['Take a hand of four', '<p>She takes four more cards as her hand. The other 14 are the <b>draw pile</b>, and she can always see the top of it.</p>' + why('The goal is to play every card onto the three cairns without getting stuck.'), () => trail(0) + KEY],
+  ['What can she play?', '<p>To play a card, <b>one of its two signs has to match</b> the sign on top of a cairn.</p><p>One of the cairns is showing a Wave. Three of Ana’s cards have a Wave on them, on one side or the other. Her Key and Leaf card doesn’t match anything.</p>', () => trail(0, { hot: [2], pick: ['23', '73', '31'] })],
+  ['Match one side, show the other', '<p>Ana plays her Leaf and Wave card. The Wave is the match, so she puts it down with the <b>Leaf</b> on top.</p><p>The Wave is covered up now. That cairn needs a Leaf next.</p>', () => played(1)],
+  ['Why she chose the Leaf', '<p>Ana had a plan. The top of the draw pile was showing a <b>Leaf</b>, so she knew she was about to draw one.</p><p>Now she’s drawn it, and it already has a place to go.</p>' + why('Always look at the draw pile before you play. It tells you half of your next card.'), () => trail(1, { hot: [2], pick: ['72', '26'] })],
+  ['Three more turns', '<p>Every turn is the same: <b>play a card, then draw a card</b>.</p><p>Ana has played four cards now. Her cairns are showing three different signs, which gives her the most places to play.</p>', () => trail(4)],
+  ['Watch out for signs that run out', '<p>Later on, Ana wants to play on her Eye. She has two cards with an Eye. One would leave a <b>Leaf</b> on top, and the other would leave a <b>Moon</b>.</p><p>Each sign is on only <b>six cards</b>. Five of the Leaf cards have been played, and she’s holding the last one.</p>' + why('If she put that Leaf on top, nothing could ever go on that cairn again.'), () => trail(11, { hot: [1], pick: ['15', '25'] })],
+  ['She plays the Moon', '<p>Ana plays the other card, with the <b>Moon</b> on top. There are still Moons to come.</p><p>And she still has her last Leaf card. One of the other cairns is showing a Leaf, so she can play it there next, with the <b>Eye</b> on top.</p>', () => played(12, { hot: [1] })],
+  ['The draw pile runs out', '<p>Now there’s nothing left to draw. Ana has <b>four cards to go</b>, and she can see all of them, so she can work out the rest.</p><p>It’s worth stopping to think here. One of her choices is a big mistake.</p>', () => trail(14) + KEY],
+  ['The mistake', '<p>She could play her Mask and Eye card on the Eye. But then all three cairns would be showing a <b>Mask</b>, and she’d have no Masks left.</p><p>She’d be <b>stuck</b>. The game would be over, with three cards left.</p>', stuck],
+  ['The right way round', '<p>So she plays the same card on a <b>Mask</b> instead, with the Eye on top. Now her last three cards follow on from each other: Eye to Key, Key to Flame, and Flame to Wave.</p>', () => zone('The last four cards, all on the first cairn', cards('four', CAIRN.plays.slice(14).map(([c]) => card(c, { tag: 'other' })).join(''))) + '<p class="key">The small sign is the side that matched.</p>'],
+  ['Every card is down', '<p>All 21 cards are on the cairns, so <b>Ana wins</b>. If you get stuck, count the cards you have left, and try to beat that next time.</p><p>If it’s too hard, start with <b>four cairns</b>. If it’s too easy, hold only <b>three cards</b>.</p>', () => zone('The finished cairns', cards('mid', cairnsAfter(18).piles.map(p => card(p[p.length - 1], { tag: howMany(p.length) })).join('')))]
+];
+
+/* ================= CABAL ================= */
+/* Each card: the side on top, then the side it hides. says = the sign they claim to be hiding.
+   moon = the target says "I'm hiding a Moon", and who calls it; caller = who calls the claim itself;
+   out = cards lost, draws = a new card, takes = a card carried off by a Wave, bag = a card swapped for a new one. */
+const CABAL = {
+  start: ['42 65', '43 51', '45 26'],
+  turns: [
+    { who: 0, says: 2, draws: '36' },
+    { who: 1, says: 3, at: 0, takes: '36' },
+    { who: 2, says: 4, at: 1, moon: { caller: 2 }, out: ['45'], bag: ['51', '52'] },
+    { who: 0, says: 5, at: 1 },
+    { who: 1, says: 6, bag: ['52', '32'] },
+    { who: 2, says: 4, at: 1, out: ['36'] },
+    { who: 0, says: 4, at: 1, moon: { caller: 0 }, out: ['43', '32'] },
+    { who: 2, says: 4, at: 0, caller: 0, out: ['26'] }
+  ]
+};
+function cabalAfter(n) {
+  const r = CABAL.start.map(list), out = [];
+  CABAL.turns.slice(0, n).forEach(t => {
+    if (t.draws) r[t.who].push(t.draws);
+    if (t.takes) { r[t.at] = r[t.at].filter(c => c !== t.takes); r[t.who].push(t.takes); }
+    if (t.bag) r.forEach((row, i) => { r[i] = row.map(c => c === t.bag[0] ? t.bag[1] : c); });
+    (t.out || []).forEach(c => { r.forEach((row, i) => { r[i] = row.filter(x => x !== c); }); out.push(c); });
+  });
+  return { r, out };
+}
+/* Everyone's cards after n turns. know = whose hidden signs to show, hot = cards to outline, lost = show the lost cards */
+const cabalRows = (n, o = {}) => {
+  const s = cabalAfter(n), know = o.know || [0];
+  return s.r.map((row, i) => line(THREE[i], row.length ? cards('four', row.map(c => card(c, { small: 1, hot: (o.hot || []).includes(c), tag: know.includes(i) ? 'other' : '?' })).join('')) : '<p class="key">Out of the game</p>')).join('') +
+    (o.lost && s.out.length ? line('Lost', cards('pile', s.out.map(c => card(c, { small: 1, dim: 1 })).join(''))) : '');
+};
+const cabalKey = '<p class="key">The small sign under each of Ana’s cards is the one it’s hiding.</p>';
+const cabalPower = (n, does) => ['<span class="sg">' + card('' + n + (n === 1 ? 2 : 1), { small: 1 }) + '<b>' + name(n) + '</b></span>', does];
+const cabal = [
+  ['Draw two cards each', '<p>Take out every card with a Key, a Star or a Crown. Put the other <b>15 cards</b> in a bag, and draw two each.</p><p>Look at both sides in secret, choose which side to put on top, and uncover them all together. <b>What matters is the sign you’re hiding.</b></p>' + why('We’re on Ana’s side. You can see what she’s hiding, but Ben and Cara can’t.'), () => cabalRows(0) + cabalKey],
+  ['Every sign has a power', '<p>On your turn, say <b>“I’m hiding a…”</b> and name a sign. Then use its power.</p><p>You don’t have to be telling the truth.</p>',
+    () => grid(['Sign', 'Power'], [cabalPower(2, '<b>Draw</b> a card, up to three'), cabalPower(4, 'Someone <b>loses a card</b>'), cabalPower(3, '<b>Take a card</b> from someone who has more than you'), cabalPower(5, '<b>Look</b> under all of one player’s cards'), cabalPower(6, '<b>Change</b> one of your cards for a new one'), cabalPower(1, '<b>Stop</b> a Flame, Wave or Eye that’s aimed at you')])],
+  ['Ana says Leaf', '<p>Ana says she’s hiding a Leaf. It’s true: it’s under her Flame. Nobody calls her a liar, so she doesn’t have to prove it.</p><p>She <b>draws a card</b>, looks at both sides, and puts it down with the Wave on top.</p>', () => says(['Ana', 'I’m hiding a Leaf.']) + cabalRows(1, { hot: ['36'] })],
+  ['Ben says Wave', '<p>A Wave lets you take a card from somebody who has <b>more cards than you</b>. Ana has three and Ben has two.</p><p>She believes him, so he takes her new card. Now he’s the one with three.</p>', () => says(['Ben', 'I’m hiding a Wave.']) + cabalRows(2, { hot: ['36'] })],
+  ['Cara says Flame, and Ben says Moon', '<p>Cara says she’s hiding a Flame, and tries to <b>burn</b> one of Ben’s cards.</p><p>If a Flame, Wave or Eye is aimed at you, you can say you’re hiding a <b>Moon</b> to stop it. That might not be true either.</p>', () => says(['Cara', 'Ben, I’m hiding a Flame.'], ['Ben', 'I’m hiding a Moon.']) + cabalRows(2)],
+  ['“Liar!”', '<p>Cara doesn’t believe him, and calls him a liar. But Ben <b>was</b> hiding a Moon, and he turns the card over to prove it.</p><p>So Cara loses a card for being wrong, and her Flame does nothing. Ben puts the card he showed back in the bag, and draws a new one.</p>', () => told('51', ['Cara', 'Liar!']) + cabalRows(3, { hot: ['52'], lost: 1 })],
+  ['Ana says Eye', '<p>Ana says she’s hiding an Eye, and looks under <b>all of Ben’s cards</b>. He has to let her, because he didn’t say Moon or call her a liar.</p><p>He’s hiding a Wave, a Mask and a Leaf. She doesn’t tell Cara.</p>', () => says(['Ana', 'I’m hiding an Eye.']) + cabalRows(4, { know: [0, 1] }) + '<p class="key">Now Ana knows what Ben’s cards are hiding too.</p>'],
+  ['Ben says Mask', '<p>Ana knows too much about Ben’s cards. So he says he’s hiding a Mask, and <b>changes one of them</b>.</p><p>He puts his Eye card back in the bag without showing what was underneath, and draws a new one.</p>', () => says(['Ben', 'I’m hiding a Mask.']) + cabalRows(5, { hot: ['32'] })],
+  ['Cara says Flame again', '<p>This time, Ben lets it happen. <b>He chooses which card to lose</b>, and slides it to the middle the same way up. Nobody may look underneath.</p>' + why('Ana knows Cara is lying. Cara’s only card shows a Leaf, and Ana has the Leaf and Flame card herself. There’s only one of each card! But it’s Ben who’s getting hurt, so she says nothing.'), () => says(['Cara', 'Ben, I’m hiding a Flame.']) + cabalRows(6, { hot: ['26', '42'], lost: 1 })],
+  ['Ana tells a lie', '<p>Ana says she’s hiding a Flame, and aims it at Ben. She isn’t! But Ben doesn’t call her a liar. He says he’s hiding a <b>Moon</b>.</p>' + why('Ana saw one of Ben’s two cards when she used her Eye, and it’s hiding a Wave. So only his new card could be hiding a Moon.'), () => says(['Ana', 'Ben, I’m hiding a Flame.'], ['Ben', 'I’m hiding a Moon.']) + cabalRows(6, { hot: ['32'] })],
+  ['Ben loses two cards', '<p>Ana calls him a liar, and she’s right. He loses a card for lying, <b>and the Flame still happens</b>, so he loses another. That’s all of them, so he’s out.</p>' + why('Ana was lying too. But once Ben said Moon, it was too late to call her a liar.'), () => says(['Ana', 'Liar!']) + cabalRows(7, { lost: 1 })],
+  ['Cara tries it once too often', '<p>Cara says Flame for a third time. Now it’s aimed at <b>Ana</b>.</p><p>Ana has known all along that this card can’t be hiding a Flame. She calls Cara a liar.</p>', () => says(['Cara', 'Ana, I’m hiding a Flame.'], ['Ana', 'Liar!']) + cabalRows(7, { hot: ['26', '42'] })],
+  ['Ana wins', '<p>Cara loses her last card, so the Flame does nothing. Ana is the <b>last player with any cards</b>, and she wins.</p><p>It’s a short game, so put all the cards back in the bag and play again.</p>', () => cabalRows(8, { lost: 1 })]
+];
+
+/* ================= AFTERIMAGE ================= */
+/* The 21 cards in three rows of seven, then each go: the two places flipped (from 0), or S for a sweep. */
+const AFTER = {
+  start: '21 15 26 41 73 54 56 61 46 34 23 31 47 53 71 76 25 42 63 75 72',
+  goes: '18 8, 2 18, 10 7, 20 10, 6 7, 5 8, 0 16, 0 16, 3 14, 1 19, S, 4 13, S'.split(', ').map(g => g === 'S' ? g : list(g).map(Number))
+};
+const match = g => { const seen = {}; g.forEach((c, i) => { if (c) (seen[c[0]] = seen[c[0]] || []).push(i); }); return Object.values(seen).filter(x => x.length > 1).flat(); };
+/* The table after n goes. half: also flip the first card of the next go. seen = cards whose hidden side somebody has seen */
+function tableAfter(n, half) {
+  const g = list(AFTER.start), seen = new Set(), pairs = [[], []], sweeps = [0, 0]; let who = 0;
+  const flip = i => { g[i] = flipped(g[i]); seen.add(i); };
+  AFTER.goes.slice(0, n).forEach(go => {
+    if (go === 'S') {
+      const up = g.map(c => c && flipped(c));
+      g.forEach((c, i) => { if (c) seen.add(i); });
+      if (match(up).length) who = 1 - who; else { sweeps[who] = 1; up.forEach((c, i) => { g[i] = c; }); }
+      return;
+    }
+    go.forEach(flip);
+    if (g[go[0]][0] === g[go[1]][0]) { pairs[who].push(g[go[0]], g[go[1]]); go.forEach(i => { g[i] = null; }); } else who = 1 - who;
+  });
+  if (half) flip(AFTER.goes[n][0]);
+  return { g, seen, pairs, sweeps, who, points: [0, 1].map(p => pairs[p].length / 2 + sweeps[p]) };
+}
+/* Draws a table. flip and hot list places; plain hides the small signs */
+const spread = (s, o = {}) => cards('seven', s.g.map((c, i) => c ? card(c, { small: 1, flip: (o.flip || []).includes(i), hot: (o.hot || []).includes(i), tag: !o.plain && s.seen.has(i) ? 'other' : '&nbsp;' }) : '<span class="c gone"></span>').join(''));
+/* The table with both cards of go n flipped, before a pair is taken */
+const guess = n => { const go = AFTER.goes[n], s = tableAfter(n); go.forEach(i => { s.g[i] = flipped(s.g[i]); s.seen.add(i); }); return spread(s, { flip: go, hot: go }); };
+const swept = n => { const s = tableAfter(n); s.g = s.g.map(c => c && flipped(c)); return s; };
+const takenPairs = s => '<div class="zones">' + s.pairs.map((p, i) => zone(NAMES[i] + ': ' + s.points[i], cards('pile', p.map(c => card(c, { small: 1 })).join('') || '<p class="key">No pairs yet</p>'))).join('') + '</div>';
+const memoryKey = '<p class="key">The small signs are what you’d know if you’d been watching. On the table, you have to remember them.</p>';
+const hiding = (s, n) => [6, s.g.filter(c => c && +c[0] === n).length, s.pairs.flat().filter(c => c.includes(n)).length];
+const afterimage = [
+  ['Lay the cards out flat', '<p>For a first game, take out every card with a Star or a Crown. Mix up the other <b>21 cards</b>, and lay them out in three rows of seven.</p><p>Everyone can see one side of every card. You’re looking for two cards that are <b>hiding the same sign</b>.</p>', () => spread(tableAfter(0), { plain: 1 })],
+  ['Ana flips a card', '<p>Ana goes first. She flips a card that was showing a <b>Mask</b>, and it turns up a <b>Wave</b>.</p><p>Now she’d like to find another Wave. She doesn’t know where one is, so she’ll have to guess.</p>', () => spread(tableAfter(0, 1), { flip: [18], hot: [18], plain: 1 })],
+  ['It’s a miss', '<p>Her second card goes from a Flame to a Mask. That doesn’t match, so her turn is over.</p><p><b>She doesn’t flip them back.</b> So the first card is now hiding a Mask, and the second is hiding a Flame. Everyone saw that, so try to remember it.</p>', () => guess(0) + memoryKey],
+  ['Ben turns up a Mask', '<p>Ben flips one of the Leaf cards, and it’s a <b>Mask</b>.</p><p>He was watching Ana’s turn. Can you remember which card used to show a Mask?</p>', () => spread(tableAfter(1, 1), { flip: [2], hot: [2], plain: 1 })],
+  ['He remembers, and gets a pair', '<p>It was the one showing a <b>Wave</b>. He flips it back over, and now he has two Masks.</p><p>Ben takes both cards. A pair is <b>1 point</b>, and he gets <b>another turn</b>.</p>', () => guess(1) + memoryKey],
+  ['Ben misses', '<p>This time he turns up a Wave and a Moon, so his turn is over.</p><p>They used to show a <b>Leaf</b> and a <b>Mask</b>, and Ana noticed.</p>', () => guess(2) + takenPairs(tableAfter(3))],
+  ['Ana gets three pairs in a row', '<p>First she turns up a <b>Leaf</b>, and remembers where Ben’s Leaf went. Then she turns up a <b>Mask</b>, and remembers that one too.</p><p>For the third pair, she uses the Flame she hid on her very first turn.</p>', () => spread(tableAfter(6)) + takenPairs(tableAfter(6))],
+  ['Then Ana makes a mistake', '<p>She flips <b>two cards that were both showing a Leaf</b>. They turn up a Moon and an Eye.</p>' + why('That could never have worked. There’s only one card for each pair of signs, so two Leaf cards are always hiding different things. And now both of them are hiding a Leaf!'), () => guess(6) + takenPairs(tableAfter(7))],
+  ['Ben gets a free pair', '<p>He flips the same two cards straight back, and takes the two Leaves.</p><p>Then he makes two lucky guesses, and gets a pair of Moons and a pair of Eyes. He’s winning, <b>4 points to 3</b>.</p>', () => spread(tableAfter(10)) + takenPairs(tableAfter(10))],
+  ['Ben sweeps too early', '<p>If you think there are no pairs left, you can <b>sweep</b>: flip every card that’s left. If nothing matches, you get 1 point and the game ends.</p><p>But there are <b>two Waves</b>. Ben gets nothing. He flips all the cards back, and his turn is over.</p>', () => spread(swept(10), { flip: tableAfter(10).g.flatMap((c, i) => c ? [i] : []), hot: match(swept(10).g), plain: 1 })],
+  ['He could have counted', '<p>With seven signs, each sign is on <b>6 cards</b>. Two cards on the table are showing a Wave. Two of the cards that have been taken have a Wave on <b>one side or the other</b>.</p><p>So the other two must be hiding. If two or more cards are hiding a sign, there’s <b>still a pair to find</b>.</p>', () => { const s = tableAfter(10), [all, up, gone] = hiding(s, 3); return spread(s, { plain: 1, hot: s.g.flatMap((c, i) => c && c[0] === '3' ? [i] : []) }) + zone('Taken cards with a Wave on them', cards('seven', s.pairs.flat().filter(c => c.includes('3')).map(c => card(c, { small: 1, tag: 'other' })).join(''))) + '<p class="sum">' + all + ' − ' + up + ' − ' + gone + ' = ' + (all - up - gone) + ' hiding</p>'; }],
+  ['Ana takes the last pair', '<p>Now everyone has seen what’s hidden, and it’s Ana’s turn. She flips the two Waves and takes them. That makes it <b>4 points each</b>.</p><p>She has another turn. She saw the other five cards in Ben’s sweep, and they’re all hiding <b>different</b> signs.</p>', () => spread(tableAfter(12)) + takenPairs(tableAfter(12))],
+  ['She sweeps, and wins', '<p>Ana flips all five cards, and nothing matches. That’s <b>1 more point</b>, and the end of the game. She wins by 5 points to 4.</p><p>When you’re ready, play with all 36 cards. Then each sign is on 8 cards.</p>', () => spread(tableAfter(13), { flip: tableAfter(13).g.flatMap((c, i) => c ? [i] : []), plain: 1 }) + takenPairs(tableAfter(13))]
+];
+
 /* ================= The page ================= */
 const GAMES = {
   'silk-cut': { name: 'SILK CUT', pair: ['Mask', 'Star'], who: '2 players, 20 minutes', hue: 'Mask', steps: silk },
@@ -658,7 +801,10 @@ const GAMES = {
   lodge: { name: 'LODGE', pair: ['Moon', 'Eye'], who: '2 to 4 players, 15 to 25 minutes', hue: 'Moon', steps: lodgeGame, untested: true },
   icarus: { name: 'ICARUS', pair: ['Flame', 'Star'], who: '2 to 4 players, 10 to 15 minutes', hue: 'Star', steps: icarus, untested: true },
   orrery: { name: 'THE ORRERY', pair: ['Star', 'Eye'], who: '1 to 3 players, 15 to 25 minutes', hue: 'Crown', steps: orreryGame, note: 'played once' },
-  pretender: { name: 'PRETENDER', pair: ['Crown', 'Mask'], who: '3 to 5 players, 20 to 40 minutes', hue: 'Mask', steps: pretender, untested: true }
+  pretender: { name: 'PRETENDER', pair: ['Crown', 'Mask'], who: '3 to 5 players, 20 to 40 minutes', hue: 'Mask', steps: pretender, untested: true },
+  cairn: { name: 'CAIRN', pair: ['Leaf', 'Crown'], who: '1 player, 10 minutes', hue: 'Leaf', steps: cairnGame, note: 'played once' },
+  cabal: { name: 'CABAL', pair: ['Moon', 'Flame'], who: '3 or 4 players, 15 minutes', hue: 'Flame', steps: cabal, untested: true },
+  afterimage: { name: 'AFTERIMAGE', pair: ['Eye', 'Flame'], who: '2 to 4 players, 10 to 15 minutes', hue: 'Eye', steps: afterimage, untested: true }
 };
 const $ = id => document.getElementById(id);
 let game = '', step = 0;

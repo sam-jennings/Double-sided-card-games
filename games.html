@@ -520,18 +520,18 @@ const GAMES = [
     ]
   },
   {
-    id: 'cairn', name: 'CAIRN', tag: 'Solo', pair: ['Leaf', 'Crown'],
+    id: 'cairn', name: 'CAIRN', pictures: true, tag: 'Solo', pair: ['Leaf', 'Crown'],
     players: '1', pmin: 1, pmax: 1, time: 10, timeLabel: '~10 min', weight: 'Light',
     supported: [1], played: true,
     state: 'Rough edges', stage: 'Rough edges · physically played; next test needs a detailed record',
     issue: 'It has been played once, but the notes were lost. Still open: do the choices feel meaningful, and does getting stuck feel foreseeable or just unlucky?',
-    deck: '7-sign sub-deck (21) · 9 on the Long Trail', rulebook: 'Cairn/CAIRN_rulebook.md',
-    tagline: 'A compact solitaire built for a tray.',
-    idea: 'A compact solitaire built for a tray, not a tabletop. All state lives in three short cairns plus a small hand; each card links two signs, and you build by matching the sign on top.',
+    deck: '21 cards (seven signs) · all 36 for the hardest version', rulebook: 'Cairn/CAIRN_rulebook.md',
+    tagline: 'Three small piles, and one way through.',
+    idea: 'A card puzzle for one player that fits on a tray. You match the sign on top of one of your three small piles, and put your card down with its other side up. That gives the pile a new sign to match.',
     plays: [
-      'Extend a cairn by playing a card carrying its top sign, exposing its partner sign.',
-      'Work from a hand of four, using the stock’s visible top card to plan ahead.',
-      'Lay all 21 cards of the 7-sign sub-deck without boxing yourself in.'
+      'Play a card on a pile that shows one of its signs, with the other side up.',
+      'Draw back up to four. You can already see one side of the next card, so plan for it.',
+      'Get all 21 cards onto the piles without getting stuck.'
     ]
   },
   {
@@ -696,10 +696,10 @@ const GAMES = [
     ]
   },
   {
-    id: 'cabal', name: 'CABAL', tag: 'Bluffing', pair: ['Moon', 'Flame'],
+    id: 'cabal', name: 'CABAL', pictures: true, tag: 'Bluffing', pair: ['Moon', 'Flame'],
     players: '3–4', pmin: 3, pmax: 4, time: 15, timeLabel: '~15 min', weight: 'Light',
     supported: [3, 4], played: false,
-    state: 'Untested', stage: 'Untested · rules v0.2, simple simulations',
+    state: 'Untested', stage: 'Untested · rules v0.2.1, simple simulations',
     note: 'Rules not yet reviewed by the designer',
     deck: '15 cards (six signs) · a bag you can’t see into', rulebook: 'Cabal/CABAL_rulebook.md', docKind: 'rules',
     tagline: 'Say which sign you’re hiding, and use its power.',
@@ -852,18 +852,18 @@ const GAMES = [
     ]
   },
   {
-    id: 'afterimage', name: 'AFTERIMAGE', tag: 'Memory · Concentration', pair: ['Eye', 'Flame'],
+    id: 'afterimage', name: 'AFTERIMAGE', pictures: true, tag: 'Memory · Concentration', pair: ['Eye', 'Flame'],
     players: '2, 3, 4', pmin: 2, pmax: 4, time: 13, timeLabel: '10–15 min', weight: 'Light',
     supported: [2, 3, 4], played: false,
-    state: 'Untested', stage: 'Untested · v0.1 rulebook, sim-validated',
+    state: 'Untested', stage: 'Untested · v0.2 rulebook, sim-validated',
     note: 'Rules not yet reviewed by the designer',
-    deck: 'Full 36 · deck only', rulebook: 'Afterimage/AFTERIMAGE_rulebook.md',
+    deck: 'All 36 cards · 21 for a first game', rulebook: 'Afterimage/AFTERIMAGE_rulebook.md',
     tagline: 'Remember what it showed before it was flipped.',
-    idea: 'Concentration for a deck with no backs. All 36 cards lie flat, each showing a sign; you hunt for two cards that hide the same sign. A missed card stays flipped, so the sign it showed is now underneath, and only memory holds it.',
+    idea: 'The memory game Pairs, for a deck with no backs. Every card on the table shows a sign and hides another, and you look for two that are hiding the same one. When you miss, the cards stay flipped, so the signs they were showing are now hidden, and you have to remember them.',
     plays: [
-      'Flip one card, then another. If the two revealed signs match, take both, score and go again.',
-      'On a miss both cards stay flipped: what they showed is now hidden, so remember it.',
-      'When you count that no match is left, Sweep: flip everything, and if nothing matches you end the game and score 1.'
+      'Flip two cards. If they turn up the same sign, keep them, score 1 and go again.',
+      'If they don’t match, they stay flipped. Remember what they used to show.',
+      'When you think there are no pairs left, flip everything. If you’re right, you score 1 and the game ends.'
     ]
   },
   {

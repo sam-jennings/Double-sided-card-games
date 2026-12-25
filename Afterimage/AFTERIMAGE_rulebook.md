@@ -1,153 +1,111 @@
 # AFTERIMAGE
 
-*A memory game for 2–4 players · ~10–15 minutes · ages 8+*
+*A memory game · 2, 3 or 4 players · about 10 to 15 minutes · ages 8+*
 
-*An afterimage is what you still see after the thing itself has gone.* Every card on the table shows a sign. The moment a card is flipped, the sign it showed vanishes underneath, and only the players who were watching still see it. Find two cards hiding the same sign, take them, and keep going. When nothing is left to find, be the one who calls it.
+**In one minute:** lay all the cards out. Every card shows one sign and hides another. On your turn, flip two cards. If they turn up the **same sign**, you keep them. If they don't, they stay flipped, and the signs they were showing are now hidden. Remember them! When you think there are no pairs left, flip everything to end the game.
+
+*It's like the memory game Pairs or Concentration, except that every card starts off showing you something. An afterimage is what you still see after the thing itself has gone.*
 
 ---
 
 ## Components
 
-- **36 double-faced cards.** There are 9 signs: Moon, Leaf, Wave, Flame, Eye, Mask, Key, Star and Crown. Every possible *pair* of two different signs appears on exactly one card, one sign per face. Each sign therefore appears on exactly 8 cards.
-- This rulebook.
+- **The deck: 36 cards, 9 signs.** There are no card backs: every card has a different sign on each side. Every possible pair of signs is on exactly one card, so each sign is on 8 cards.
 
-The cards have no backs. Whichever way a card lies, it shows one sign to everyone and presses its other sign against the table. In this game the pressed sign is what you are hunting for.
+**For a first game, use 21 cards.** Take out every card with a **Star or a Crown** on either side. That leaves seven signs, and each one is on 6 cards. It takes about half as long, and it's easier to remember. All the other rules are the same.
 
----
+The numbers on the cards don't matter in this game.
 
 ## Setup
 
-1. **Wash-shuffle the deck.** Spread the cards on the table and swirl them, turning cards over as you go, so nobody knows which face of any card is up.
-2. **Lay out the grid.** Place all 36 cards flat in a 6 × 6 grid with a little space between them. Each card shows one sign. Nobody may lift a card to look at the sign it presses.
-3. **Choose a first player** at random. Play passes to the left.
+1. **Mix the cards.** Spread them on the table and swirl them around, turning cards over as you go, so that nobody knows which side of any card is up.
+2. **Lay them all flat,** with a little space between them: 6 rows of 6, or 3 rows of 7 for a first game. Don't look underneath any of them.
 
-Leave space in front of each player for the pairs they take.
-
----
+Choose who goes first. Play goes clockwise.
 
 ## Your turn
 
-On your turn, do **one** of these:
+Do **one** of these:
 
-- **Guess:** flip two cards, looking for a match.
-- **Sweep:** flip every card left in the grid to end the game. See [The Sweep](#the-sweep).
+- **Guess.** Flip two cards, to try to find a pair.
+- **Sweep.** Flip every card that's left, to end the game.
 
-### A guess
+### Guess
 
-1. **Flip a card.** Pick any card in the grid and turn it over **in place**. It now shows the sign it was pressing. Everyone sees it.
-2. **Flip a second card.** Pick any other card and turn it over in place too.
-3. **Compare the two signs that just appeared:**
-   - **Match.** Both cards now show the same sign. Take both and set them in front of you. Each pair is worth **1 point**. Then **take another turn**: guess again, or sweep.
-   - **Miss.** The signs differ. **Leave both cards exactly as they are**, showing their new signs. Do not turn them back. Your turn ends.
+1. **Flip any card,** and leave it in its place. Everyone sees the sign that was hidden.
+2. **Flip a second card** in the same way. You can look at the first one before you choose.
+3. **Compare the two signs you've just turned up.**
+   - **They're the same:** it's a pair. Take both cards and put them in front of you. That's **1 point**. Then **have another turn**.
+   - **They're different:** leave both cards the way they are now. **Don't flip them back.** Your turn is over.
 
-After a miss the table looks normal again: every card still shows a sign. But each of the two cards you flipped now presses the sign it showed a moment ago. Anyone who remembers what a card showed before it was flipped knows what it hides now. That memory is the game.
+After a miss, each of those two cards is hiding the sign it was showing a moment ago. Anyone who was watching knows what's underneath.
 
-> **Example.** The grid has a card showing Leaf. You flip it and it shows Key. Your second card shows Moon when you flip it. That's a miss, so both cards stay put. The first card now shows Key and **presses Leaf**. Later, someone flips a card that turns up Leaf. If they remember the "Key" card used to show Leaf, they flip it next, and it turns up Leaf too: a match.
+> **Example.** Ana flips a card from **Leaf** to **Key**, and another from **Star** to **Moon**. That's a miss, so they stay as Key and Moon. Later, Ben flips a card and it turns up a **Leaf**. He remembers that the Key card used to be a Leaf, so he flips that one next. It's a pair!
 
-### Taken pairs
+Keep your pairs face up, with the matching sign showing. **Anyone may pick up a card that's been taken** and look at both sides.
 
-Keep your taken pairs face-up in front of you, matched sign showing. **Anyone may pick up any taken card at any time** to check its other face. Taken cards are public. They matter for counting (see [Counting pressed signs](#counting-pressed-signs-optional)).
+### Sweep
 
----
+There are nearly always a few cards left at the end that don't make a pair. When you think there are **no pairs left**, use your turn to sweep: flip **every** card that's left, in its place.
 
-## The Sweep
+- **No two cards show the same sign:** you were right. You get **1 point**, and the game is over.
+- **Any two cards show the same sign:** you were too early. Flip every card back to how it was, and your turn is over. You don't lose any points, but now everyone has seen what's hidden.
 
-Matches always dry up before the grid is empty. The game usually stops with 2 to 8 cards left, each pressing a different sign. Ending the game is your call.
+If there's **only one card left, or none,** you have to sweep. It can't go wrong, so you get the point.
 
-Instead of guessing, you may **sweep**: flip **every** card left in the grid, in place.
+## Winning
 
-- **If no two cards now show the same sign**, the sweep succeeds. You score **1 point** and the game ends.
-- **If any two cards show the same sign**, the sweep fails. Flip every card back again, in place, so each shows what it showed before the sweep. Your turn ends. You lose nothing, but everyone at the table has now seen every pressed sign.
+You get **1 point for each pair**, and **1 point for the sweep** that ended the game. **The most points wins.**
 
-**With fewer than 2 cards left in the grid, sweeping is your only move.** One card can't match anything, so that sweep always succeeds. The player who takes the last possible pair therefore gets another turn, sweeps, and scores the Sweep point as well.
-
-You may guess instead of sweeping, even when you are sure the game is over.
+If it's a tie, and one of the tied players made that last sweep, they win. If not, share the victory.
 
 ---
 
-## Game end and scoring
+## Questions that come up
 
-The game ends only after a successful sweep. Count your points:
+**May I flip a card that has already been flipped?** Yes. You can flip any card that's still on the table, including the ones you flipped last turn.
 
-- **1 point** for each pair you took.
-- **1 point** for the successful sweep, if it was yours.
+**May I peek under a card?** No. The only way to see a hidden sign is to flip the card in a guess or a sweep.
 
-**Most points wins.**
+**May I take notes, or move the cards around?** No.
 
-**Ties:** if the player who made the successful sweep is among the tied players, they win. Otherwise the tied players share the win.
+**May I ask what a card used to show?** No, and nobody may say it out loud, either.
 
----
+**Is it a pair if I turn up a sign that another card is already showing?** No. It has to be the two cards you flipped in this guess.
 
-## Counting pressed signs (optional)
+**Somebody knocked a card over by accident.** Put it back the way it was. If you saw what was underneath, you're allowed to remember it.
 
-You never *have* to count. But the deck lets you, and it is the difference between a good player and a great one.
+**I know there are no pairs left, but I'm losing. Do I have to sweep?** No. You can guess instead. But a miss might set up a new pair for the next player.
 
-Each sign is on exactly 8 cards. So at any moment, the number of grid cards **pressing** a sign is:
+**I took the last pair. What now?** You get another turn, as usual. So you can sweep, and get that point too.
 
-> **8 − (grid cards showing that sign) − (taken cards with that sign on either face)**
+## Tips (read after your first game)
 
-Example: 2 grid cards show Crown, and the taken pairs include 3 Crown faces. Then 8 − 2 − 3 = **3** grid cards press Crown. You don't know which ones, but you know a Crown pair is still out there.
+- **Never flip two cards that are showing the same sign.** Every pair of signs is on only one card, so they can't be hiding the same thing. Worse, once you've flipped them, they'll both be hiding the sign they used to show, and that's a pair for the next player.
+- **Look at your first card before you choose the second.** If it turned up a Wave, don't choose a card that's showing a Wave. No card has the same sign on both sides.
+- **Say it to yourself.** When somebody misses, think "the Key was a Leaf".
+- **Count before you sweep.** Start with the number of cards that have a sign (8, or 6 in a first game). Take away the ones showing it on the table. Then take away the ones that players have taken, if that sign is on **either side**. What's left is how many cards are hiding it. If that's never more than 1 for any sign, your sweep can't go wrong.
 
-When every sign counts 0 or 1, no pair is left, and your sweep cannot fail. Counting tells you this before memory alone does.
-
-Two more facts the deck guarantees:
-
-- **A card showing a sign can't press the same sign.** Its two faces are always different. So if your first flip turns up Wave, never pick a card *showing* Wave as your second flip.
-- **Two cards showing the same sign never match each other.** They are Wave–something and Wave–something-else, and those "somethings" are different signs.
-
----
-
-## Edge cases and FAQ
-
-**Can I flip a card that has already been flipped?** Yes. Any card in the grid is fair game, as either your first or second flip.
-
-**Do I have to choose both cards before flipping?** No. Flip the first, look at what appears, then choose the second.
-
-**Can I lift a card just to peek at what it presses?** No. The only ways to see a pressed sign are to flip the card as part of a guess or a sweep.
-
-**Someone knocked a card and showed its pressed sign by accident.** Put it back the way it was, showing the same sign as before. Everyone who saw it may remember it. No penalty.
-
-**May I take notes or rearrange the grid to help me remember?** No. Cards are flipped in place and never moved until taken.
-
-**Can I ask someone what a card used to show?** No. Nobody may say aloud what any grid card used to show or now presses. Your memory is your own.
-
-**What if my second flip is one of the cards from my last miss?** That's fine. It flips back to its old sign, which may or may not match your first flip.
-
-**What if the grid is empty?** It can happen, but rarely: about 1 game in 80. Whoever took the last pair goes again, and with no cards left the sweep succeeds at once. They score the Sweep point and the game ends.
-
-**Can a failed sweep give the next player a free pair?** Yes, often. Everyone has just seen every pressed sign, so the next player can take any pair they remember. That is the risk of sweeping too early.
-
-**I'm losing and I know the game is over. Must I sweep?** No. You may make a guess instead. Pick your two cards carefully: a miss can leave a new pair pressed for the next player. If nobody finds a pair, the next player who is sure the game is over will sweep.
-
-**Is it a match if a card I flip turns up a sign that another card is *showing*?** No. A match is only two cards that both turn up the same sign during the same guess.
-
----
-
-## Strategy notes (read after your first game)
-
-- **Remember the flip, not the card.** What matters is what a card showed *before* it was flipped. When a miss happens, say it to yourself: "the Key card was a Leaf".
-- **Your second flip is where the skill is.** If you remember a card pressing the sign your first flip turned up, take it. If you don't, flip a card you know nothing about, and never one showing that sign.
-- **Every miss is a gift to the next player.** Your two flipped cards now press signs everyone just saw. A careful first flip turns over a card whose *shown* sign isn't pressed anywhere else (count it), so your miss can't set up a pair for the next player.
-- **Count before you sweep.** A failed sweep shows everyone every pressed sign and hands the table to the next player. A counted sweep can't fail.
-- **The Sweep point breaks ties.** In a close game, being the one who knows the end has come is often worth the win.
-
----
+> **Example.** In a full game, two cards on the table are showing a Crown, and three of the cards that have been taken have a Crown on them. 8 − 2 − 3 = **3**, so three cards are hiding a Crown. There's still a pair to find.
 
 ## Variants
 
-### First game: seven signs
-
-For a first game, or for younger players, use only signs 1–7. **Remove every card showing Star or Crown on either face.** That leaves 21 cards, an exact seven-sign deck. Lay them in a 7 × 3 grid. Everything else is the same, except that each sign is on **6** cards, so counting starts from 6 instead of 8.
-
-The game is about half as long. Simulated perfect players need a median of 16 guesses instead of 29, and a weaker memory has more of a chance.
-
-### Marked flips
-
-Whenever a card is flipped in a guess, leave it turned a quarter-turn sideways (a card that was already sideways stays sideways). The table can then see which cards have been seen, but not what they press. Turn every card back upright after a sweep is checked. Try one game with this and one without. It may make the game clearer for new players, or easier than it should be.
+- **Sideways cards.** When you flip a card in a guess, leave it turned sideways. Then everyone can see which cards have been flipped before, but not what they're hiding. Turn them all upright again after a sweep that didn't work. Try one game with this and one without.
 
 ---
 
-## Designer decisions taken in this draft
+## Designer notes
+
+> **State: Untested.** Rules v0.2, December 2026. Never played. About 130,000 simulated games; see [AFTERIMAGE_design_analysis.md](AFTERIMAGE_design_analysis.md).
+
+### What changed in v0.2
+
+- A plain-language rewrite. The game is the same as v0.1. A "pressed" sign is now a "hidden" one, and a "miss" still means two different signs.
+- **The seven-sign game is now suggested for a first game in the main rules.** It was already a variant with the same purpose. In simulation it takes a median of 16 guesses instead of 29, and a weaker memory has more of a chance.
+- "Marked flips" is now called "Sideways cards".
+- A new tip warns against flipping two cards that show the same sign. It follows from the existing rules.
+
+### Decisions taken in v0.1
 
 These were not settled in the concept. Each one can be reversed without touching the rest.
 
@@ -162,6 +120,9 @@ These were not settled in the concept. Each one can be reversed without touching
 9. **Grid:** 6 × 6, first player at random, play to the left.
 10. **No memory talk:** nobody may say aloud what a grid card used to show or now presses.
 
----
+### Simulated facts
 
-*Design v0.1 (draft, never played): about 130,000 simulated games. The game never stalls under the Sweep rule; see [AFTERIMAGE_design_analysis.md](AFTERIMAGE_design_analysis.md).*
+- The table usually ends with 2 to 8 cards left in a full game. It empties completely in about 1 game in 80.
+- The game never stalls under the sweep rule.
+
+*Design v0.2. Never played.*

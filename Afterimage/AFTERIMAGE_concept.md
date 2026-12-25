@@ -20,7 +20,7 @@ catalog_order: 37
 
 *Concentration on a deck with no backs · 2, 3 or 4 players · 10–15 min · Light · Untested · physically unplayed*
 
-> **Status.** The playable rules are now [AFTERIMAGE_rulebook.md](AFTERIMAGE_rulebook.md) (design v0.1, November 2026), and the first-session plan is [AFTERIMAGE_playtest_plan_01.md](AFTERIMAGE_playtest_plan_01.md). This page remains the game record and the concept's reasoning. The sim is [afterimage_sim.py](afterimage_sim.py); the results are in [AFTERIMAGE_design_analysis.md](AFTERIMAGE_design_analysis.md).
+> **Status.** The playable rules are now [AFTERIMAGE_rulebook.md](AFTERIMAGE_rulebook.md) (design v0.2, December 2026), and the first-session plan is [AFTERIMAGE_playtest_plan_01.md](AFTERIMAGE_playtest_plan_01.md). This page remains the game record and the concept's reasoning. The sim is [afterimage_sim.py](afterimage_sim.py); the results are in [AFTERIMAGE_design_analysis.md](AFTERIMAGE_design_analysis.md).
 
 ## The idea
 

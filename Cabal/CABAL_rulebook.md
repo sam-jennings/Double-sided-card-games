@@ -89,12 +89,15 @@ When you have no cards left, you're out. **The last player with any cards wins.*
 
 **Can I name a sign that my own cards are showing?** Yes, if another of your cards could be hiding it. A card can't hide the sign it shows.
 
+**May I say Leaf if I already have three cards?** Yes, but you don't draw. Somebody can still call you a liar.
+
 **What if the bag is empty?** A Leaf does nothing. For a Mask, or after proving a claim, you put a card in first, so there's always one to draw.
 
 ## Tips (read after your first game)
 
 - **Count the signs you can see.** Each sign is on only five cards. If four Flames are showing and you're hiding the fifth yourself, nobody else can have one.
 - **The sides you show are clues.** Every sign you put on top is one that somebody can use to catch out a liar.
+- **Your own cards are clues too.** Every pair of signs is on only one card. If you have the Leaf/Flame card, nobody else's Leaf can be hiding a Flame.
 - **If somebody has used an Eye on you, change a card.** Until you do, they'll know every time you lie.
 
 ## Variants
@@ -105,7 +108,11 @@ When you have no cards left, you're out. **The last player with any cards wins.*
 
 ## Designer notes
 
-> **State: Untested.** Rules v0.2, December 2026. Never played. v0.1 was written in the project files; this is the first version in the repository. SNARE was called CABAL until June 2026, so older notes that mention CABAL mean that game.
+> **State: Untested.** Rules v0.2.1, December 2026. Never played. v0.1 was written in the project files; this is the first version in the repository. SNARE was called CABAL until June 2026, so older notes that mention CABAL mean that game.
+
+### What changed in v0.2.1
+
+- One more small gap is filled: you may say Leaf when you already have three cards, but you don't draw. There's a new tip about pairs. Play is the same.
 
 ### What changed in v0.2
 

@@ -182,7 +182,7 @@ Lay the all-pairs deck into one serpent until it bites its tail; forced mismatch
 
 *Next test: does the v1.1 face-up-endpoint layout genuinely remove all lifting? Is hand stewardship learnable at the table? Does shuffle variance now read as tension rather than luck-blame?*
 
-**CAIRN** [Cairn/](Cairn) · 1 · ~10 min · Solo chain patience · **Rough edges** · `physically played` · `v0.1, sim-validated`
+**CAIRN** [Cairn/](Cairn) · 1 · ~10 min · Solo chain patience · **Rough edges** · `physically played` · `v0.2, sim-validated`
 
 Compact solitaire built for a tray, not a tabletop. All state lives in three short cairns plus a held hand: extend a cairn by matching its top sign and exposing the partner sign. CAIRN has reached a physical table, although the original detailed notes were not recovered during the catalogue migration. See [CAIRN_playtest_01.md](Cairn/CAIRN_playtest_01.md).
 
@@ -270,7 +270,7 @@ A Coup-like with no roles or coins. The side you show is a card's shield and the
 
 *First table questions: does having to attack every turn feel tense, or like forced self-harm? Does the table remember what spent cards claimed? Does everyone simply put the high side up?*
 
-**CABAL** [Cabal/](Cabal) · 3–4 · ~15 min · Bluffing / hidden powers · **Untested** · `v0.2, simple sims (v0.1)`
+**CABAL** [Cabal/](Cabal) · 3–4 · ~15 min · Bluffing / hidden powers · **Untested** · `v0.2.1, simple sims (v0.1)`
 
 The sign-power sibling of PRETENDER, played with the 6-sign sub-deck (15 cards). On your turn, claim to be hiding a sign and use its power: Leaf draws, Flame burns, Wave steals, Eye peeks, Mask swaps, and Moon blocks. Anyone may call "Liar". Shown faces are evidence, because each sign is on only five cards. Added to the collection on 25 December 2026 from the project files. Not the older CABAL, which is now SNARE. See [CABAL_rulebook.md](Cabal/CABAL_rulebook.md).
 
@@ -302,7 +302,7 @@ Three issues tabled each round; everyone secretly commits one card showing their
 
 *First table questions (4P first; plan: [COUNCIL_playtest_plan_01.md](The%20Council/COUNCIL_playtest_plan_01.md)): does the talk create a real minority game? Do rolled-over stacks build to a round-4 climax? Does the turncoat phase produce moments? Kingmaking at 5–6P; stack arithmetic staying frictionless.*
 
-**AFTERIMAGE** [Afterimage/](Afterimage) · 2, 3, 4 · 10–15 min · Memory / concentration · **Untested** · `v0.1 rulebook, sim-validated (~130k games)`
+**AFTERIMAGE** [Afterimage/](Afterimage) · 2, 3, 4 · 10–15 min · Memory / concentration · **Untested** · `v0.2 rulebook, sim-validated (~130k games)`
 
 Concentration for a deck with no backs: all 36 cards lie flat, each showing a sign, and you hunt for two cards that *hide* the same sign. Flip one, then another; a match is yours and you go again, a miss stays flipped, so the sign it showed is now pressed underneath and lives only in memory. Every pair once and eight cards per sign make the hidden counts public, so late in the game memory turns into counting. The table never empties, so the game ends with a **Sweep**: flip everything, and if nothing matches you end the game and score 1. Ties go to the successful sweeper. A seven-sign, 21-card first-game variant halves the length. The purest form of the deliberate-memory gap; compare LODGE (private, partial memory). See [AFTERIMAGE_rulebook.md](Afterimage/AFTERIMAGE_rulebook.md).
 
