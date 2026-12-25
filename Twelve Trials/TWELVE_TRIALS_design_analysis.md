@@ -2,6 +2,8 @@
 
 *Companion to the rulebook. Successor to OUROBOROS in the solo slot, designed explicitly against that game's post-mortem.*
 
+> **Superseded in part by rules v1.2 (December 2026).** Flips are no longer counted or marked. Finishing is the standard game, and the expert game counts "bright" trios (perfect as dealt) at the end, so bright = 12 − flips. The numbers below still hold. What changed and why is in the rulebook's Designer notes, and the finishing figures come from `finish_report()` in the simulator.
+
 ## 1. Design constraints inherited from the OUROBOROS cut
 
 Live testing killed OUROBOROS for three reasons, which became this game's requirements:
@@ -55,5 +57,8 @@ Average optimal **5.29**; average unoptimised **8.97**. A zero-flip deal never o
 | v1.1 | Flip marker: upside-down → **sideways rotation** | Designer review: printed/orientation markers leak hidden-face info into other games; sideways needs nothing printed (see §4) |
 | v1.1 | Explicit trio set-aside (almanac row), never locked | Review question "what happens when a trio is found?" had no rule; unlocking supports the unpick-early-locks skill |
 | v1.1 | Printed 4-season almanac = tutorial mode only | Review question: the AG(2,3) table is *one* of 840 almanacs; forcing it would erase the search (its expected cost ≈ 9.0 = the no-optimisation baseline) |
+| v1.2 | Finishing is the standard game; bright trios counted at the end replace flips; no card is turned for good | Playtest 01: counting was abandoned, sideways marks got lost |
+| v1.2 | Columns by showing sign replace the 6×6 spread; seven signs first | Playtest 01: table sprawl |
+| v1.2 | First Trial removed | It needed an answer sheet that isn't in the box, and gave away the pattern |
 
 *All numbers: 2,000 deals solved exactly over all 840 partitions, seed 42, `twelve_trials_sim.py`.*

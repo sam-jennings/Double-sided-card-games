@@ -41,11 +41,11 @@ Games this touches: TRIGON (removed pile), TURNCOAT (removed pile), SLEEPER (spe
 
 Rotation is reliable state **only for cards that are placed and left** (CROSSROADS dimming, OUROBOROS scars, BLIGHT's penalty-face-up pile, the C3 dead-pile mark). It is **not valid** for cards that are repeatedly picked up and regrouped (TWELVE TRIALS' failed sideways flip-mark).
 
-Namespace rule so meanings never collide: **sideways on a squared pile always means "dead" (C3); sideways on a single placed card means whatever that game declares, and each game must declare it.** Current declarations: CROSSROADS = dimmed city; TWELVE TRIALS = flipped (being replaced, F12); OUROBOROS = scar; proposed TRIGON = anonymous Moon-taken card in a score pile.
+Namespace rule so meanings never collide: **sideways on a squared pile always means "dead" (C3); sideways on a single placed card means whatever that game declares, and each game must declare it.** Current declarations: CROSSROADS = dimmed city; OUROBOROS = scar; proposed TRIGON = anonymous Moon-taken card in a score pile.
 
 ## C5 · Flip tallies in regrouping games — **Proposed (F12)**
 
-Where flips must be counted but cards keep moving (TWELVE TRIALS, THE ORRERY): use the **sanctioned generic counter kit** (any small objects — the same house kit JANUS's omens and THE COUNCIL's Speaker token already draw on): take one counter per flip. If a mode must also record *which* cards were flipped (TWELVE TRIALS' restore-the-deal replay), place the counter **on** the card and lift it only when the card is restored. Orientation-marking stays legal for games where cards sit still.
+*(TWELVE TRIALS no longer needs this: since rules v1.2 no card is turned for good, and the score is read off the finished trios.)* Where flips must be counted but cards keep moving (THE ORRERY): use the **sanctioned generic counter kit** (any small objects — the same house kit JANUS's omens and THE COUNCIL's Speaker token already draw on): take one counter per flip. If a mode must also record *which* cards were flipped (TWELVE TRIALS' restore-the-deal replay), place the counter **on** the card and lift it only when the card is restored. Orientation-marking stays legal for games where cards sit still.
 
 ## C6 · Score piles and public registries — **Proposed**
 
@@ -78,7 +78,7 @@ Checked July 2026 — each proposed convention against every game that touches t
 | WILDFIRE | 1 | ✓ pile = cascade, well = live | ✓ none | ✓ |
 | GLEAN / BLIGHT | 1 (2 optional) | — | ✓ BLIGHT penalty-face-up | ✓ / declared exception |
 | CROSSROADS | 1 | — | ✓ dimming (placed-and-left) | ✓ |
-| TWELVE TRIALS | — | — | **C5 counters replace sideways** | ✓ |
+| TWELVE TRIALS | — | — | none needed since v1.2 | ✓ |
 | THE ORRERY | — | — | **C5 counters (rulebook had no method)** | ✓ |
 | OUROBOROS | — (solo; stock top public = fair info) | — | ✓ scars (placed-and-left) | — |
 | CAIRN | — (stock top public = the free look, by design) | — | ✓ none | — |
@@ -100,7 +100,7 @@ No convention above contradicts any shipped rule. The unresolved cells are liste
 
 **T2 · Reference cards vs deck-only.** TRIGON's reference overhead (playtest Bug 2) begs for per-player sign references; the component policy resists bespoke pieces. Middle paths: a tear-out/back-page shared reference in each rulebook, or one **generic Nine Signs reference** (sign + pip + archetype verb) reused by TRIGON, TURNCOAT and any future ability game — which the graduated policy would permit if genuinely shared. Related pending decision: the SIGN_MNEMONICS Leaf/Key relabel (balance-neutral, unapplied).
 
-**T3 · TWELVE TRIALS' restore-the-deal modes.** C5 counters fix the tally but the Duel/replay modes also need *which cards* flipped; counter-on-card works but is untested. If it fails at the table, the replay modes may need a written note instead — or to be cut.
+**T3 · TWELVE TRIALS' restore-the-deal modes.** *Closed by rules v1.2, December 2026: cards are never turned for good, so the deal restores itself.* C5 counters fix the tally but the Duel/replay modes also need *which cards* flipped; counter-on-card works but is untested. If it fails at the table, the replay modes may need a written note instead — or to be cut.
 
 **T4 · Open registries vs the memory game.** GLEAN's playtest found players *missing* the memory skill (public harvests "feel wrong"); the steering separately flags a deliberate memory game as an under-served target. The C6 default stays open-registry, but Closed Harvest-style variants are the sanctioned outlet — don't resolve this per game in contradictory directions.
 
