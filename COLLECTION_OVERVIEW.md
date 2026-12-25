@@ -54,7 +54,7 @@ This is the complete roster. Player counts are exact: `3, 4, 6` does not imply f
 | [FACE VALUE](Face%20Value/FACE_VALUE_rulebook.md) | **Untested** | 2 | 15–20 min | No | Run playtest plan 01. |
 | [SILK CUT](Silk%20Cut/SILK_CUT_rulebook.md) | **Proven** | 2; 3–4 variants | ~20 min | Yes | Capture Norma's exact 3P procedure and feedback before planning a multiplayer test. |
 | [ICARUS](Icarus/ICARUS_rulebook.md) | **Untested** | 2–4 | 10–15 min | No | First table test. |
-| [CONCORD](Concord/CONCORD_design_proposal.md) | **Untested** | 2 | 25–35 min | No | First physical prototype; test cognitive legibility. |
+| [CONCORD](Concord/CONCORD_rulebook.md) | **Untested** | 2 | 25–35 min | No | First physical prototype; test cognitive legibility. |
 | [BRAVADO](Bravado/BRAVADO_rulebook.md) | **Untested** | 3–6 | 15–25 min | No | First table test at 4–5P; watch whether the Caller's word carries a read. |
 | [FAVOURS](Favours/FAVOURS_rulebook.md) | **Untested** | 5–9 | ~10 min | No | Table it at 7P and check whether the giving is lobbied aloud or computed in silence. |
 | [FORKED TONGUE](Forked%20Tongue/FORKED_TONGUE_rulebook.md) | **Untested** | 3–6 | ~20 min | No | First table test of v1.2 at 3–4P: do people bluff profitably, and does the fuse feel fair? |
@@ -70,7 +70,7 @@ This is the complete roster. Player counts are exact: `3, 4, 6` does not imply f
 | [GOLEM](Golem/GOLEM_concept.md) | **In the workshop** | 1, 2 | ~20 min | No | Develop rules if selected. |
 | [LACUNA](Lacuna/LACUNA_concept.md) | **In the workshop** | 2–5 | ~15 min | No | Develop rules if selected. |
 | [PADDOCK](Paddock/PADDOCK_concept.md) | **In the workshop** | 3–6 | ~15 min | No | Develop rules if selected. |
-| [HINGE](Hinge/HINGE_concept.md) | **Rough edges** | 2 | 5–10 min | Yes | Decide the 2P turn economy: careful play deadlocks in sim. |
+| [HINGE](Hinge/HINGE_rulebook.md) | **Rough edges** | 2 | 5–10 min | Yes | Decide the 2P turn economy: careful play deadlocks in sim. |
 | [MIRROR](Mirror/MIRROR_concept.md) | **In the workshop** | 2 or 4 | ~15 min | No | Develop rules if selected. |
 | [COVENANT](Covenant/COVENANT_rulebook.md) | **Untested** | 1–4 | ~15 min/chapter | No | Run solo playtest plan 01: does the wash hide the strangers, and is card stewardship a felt decision? |
 | [CARAVAN](Caravan/CARAVAN_rulebook.md) | **Untested** | 2, 3, 4 | ~15 min | No | Table it at 3P and settle whether packing for a named neighbour changes what you pack. |

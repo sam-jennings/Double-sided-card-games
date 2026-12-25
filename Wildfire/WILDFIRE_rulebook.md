@@ -99,9 +99,11 @@ Play your last card (match and turn, as ever) and you **win**. The rest may keep
 - **Last Light** (scored match): when someone goes out, others score minus-1 per card in hand; play rounds equal to the player count, rotating dealer. Least negative total wins.
 - **Classic** (the v1.1 game): one pile, chain up to two, no Mirror. Faster and flatter — kept because it is what the June 2026 table actually played.
 
-*All five simulated at 3P/4P/6P: zero stalls, dead turns 15–23%.*
-
 ---
+
+## Designer notes
+
+*All five variants simulated at 3P/4P/6P: zero stalls, dead turns 15–23%.*
 
 *Design v1.2 (July 2026). Two structural changes and one rule addition, all driven by the first table test's verdict that the game "felt reactive rather than strategic" — see [WILDFIRE_excitement_diagnosis.md](WILDFIRE_excitement_diagnosis.md) and [wildfire_decision_sim.py](wildfire_decision_sim.py).*
 

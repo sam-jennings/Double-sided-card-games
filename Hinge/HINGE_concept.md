@@ -12,7 +12,7 @@ max_players: 2
 min_minutes: 5
 max_minutes: 10
 physically_playtested: true
-public_document: "Hinge/HINGE_concept.md"
+public_document: "Hinge/HINGE_rulebook.md"
 next_step: "Decide the 2-player turn economy: the November 2026 sim shows careful players deadlock under strict alternation (see HINGE_rulebook.md design notes); July solo tests are in HINGE_playtest_01.md."
 catalog_order: 29
 ---

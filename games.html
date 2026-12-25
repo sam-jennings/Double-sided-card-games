@@ -455,6 +455,22 @@
   .rules-panel th { background: var(--card-2); color: var(--ink); font-weight: 600; }
   .rules-panel img { max-width: 100%; height: auto; border-radius: 8px; }
 
+  .rules-panel .designer { margin-top: 26px; border: 1px solid var(--line-soft); border-radius: 10px; padding: 0 14px; background: var(--card-2); }
+  .rules-panel .designer > summary { cursor: pointer; padding: 12px 0; font: 600 13px/1.4 'Inter', sans-serif; color: var(--muted); }
+  .rules-toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+  .rules-toc button {
+    font: 500 12px/1 'Inter', sans-serif; color: var(--ink-soft); background: var(--card-2); cursor: pointer;
+    border: 1px solid var(--line); border-radius: var(--r-chip); padding: 9px 12px;
+  }
+  .rules-toc button:hover { color: var(--ink); border-color: var(--muted); }
+  .rules-toc button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rules-panel h2 { scroll-margin-top: 12px; }
+  .d-jump { margin-bottom: 22px; }
+  .hero .lead a { color: var(--accent); }
+  .more-filters > summary { cursor: pointer; padding: 6px 2px; font: 600 12.5px/1.4 'Inter', sans-serif; color: var(--ink-soft); }
+  .more-filters > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .more-filters .filter-row { margin-top: 8px; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0.01ms !important; }
   }
@@ -468,7 +484,7 @@
     <span class="brand-name">The Deck</span>
   </a>
   <div class="navwrap">
-    <a class="navlink" href="index.html">Introduction</a>
+    <a class="navlink" href="index.html#start">Start here</a>
     <a class="navlink" href="index.html#print">Print &amp; Play</a>
     <button class="dice" id="surprise" type="button" aria-label="Pick a game for us">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>
@@ -484,7 +500,7 @@
     <div class="hero-inner">
       <p class="eyebrow">The library</p>
       <h1>The <em>games.</em></h1>
-      <p class="lead">Browse the whole collection — filter by players, time, depth or state, search by name, or let the dice decide. Rules and concept sheets load right here.</p>
+      <p class="lead">Choose how many of you are playing, then tap a game to read its rules. First time with this deck? <a href="index.html#start">Start here</a>; it takes a minute.</p>
     </div>
   </header>
 
@@ -518,6 +534,7 @@
         <button class="chip" data-val="6" aria-pressed="false" type="button">6</button>
         <button class="chip" data-val="7" aria-pressed="false" type="button">7</button>
         <button class="chip" data-val="8" aria-pressed="false" type="button">8</button>
+        <button class="chip" data-val="9" aria-pressed="false" type="button">9</button>
       </div>
       <div class="filter-row" id="f-time" data-group="time">
         <span class="flabel">Time</span>
@@ -526,6 +543,8 @@
         <button class="chip" data-val="short" aria-pressed="false" type="button">Short · ~15m</button>
         <button class="chip" data-val="long" aria-pressed="false" type="button">Longer · 20m+</button>
       </div>
+      <details class="more-filters">
+      <summary>More filters</summary>
       <div class="filter-row" id="f-weight" data-group="weight">
         <span class="flabel">Depth</span>
         <button class="chip" data-val="any" aria-pressed="true" type="button">Any</button>
@@ -547,19 +566,20 @@
         <button class="chip" data-val="yes" aria-pressed="false" type="button">Physically played</button>
         <button class="chip" data-val="no" aria-pressed="false" type="button">Never played</button>
       </div>
+      </details>
     </div>
 
     <p class="count" id="count" aria-live="polite">Thirty-seven games</p>
     <div class="state-sec" data-sec="Proven">
-      <div class="state-head"><h2>Proven <span class="n"></span></h2><p>Played and works. Just play it.</p></div>
+      <div class="state-head"><h2>Proven <span class="n"></span></h2><p>Played and works. Start with one of these.</p></div>
       <div class="grid"></div>
     </div>
     <div class="state-sec" data-sec="Rough edges">
-      <div class="state-head"><h2>Rough edges <span class="n"></span></h2><p>Has been played and works in general, but has known bugs or open questions. Your feedback helps — you may even find the fix.</p></div>
+      <div class="state-head"><h2>Rough edges <span class="n"></span></h2><p>Played, and works in general, but something still needs fixing. Each game says what. Your feedback helps.</p></div>
       <div class="grid"></div>
     </div>
     <div class="state-sec" data-sec="Untested">
-      <div class="state-head"><h2>Untested <span class="n"></span></h2><p>Complete rules, never played. You’re the first table; expect surprises.</p></div>
+      <div class="state-head"><h2>Untested <span class="n"></span></h2><p>The rules are complete, but nobody has played them yet. You’d be the first, so expect surprises.</p></div>
       <div class="grid"></div>
     </div>
     <details class="later" id="later">
@@ -583,7 +603,7 @@
   <footer>
     <div class="fmark" id="footer-marks"></div>
     <p>The same nine signs carry different truths in every game — that's the collection's premise, not a compromise.</p>
-    <p style="color:var(--muted);">Rules and concept sheets load live from each game's file. Player counts and play times are working estimates, finalised with each rulebook.</p>
+    <p style="color:var(--muted);">Player counts and play times are estimates.</p>
   </footer>
 
 </div>
@@ -598,7 +618,7 @@
   <div class="sheet-scroll" id="sheet-scroll"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="assets/marked-15.0.12.min.js"></script>
 <script>
 /* ---------- Sign glyphs (reused from the deck's card artwork) ---------- */
 const SIGN_PATH = {
@@ -754,13 +774,13 @@ const GAMES = [
     players: '3, 4, 6', pmin: 3, pmax: 6, time: 25, timeLabel: '~25 min', weight: 'Medium',
     supported: [3, 4, 6], played: true,
     state: 'Proven', stage: 'Proven · physically played',
-    deck: 'Full 36', rulebook: 'Blight/BLIGHT_rulebook.md',
-    tagline: 'Avoidance trick-taking. The back is the poison.',
-    idea: 'The dark sibling of GLEAN: avoidance trick-taking where a captured card’s penalty is its hidden pip. Lowest total wins, and the rot pile sits penalty-face-up so nothing is memorised.',
+    deck: 'All 36 cards · pencil and paper for scores', rulebook: 'Blight/BLIGHT_rulebook.md',
+    tagline: 'Win a trick and you take the poison hidden on the other side.',
+    idea: 'A trick-taking game where you try not to win. Everyone plays a card, then all the cards are flipped. Whoever was hiding the highest number takes them all, and the numbers that were hidden count against them. The lowest total wins.',
     plays: [
-      'Follow by either face; taking the trick means taking its hidden pips as penalty.',
-      'Keep your total low — the back of the card is the poison.',
-      'Or shoot the rot: take every trick to score zero.'
+      'One player leads a card. Everyone else must play a card with the same sign if they have it on either side.',
+      'Flip every card over. Among the cards that showed the led sign, the highest hidden number takes the whole trick.',
+      'Every number you take is a penalty point. Play one round per player; the lowest total wins.'
     ]
   },
   {
@@ -768,7 +788,7 @@ const GAMES = [
     players: '2–4', pmin: 2, pmax: 4, time: 20, timeLabel: '~20 min', weight: 'Medium',
     supported: [2, 3, 4], played: true,
     state: 'Rough edges', stage: 'Rough edges · physically played; concealment model unresolved',
-    issue: 'The rules ask for a concealed draw pile, which a deck with no backs cannot have, and the first table gave up on keeping hands hidden. Play the open-information Apprentice variant, or try your own way of keeping the fans hidden and tell the designer.',
+    issue: 'The rules ask for a concealed draw pile, which a deck with no backs cannot have, and the first table gave up on keeping hands hidden. Play an open game instead: the Apprentice setup (3 gates) with every card face visible to everyone, as the first table did. Or try your own way of keeping the fans hidden and tell the designer.',
     deck: 'Full 36 · 6 omen tokens', rulebook: 'Janus/JANUS_rulebook.md',
     tagline: 'You see one face. The table sees the other.',
     idea: 'A co-operative deduction game. You see one face of your own cards; the table sees the other. Work together to raise symbol-triangle gates from half-seen hands.',
@@ -945,13 +965,13 @@ const GAMES = [
     players: '2 (3–4 variants)', pmin: 2, pmax: 4, time: 20, timeLabel: '~20 min', weight: 'Medium',
     supported: [2, 3, 4], played: true,
     state: 'Proven', stage: 'Proven · repeated positive playtests; written 3–4P variants untested',
-    deck: 'Full 36 · hands of 9', rulebook: 'Silk Cut/SILK_CUT_rulebook.md', docKind: 'rules',
+    deck: 'All 36 cards', rulebook: 'Silk Cut/SILK_CUT_rulebook.md', docKind: 'rules',
     tagline: 'I cut, you choose — and I choose which face you see.',
-    idea: 'An “I cut, you choose” duel with a second layer. The cutter splits three cards into two lots and also picks which face of each card shows; the lot that looks poor may be the rich one. (A 3–4 player variant is drafted but untested.)',
+    idea: 'One of you splits three cards into two piles and the other picks a pile. The twist: whoever splits also chooses which side of each card is showing, so the pile that looks poor may be the good one. Best with 2. Rules for 3–4 are only a sketch and have not been tested.',
     plays: [
-      'The cutter lays three cards as a lot of two and a lot of one, choosing which face each shows.',
-      'The chooser reads only the shown faces and takes either lot; the cutter keeps the rest.',
-      'Place captures into your open spread; win a sign by showing more of it and score its pip. Highest total after twelve offers wins.'
+      'Put out three cards from your hand as a pile of two and a pile of one, choosing which side of each card shows.',
+      'Your opponent takes either pile. You keep the other.',
+      'Place the cards you won in front of you, choosing which sign each one counts for. After 12 turns, whoever has more of a sign scores its number. The highest total wins.'
     ]
   },
   {
@@ -975,7 +995,7 @@ const GAMES = [
     supported: [2], played: false,
     state: 'Untested', stage: 'Untested · working prototype v0.1',
     note: 'Rules not yet reviewed by the designer',
-    deck: 'Full 36 · 4 generic counters', rulebook: 'Concord/CONCORD_design_proposal.md', docKind: 'design',
+    deck: 'Full 36 · 4 generic counters', rulebook: 'Concord/CONCORD_rulebook.md', docKind: 'rules',
     tagline: 'Split every offer fairly — your rival chooses first.',
     idea: 'A repeated “I divide, you choose” game. Divide six bonds into two offers, turn one card, and try to leave yourself a three-card Concord after your rival takes the offer they prefer.',
     plays: [
@@ -1046,13 +1066,13 @@ const GAMES = [
     players: '2', pmin: 2, pmax: 2, time: 20, timeLabel: '~20 min', weight: 'Medium',
     supported: [2], played: true,
     state: 'Proven', stage: 'Proven · v1.0 · first playtest Nov 2026 · formerly VIGIL',
-    deck: 'Full 36 · 6×6 field', rulebook: 'Deadlock/DEADLOCK_rulebook.md', docKind: 'rules',
+    deck: 'All 36 cards · about 60 × 60 cm of table', rulebook: 'Deadlock/DEADLOCK_rulebook.md', docKind: 'rules',
     tagline: 'Four cards win a line. Three each, and nobody does.',
-    idea: 'A quick perfect-information territory duel on a 6×6 field. Claim one card a turn by turning it to face you, race for majorities in the twelve rows and columns, and lock your rival’s best lines dead at 3–3. Played as a two-game match with seats swapped.',
+    idea: 'Lay the deck out in a 6 × 6 square and take turns claiming cards by turning them to face you. Claim four of the six cards in a row or column and that line is yours. Three each, and nobody scores it. Play two games, swapping who goes first.',
     plays: [
-      'On your turn, pick any open card, optionally flip it, and turn it to point at your seat — claimed forever.',
-      'Four of a line’s six cards win it; a 3–3 line is deadlocked and scores for nobody.',
-      'A won line scores its densest single sign. Swap seats for game two and add both scores.'
+      'Pick any unclaimed card, flip it if you like, and turn it to face you. It is yours for good.',
+      'Claim four of a line’s six cards to win it. At 3–3 it is deadlocked and scores for nobody.',
+      'A line you win scores its most common sign: three Moons are worth 3. Swap who goes first for the second game and add both scores.'
     ]
   },
   {
@@ -1103,7 +1123,7 @@ const GAMES = [
     supported: [2], played: true,
     state: 'Rough edges', stage: 'Rough edges · 2P rulebook draft; sim finds careful play stalls',
     issue: 'The two-player game has never been played (only a solo test of the older QUEUE version), and the simulation found that two careful players block each other. Expect stalls; try a house rule and tell the designer.',
-    deck: '6-sign sub-deck (15)', rulebook: 'Hinge/HINGE_concept.md', docKind: 'concept',
+    deck: '6-sign sub-deck (15)', rulebook: 'Hinge/HINGE_rulebook.md', docKind: 'rules',
     tagline: 'The whole game fits in one hand.',
     idea: 'A pocket abstract that needs no surface — the entire state is a 15-card packet held face-out. Cut the packet anywhere and flip that block over as one unit, reversing its order and every face; strike a run of three matching signs to score. Play it standing in a queue.',
     plays: [
@@ -1230,7 +1250,7 @@ GAMES.forEach((g, i) => {
         '<span class="meta">' + IC.weight + g.weight + '</span>' +
       '</div>' +
     '</div>';
-  btn.addEventListener('click', () => openSheet(g.id));
+  btn.addEventListener('click', () => { history.pushState({ game: g.id }, '', '#' + g.id); openSheet(g.id); });
   SECTIONS[g.state].querySelector('.grid').appendChild(btn);
 });
 
@@ -1343,11 +1363,10 @@ function openSheet(id) {
   const g = GAMES.find(x => x.id === id);
   if (!g) return;
   lastFocus = document.activeElement;
-  const rb = encodeURI(g.rulebook);
   const DOC = {
-    rules:   { h: 'Full rules',    btn: 'Read the rules here' },
-    concept: { h: 'Concept sheet', btn: 'Read the concept here' },
-    design:  { h: 'Design notes',  btn: 'Read the design notes' }
+    rules:   { h: 'Full rules',    btn: 'Read the rules ↓' },
+    concept: { h: 'Concept sheet', btn: 'Read the concept ↓' },
+    design:  { h: 'Design notes',  btn: 'Read the design notes ↓' }
   };
   const dk = DOC[g.docKind] || DOC.rules;
   sheetScroll.innerHTML =
@@ -1365,6 +1384,10 @@ function openSheet(id) {
       '<div class="d-stat"><span class="v">' + g.weight + '</span><span class="k">Depth</span></div>' +
       '<div class="d-stat"><span class="v">' + (g.played ? 'Yes' : 'Never') + '</span><span class="k">Played</span></div>' +
     '</div>' +
+    '<div class="rules-actions d-jump">' +
+      '<button class="rules-btn" id="rules-jump" type="button">' + dk.btn + '</button>' +
+      '<a class="rules-link" href="index.html#start">New to this deck? Start here</a>' +
+    '</div>' +
     (g.issue ? '<div class="d-issue"><b>Known issue:</b> ' + g.issue + '</div>' : '') +
     (g.note ? '<p class="d-note">' + g.note + '.</p>' : '') +
     '<div class="d-block"><h3>The idea</h3><p>' + g.idea + '</p></div>' +
@@ -1372,24 +1395,23 @@ function openSheet(id) {
     '<div class="d-block" style="margin-bottom:14px"><h3>Deck used</h3><p style="font-size:14px">' + g.deck + '</p></div>' +
     '<div class="d-block d-rules">' +
       '<h3>' + dk.h + '</h3>' +
+      '<div class="rules-panel" id="rules-panel"><p>Loading…</p></div>' +
       '<div class="rules-actions">' +
-        '<button class="rules-btn" id="rules-load" type="button">' + dk.btn + '</button>' +
-        '<a class="rules-link" href="' + rb + '" target="_blank" rel="noopener">Open the .md file ↗</a>' +
+        '<a class="rules-link" href="' + repoUrl(g.rulebook) + '" target="_blank" rel="noopener">Open on a separate page ↗</a>' +
       '</div>' +
-      '<div class="rules-panel" id="rules-panel" hidden></div>' +
     '</div>' +
     (FEEDBACK_STATES.includes(g.state) ?
       '<div class="d-block d-feedback">' +
         '<h3>Played it?</h3>' +
-        '<p style="font-size:14px">Tell the designer how it went: a couple of minutes is plenty.</p>' +
+        '<p style="font-size:14px">Tell the designer how it went, especially anything in the rules you had to guess at. It takes a couple of minutes.</p>' +
         '<div class="rules-actions">' +
           '<a class="rules-btn" href="' + feedbackUrl(g.name) + '" target="_blank" rel="noopener">Send feedback ↗</a>' +
         '</div>' +
       '</div>' : '') +
-    '<div class="d-foot">' + IC.deck + '<span>' + g.stage + ' · player counts and times are working estimates</span></div>';
-  const loadBtn = document.getElementById('rules-load');
+    '<div class="d-foot">' + IC.deck + '<span>Player counts and times are estimates.</span></div>';
   const panel = document.getElementById('rules-panel');
-  loadBtn.addEventListener('click', () => loadRules(g.rulebook, panel, loadBtn));
+  document.getElementById('rules-jump').addEventListener('click', () => scrollSheetTo(panel.parentElement));
+  loadRules(g.rulebook, panel);
   sheetScroll.scrollTop = 0;
   scrim.classList.add('open');
   sheet.classList.add('open');
@@ -1397,28 +1419,69 @@ function openSheet(id) {
   document.getElementById('sheet-close').focus();
 }
 
-async function loadRules(path, panel, btn) {
-  if (!window.marked) {
-    panel.innerHTML = '<p class="rules-error">The markdown renderer didn’t load. Use the “Open the .md file” link instead.</p>';
-    panel.hidden = false;
-    return;
+const REPO = 'https://github.com/sam-jennings/Double-sided-card-games/blob/master/';
+function repoUrl(path) { return REPO + encodeURI(path); }
+
+function scrollSheetTo(el) {
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const top = el.getBoundingClientRect().top - sheetScroll.getBoundingClientRect().top + sheetScroll.scrollTop - 8;
+  sheetScroll.scrollTo({ top: top, behavior: smooth ? 'smooth' : 'auto' });
+}
+
+/* Rulebooks also carry design history. Players get the rules; the rest is folded away at the end. */
+const DESIGN_HEADING = /^(designer notes|design notes|design intent|open playtest questions|follow-up playtest|decisions to review|changelog|why it belongs to this deck|why the decisions are interesting)/i;
+const DESIGN_QUOTE = /^(state:|status|⚠|v\d)/i;
+const DESIGN_FOOTNOTE = /^(design v\d|v\d+\.\d|suggested playtest|still untested)/i;
+function arrangeRules(panel, path) {
+  const notes = document.createElement('details');
+  notes.className = 'designer';
+  notes.innerHTML = '<summary>Designer’s notes (you don’t need these to play)</summary>';
+  let inDesign = false;
+  [...panel.children].forEach(el => {
+    const text = el.textContent.trim();
+    if (el.tagName === 'H1') { el.remove(); return; }
+    if (el.tagName === 'H2') inDesign = DESIGN_HEADING.test(text);
+    if (el.tagName === 'BLOCKQUOTE' && /^known issue:/i.test(text)) { el.remove(); return; } /* already shown above */
+    if (inDesign ||
+        (el.tagName === 'BLOCKQUOTE' && DESIGN_QUOTE.test(text)) ||
+        (el.tagName === 'P' && DESIGN_FOOTNOTE.test(text))) notes.appendChild(el);
+  });
+  while (panel.lastElementChild && panel.lastElementChild.tagName === 'HR') panel.lastElementChild.remove();
+  while (panel.firstElementChild && panel.firstElementChild.tagName === 'HR') panel.firstElementChild.remove();
+
+  const heads = [...panel.querySelectorAll(':scope > h2')];
+  if (heads.length > 2) {
+    const toc = document.createElement('div');
+    toc.className = 'rules-toc';
+    heads.forEach(h => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = h.textContent.replace(/\s*\(.*\)\s*$/, '');
+      b.addEventListener('click', () => scrollSheetTo(h));
+      toc.appendChild(b);
+    });
+    panel.prepend(toc);
   }
-  btn.disabled = true;
-  btn.textContent = 'Loading…';
+  if (notes.children.length > 1) panel.appendChild(notes);
+
+  /* Links inside a rulebook are relative to its own folder, not to this page. */
+  panel.querySelectorAll('a[href]').forEach(a => {
+    const href = a.getAttribute('href');
+    if (/^(https?:|mailto:|#)/.test(href)) return;
+    a.href = new URL(href, repoUrl(path)).href;
+    a.target = '_blank'; a.rel = 'noopener';
+  });
+}
+
+async function loadRules(path, panel) {
   try {
     const res = await fetch(encodeURI(path), { cache: 'no-store' });
     if (!res.ok) throw new Error(res.status);
     const md = await res.text();
-    const withoutFrontmatter = md.replace(/^---\s*\r?\n[\s\S]*?\r?\n---\s*\r?\n/, '');
-    panel.innerHTML = marked.parse(withoutFrontmatter);
-    panel.hidden = false;
-    btn.textContent = 'Loaded below';
-    btn.classList.add('done');
+    panel.innerHTML = marked.parse(md.replace(/^---\s*\r?\n[\s\S]*?\r?\n---\s*\r?\n/, ''));
+    arrangeRules(panel, path);
   } catch (e) {
-    panel.innerHTML = '<p class="rules-error">Couldn’t load the rules inline. This needs to be served over http — e.g. via GitHub Pages or a local server (<code>python -m http.server</code>). Opening the page as a local file blocks the fetch. Use the “Open the .md file” link to read it directly.</p>';
-    panel.hidden = false;
-    btn.disabled = false;
-    btn.textContent = 'Retry';
+    panel.innerHTML = '<p class="rules-error">The rules didn’t load. Check your connection and open this game again, or use the link below.</p>';
   }
 }
 
@@ -1428,15 +1491,27 @@ function closeSheet() {
   document.body.style.overflow = '';
   if (lastFocus) lastFocus.focus();
 }
-scrim.addEventListener('click', closeSheet);
-document.getElementById('sheet-close').addEventListener('click', closeSheet);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet(); });
+/* Each game has its own address (games.html#blight), and the phone's Back button closes the game. */
+function dismissSheet() {
+  if (history.state && history.state.game) { history.back(); return; }
+  history.replaceState(null, '', location.pathname + location.search);
+  closeSheet();
+}
+function syncToAddress() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (GAMES.some(g => g.id === id)) openSheet(id); else if (sheet.classList.contains('open')) closeSheet();
+}
+window.addEventListener('popstate', syncToAddress);
+scrim.addEventListener('click', dismissSheet);
+document.getElementById('sheet-close').addEventListener('click', dismissSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) dismissSheet(); });
 
 /* ---------- Surprise me ---------- */
 document.getElementById('surprise').addEventListener('click', () => {
   const visible = allCards().filter(c => c.style.display !== 'none' && (laterBox.open || !laterBox.contains(c)));
   const pool = visible.length ? visible : allCards();
   const pick = pool[Math.floor(Math.random() * pool.length)];
+  history.pushState({ game: pick.dataset.id }, '', '#' + pick.dataset.id);
   openSheet(pick.dataset.id);
 });
 
@@ -1461,6 +1536,7 @@ heroSet.forEach(([n, left, top, size]) => {
 });
 
 applyFilters();
+syncToAddress();
 </script>
 
 </body>

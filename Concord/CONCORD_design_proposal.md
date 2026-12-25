@@ -12,7 +12,7 @@ max_players: 2
 min_minutes: 25
 max_minutes: 35
 physically_playtested: false
-public_document: "Concord/CONCORD_design_proposal.md"
+public_document: "Concord/CONCORD_rulebook.md"
 next_step: "Run the first physical prototype and test cognitive legibility."
 catalog_order: 15
 ---
@@ -110,6 +110,8 @@ Using pip totals would add the deck’s fixed-rank teaching burden without impro
 ---
 
 # 4. Complete prototype rules
+
+> The player-facing copy is now [CONCORD_rulebook.md](CONCORD_rulebook.md). Edit the rules there; this section is the original v0.1 text.
 
 ## CONCORD
 
