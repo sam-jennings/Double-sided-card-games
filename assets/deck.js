@@ -78,3 +78,14 @@ function deepHue(name) {
 }
 document.querySelectorAll('.brand-cards').forEach(b => { b.innerHTML = miniSvg('Star') + miniSvg('Crown'); });
 document.querySelectorAll('.foot-signs').forEach(f => { f.innerHTML = ORDER.map(n => signSvg(n, SIGN[n].midnight, '#1A272E')).join(''); });
+
+/* The menu button that phones and small windows get in place of the full menu. */
+(() => {
+  const btn = document.querySelector('.menu-btn'), menu = document.getElementById('menu');
+  if (!btn) return;
+  const set = open => { menu.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); };
+  btn.addEventListener('click', () => set(!menu.classList.contains('open')));
+  menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  document.addEventListener('click', e => { if (!e.target.closest('.nav')) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { set(false); btn.focus(); } });
+})();

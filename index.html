@@ -97,7 +97,6 @@
   .stat .l { color: var(--night-soft); }
 
   @media (max-width: 900px) {
-    .nav .extra { display: none; }
     .hero .wide { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; padding-top: 44px; }
     .fan { left: 0; height: 330px; margin-top: 30px; --u: .8; }
     .fan .flip { top: 66%; }
@@ -126,10 +125,14 @@
 <div class="topbar"><div class="wide">
   <a class="brand" href="index.html" aria-label="The Deck — home"><span class="brand-cards"></span>The Deck</a>
   <nav class="nav" aria-label="Site">
-    <a href="#start">Start here</a>
-    <a class="extra" href="#pairs">The idea</a>
-    <a class="extra" href="#signs">The signs</a>
-    <a class="extra" href="#print">Print &amp; play</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div class="menu" id="menu">
+      <a href="#start">Start here</a>
+      <a href="walkthrough.html">Walkthroughs</a>
+      <a href="#pairs">The idea</a>
+      <a href="#signs">The signs</a>
+      <a href="#print">Print &amp; play</a>
+    </div>
     <a class="primary" href="games.html">All games</a>
   </nav>
 </div></div>

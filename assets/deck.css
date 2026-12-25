@@ -27,6 +27,9 @@ svg { display: block; }
 .nav { display: flex; align-items: center; gap: 4px; }
 .nav a, .nav button { font: 500 15.5px/1 var(--sans); color: var(--night-text); background: none; border: 0; text-decoration: none; padding: 14px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
 .nav a:hover, .nav button:hover { background: var(--night-line); }
+.menu { display: flex; align-items: center; gap: 4px; }
+.menu a[aria-current] { background: var(--night-line); }
+.nav .menu-btn { display: none; }
 .nav .primary { background: var(--ivory); color: var(--ink); font-weight: 600; padding: 12px 17px; margin-left: 6px; display: inline-flex; align-items: center; gap: 7px; }
 .nav .primary:hover { background: #fff; }
 
@@ -45,7 +48,16 @@ footer { background: var(--night-deep); color: var(--night-soft); padding: 44px 
 .foot-signs svg { width: 24px; }
 footer p { max-width: 52ch; margin: 0 auto 4px; }
 
+@media (max-width: 900px) {
+  .nav .menu-btn { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+  .menu-btn::before { content: ""; width: 17px; height: 12px; border: solid currentColor; border-width: 2px 0; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat; }
+  .menu { display: none; position: absolute; top: 100%; left: 0; right: 0; padding: 6px 24px 14px; background: var(--night); border-top: 1px solid var(--night-line); box-shadow: 0 16px 24px rgba(12, 22, 28, .35); }
+  .menu.open { display: block; }
+  .nav .menu a { display: block; padding: 16px 10px; font-size: 18px; border-radius: 10px; }
+  .menu a + a { margin-top: 2px; }
+}
 @media (max-width: 640px) {
+  .menu { padding: 6px 8px 14px; }
   .wide { padding: 0 18px; }
   .topbar .wide { min-height: 56px; }
   .nav a, .nav button { padding: 14px 9px; font-size: 15px; }
@@ -55,3 +67,4 @@ footer p { max-width: 52ch; margin: 0 auto 4px; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
 }
+@media (max-width: 350px) { .brand { font-size: 0; } }

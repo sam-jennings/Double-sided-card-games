@@ -68,6 +68,15 @@
   .sum { font: 700 23px/1.3 var(--sans); text-align: center; }
   .key { font-size: 15px; line-height: 1.45; }
 
+  /* The list of games you see before picking one */
+  .choose { padding: 44px 0 72px; } .choose h1 { font-size: clamp(36px, 5vw, 52px); outline: none; } .choose > p { margin: 12px 0 28px; max-width: 56ch; font-size: 18px; color: var(--soft); }
+  .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .picks a { display: grid; grid-template-columns: 136px 1fr; align-items: center; border-radius: 18px; overflow: hidden; background: var(--rim); text-decoration: none; }
+  .picks a:hover { background: var(--line); }
+  .pair { display: flex; justify-content: center; align-self: stretch; align-items: center; min-height: 112px; background: var(--hue); } .pair svg { width: 48px; transform: rotate(-7deg); filter: drop-shadow(0 2px 3px rgba(12, 22, 28, .4)); } .pair svg + svg { transform: rotate(7deg); margin-left: -4px; }
+  .picks .say { padding: 14px 18px; font-size: 16px; line-height: 1.4; color: var(--soft); } .picks b { display: block; margin-bottom: 3px; font: 600 22px/1.15 var(--serif); color: var(--ink); }
+  [hidden] { display: none !important; }
+
   /* DEADLOCK's square */
   .seat { text-align: center; font-weight: 600; font-size: 15.5px; }
   .board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 540px; margin: 0 auto; }
@@ -119,6 +128,7 @@
     .cards.fit { gap: 8px; } .tally span { gap: 2px; padding: 2px 4px; font-size: 16px; } .tally svg { width: 20px; }
     .duo { gap: 24px; } .duo .cards, .cards.row { gap: 8px; } .duo .c, .cards.row .c { width: min(70px, 18.5vw); } .says { font-size: 17.5px; }
     .zones { gap: 14px; } .piles { gap: 20px; } .piles .cards { gap: 8px; } .piles .c { width: min(88px, 23vw); }
+    .choose { padding: 28px 0 48px; } .choose > p { margin: 8px 0 20px; font-size: 17px; } .picks { grid-template-columns: 1fr; gap: 11px; } .picks a { grid-template-columns: 104px 1fr; } .pair { min-height: 88px; } .pair svg { width: 38px; }
     .board { gap: 2px; } .cell .c { width: 68%; }
     .cell .who { width: 17px; height: 17px; font-size: 11px; line-height: 17px; }
     .total { font-size: 14px; }
@@ -131,14 +141,26 @@
 <div class="topbar"><div class="wide">
   <a class="brand" href="index.html" aria-label="The Deck — home"><span class="brand-cards"></span>The Deck</a>
   <nav class="nav" aria-label="Site">
-    <a href="index.html#start">Start here</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div class="menu" id="menu">
+      <a href="index.html#start">Start here</a>
+      <a href="walkthrough.html" aria-current="page">Walkthroughs</a>
+      <a href="index.html#pairs">The idea</a>
+      <a href="index.html#signs">The signs</a>
+      <a href="index.html#print">Print &amp; play</a>
+    </div>
     <a class="primary" href="games.html">All games</a>
   </nav>
 </div></div>
 
 <main class="wide">
+  <section class="choose" id="choose" hidden>
+    <h1 tabindex="-1">Walkthroughs</h1>
+    <p>Pick a game to see an example round, one step at a time. It’s the quickest way to learn how a game works.</p>
+    <div class="picks" id="picks"></div>
+  </section>
   <nav class="tabs" id="tabs" aria-label="Pick a game"></nav>
-  <div class="show">
+  <div class="show" id="show">
     <div class="words">
       <div class="text" id="text" aria-live="polite"></div>
       <div class="steps">
@@ -626,25 +648,29 @@ const pretender = [
 
 /* ================= The page ================= */
 const GAMES = {
-  'silk-cut': { name: 'SILK CUT', hue: 'Mask', steps: silk },
-  deadlock: { name: 'DEADLOCK', hue: 'Wave', steps: dead },
-  blight: { name: 'BLIGHT', hue: 'Leaf', steps: blight },
+  'silk-cut': { name: 'SILK CUT', pair: ['Mask', 'Star'], who: '2 players, 20 minutes', hue: 'Mask', steps: silk },
+  deadlock: { name: 'DEADLOCK', pair: ['Moon', 'Leaf'], who: '2 players, 20 minutes', hue: 'Wave', steps: dead },
+  blight: { name: 'BLIGHT', pair: ['Flame', 'Moon'], who: '3, 4 or 6 players, 25 minutes', hue: 'Leaf', steps: blight },
   /* Not played at a table yet, so the page says so. */
-  bravado: { name: 'BRAVADO', hue: 'Flame', steps: bravado, untested: true },
-  caravan: { name: 'CARAVAN', hue: 'Key', steps: caravan, untested: true },
-  favours: { name: 'FAVOURS', hue: 'Eye', steps: favours, untested: true },
-  lodge: { name: 'LODGE', hue: 'Moon', steps: lodgeGame, untested: true },
-  icarus: { name: 'ICARUS', hue: 'Star', steps: icarus, untested: true },
-  orrery: { name: 'THE ORRERY', hue: 'Crown', steps: orreryGame, note: 'played once' },
-  pretender: { name: 'PRETENDER', hue: 'Mask', steps: pretender, untested: true }
+  bravado: { name: 'BRAVADO', pair: ['Mask', 'Flame'], who: '3 to 6 players, 15 to 30 minutes', hue: 'Flame', steps: bravado, untested: true },
+  caravan: { name: 'CARAVAN', pair: ['Wave', 'Key'], who: '2 to 4 players, 15 minutes', hue: 'Key', steps: caravan, untested: true },
+  favours: { name: 'FAVOURS', pair: ['Leaf', 'Key'], who: '5 to 9 players, 10 minutes', hue: 'Eye', steps: favours, untested: true },
+  lodge: { name: 'LODGE', pair: ['Moon', 'Eye'], who: '2 to 4 players, 15 to 25 minutes', hue: 'Moon', steps: lodgeGame, untested: true },
+  icarus: { name: 'ICARUS', pair: ['Flame', 'Star'], who: '2 to 4 players, 10 to 15 minutes', hue: 'Star', steps: icarus, untested: true },
+  orrery: { name: 'THE ORRERY', pair: ['Star', 'Eye'], who: '1 to 3 players, 15 to 25 minutes', hue: 'Crown', steps: orreryGame, note: 'played once' },
+  pretender: { name: 'PRETENDER', pair: ['Crown', 'Mask'], who: '3 to 5 players, 20 to 40 minutes', hue: 'Mask', steps: pretender, untested: true }
 };
 const $ = id => document.getElementById(id);
-let game = 'silk-cut', step = 0;
+let game = '', step = 0;
+$('picks').innerHTML = Object.entries(GAMES).map(([id, g]) => '<a href="#' + id + '"><span class="pair" style="--hue:' + deepHue(g.hue) + '">' + g.pair.map(n => miniSvg(n)).join('') + '</span><span class="say"><b>' + g.name + '</b>' + g.who + (g.untested ? '<br>New, untested' : g.note ? '<br>Played once' : '') + '</span></a>').join('');
 
-/* Each step has its own address, such as walkthrough.html#blight/4. */
+/* Each step has its own address, such as walkthrough.html#blight/4. With no game in the address, you pick one. */
 function read() {
   const [g, n] = location.hash.slice(1).split('/');
-  game = Object.hasOwn(GAMES, g) ? g : 'silk-cut';
+  game = Object.hasOwn(GAMES, g) ? g : '';
+  $('choose').hidden = !!game;
+  $('tabs').hidden = $('show').hidden = !game;
+  if (!game) { document.title = 'Walkthroughs — The Deck'; return; }
   step = Math.min(Math.max((parseInt(n) || 1) - 1, 0), GAMES[game].steps.length - 1);
   draw();
 }
@@ -652,7 +678,7 @@ function draw() {
   const g = GAMES[game], [title, words, picture] = g.steps[step], last = step === g.steps.length - 1;
   HUE = g.hue;
   document.title = g.name + ' in pictures — The Deck';
-  $('tabs').innerHTML = Object.entries(GAMES).map(([id, x]) => '<a href="#' + id + '"' + (id === game ? ' aria-current="page"' : '') + '>' + x.name + '</a>').join('');
+  $('tabs').innerHTML = '<a href="#">All</a>' + Object.entries(GAMES).map(([id, x]) => '<a href="#' + id + '"' + (id === game ? ' aria-current="page"' : '') + '>' + x.name + '</a>').join('');
   const tab = $('tabs').querySelector('[aria-current]');
   $('tabs').scrollLeft = tab.offsetLeft - ($('tabs').clientWidth - tab.offsetWidth) / 2;
   $('text').innerHTML = '<p class="count">' + g.name + ' · step ' + (step + 1) + ' of ' + g.steps.length + (g.untested ? ' · new, untested' : g.note ? ' · ' + g.note : '') + '</p><h1>' + title + '</h1>' + words;
@@ -660,7 +686,7 @@ function draw() {
   $('picture').innerHTML = picture();
   $('back').disabled = step === 0;
   $('next').textContent = last ? 'Read the rules' : 'Next';
-  $('ends').innerHTML = last ? '<a href="#' + game + '">Watch again</a>' : '<a href="games.html#' + game + '">Go to the full rules</a>';
+  $('ends').innerHTML = last ? '<a href="#' + game + '">Watch again</a><a href="#">Pick another game</a>' : '<a href="games.html#' + game + '">Go to the full rules</a>';
 }
 function go(by) {
   const to = step + by;
@@ -674,7 +700,7 @@ function go(by) {
 $('back').addEventListener('click', () => go(-1));
 $('next').addEventListener('click', () => go(1));
 document.addEventListener('keydown', e => {
-  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (!game || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === 'ArrowRight' && step < GAMES[game].steps.length - 1) go(1);
   if (e.key === 'ArrowLeft') go(-1);
 });

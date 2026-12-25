@@ -15,6 +15,7 @@ These instructions are shared project guidance for Codex, Claude Cowork, and oth
 - `COLLECTION_OVERVIEW.md` is the complete human-readable catalogue and detailed status narrative.
 - `index.html` is the public landing page; `games.html` is the public catalogue. Keep `games.html`'s game data aligned with the main-file metadata.
 - `walkthrough.html` shows an example round of SILK CUT, DEADLOCK, BLIGHT, BRAVADO, CARAVAN, FAVOURS, LODGE, ICARUS, THE ORRERY and PRETENDER in pictures. When one of those rulebooks changes, check that its walkthrough still follows the rules.
+  Its opening list repeats each game's players and time, so keep those aligned too, and give the game `pictures: true` in `games.html`.
 - `NEW_GAME_CONCEPTS.md` is a design journal and historical concept archive, not a current status index.
 - `Archive/` is historical. Never treat it as current guidance without checking a live source.
 - `Later/Publishing/` is deferred. Do not introduce publishing priorities into ordinary design work.

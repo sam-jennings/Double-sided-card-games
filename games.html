@@ -61,6 +61,7 @@
   .game-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: auto; font-size: 15px; font-weight: 500; color: var(--ink); }
   .meta { display: inline-flex; align-items: center; gap: 6px; }
   .meta svg { width: 17px; height: 17px; color: var(--quiet); }
+  .meta.walk { padding: 2px 11px 2px 8px; border-radius: 999px; background: var(--night); color: var(--ivory); font-weight: 600; } .meta.walk svg { color: inherit; }
   .badge { display: none; }
 
   .later { margin-top: 64px; border-top: 2px solid var(--line); }
@@ -145,7 +146,6 @@
   @media (max-width: 640px) {
     .grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .hero { padding-top: 34px; }
-    .nav a[href$="#print"] { display: none; }
     .brand-name { display: none; }
     #f-players { flex-wrap: wrap; } #f-players .flabel { flex: 1 0 100%; }
     .sort { flex: 1 1 100%; }
@@ -163,8 +163,14 @@
 <div class="topbar"><div class="wide">
   <a class="brand" href="index.html" aria-label="The Deck — home"><span class="brand-cards"></span><span class="brand-name">The Deck</span></a>
   <nav class="nav" aria-label="Site">
-    <a href="index.html#start">Start here</a>
-    <a href="index.html#print">Print &amp; play</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div class="menu" id="menu">
+      <a href="index.html#start">Start here</a>
+      <a href="walkthrough.html">Walkthroughs</a>
+      <a href="index.html#pairs">The idea</a>
+      <a href="index.html#signs">The signs</a>
+      <a href="index.html#print">Print &amp; play</a>
+    </div>
     <button class="primary" id="surprise" type="button" aria-label="Pick a game for us">Surprise me</button>
   </nav>
 </div></div>
@@ -211,6 +217,11 @@
         <button class="chip" data-val="quick" aria-pressed="false" type="button">Quick · ≤10m</button>
         <button class="chip" data-val="short" aria-pressed="false" type="button">Short · ~15m</button>
         <button class="chip" data-val="long" aria-pressed="false" type="button">Longer · 20m+</button>
+      </div>
+      <div class="filter-row" id="f-pictures" data-group="pictures">
+        <span class="flabel">Show</span>
+        <button class="chip" data-val="any" aria-pressed="true" type="button">All</button>
+        <button class="chip" data-val="yes" aria-pressed="false" type="button">With a walkthrough</button>
       </div>
       <details class="more-filters">
       <summary>More filters</summary>
@@ -305,6 +316,7 @@ const IC = {
   players: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 6.2a3 3 0 0 1 0 5.6"/><path d="M18 14.5a5.4 5.4 0 0 1 2.7 4.5"/></svg>',
   time: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   weight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16"/><path d="M7 8 4 18h6L7 8Z"/><path d="M17 8l-3 10h6l-3-10Z"/><path d="M12 4v14"/></svg>',
+  pictures: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M10 8.8v6.4l5.2-3.2Z" fill="currentColor"/></svg>',
   deck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="11" height="15" rx="2"/><path d="M8 21h9a2 2 0 0 0 2-2V8"/></svg>'
 };
 
@@ -905,9 +917,10 @@ GAMES.forEach((g, i) => {
   btn.dataset.time = g.time;
   btn.dataset.weight = g.weight;
   btn.dataset.state = g.state;
+  btn.dataset.pictures = g.pictures ? 'yes' : 'no';
   btn.dataset.played = g.played ? 'yes' : 'no';
   btn.dataset.search = (g.name + ' ' + g.tag + ' ' + g.tagline + ' ' + g.pair.join(' ')).toLowerCase();
-  btn.setAttribute('aria-label', g.name + ' — ' + g.state + ' — ' + g.tagline);
+  btn.setAttribute('aria-label', g.name + ' — ' + g.state + ' — ' + g.tagline + (g.pictures ? ' Has a walkthrough.' : ''));
   btn.innerHTML =
     '<span class="table" style="--hue:' + deepHue(g.hue || g.pair[1]) + '">' + gameTable(g) + '</span>' +
     '<div class="game-body">' +
@@ -920,6 +933,7 @@ GAMES.forEach((g, i) => {
         '<span class="meta">' + IC.players + g.players + '</span>' +
         '<span class="meta">' + IC.time + g.timeLabel + '</span>' +
         '<span class="meta">' + IC.weight + g.weight + '</span>' +
+        (g.pictures ? '<span class="meta walk">' + IC.pictures + 'Walkthrough</span>' : '') +
       '</div>' +
     '</div>';
   btn.addEventListener('click', () => { history.pushState({ game: g.id }, '', '#' + g.id); openSheet(g.id); });
@@ -927,7 +941,7 @@ GAMES.forEach((g, i) => {
 });
 
 /* ---------- Filters, search, sort ---------- */
-const state = { players: 'any', time: 'any', weight: 'any', gstate: 'any', played: 'any', q: '' };
+const state = { players: 'any', time: 'any', weight: 'any', gstate: 'any', played: 'any', pictures: 'any', q: '' };
 document.querySelectorAll('.filter-row').forEach(row => {
   const group = row.dataset.group;
   row.querySelectorAll('.chip').forEach(chip => {
@@ -984,6 +998,9 @@ function matchStatus(card) {
 function matchReady(card) {
   return state.played === 'any' || card.dataset.played === state.played;
 }
+function matchPictures(card) {
+  return state.pictures === 'any' || card.dataset.pictures === state.pictures;
+}
 function matchSearch(card) {
   return !state.q || card.dataset.search.includes(state.q);
 }
@@ -994,7 +1011,7 @@ function applyFilters() {
   Object.values(SECTIONS).forEach(sec => {
     let k = 0;
     sec.querySelectorAll('.game').forEach(card => {
-      const show = matchPlayers(card) && matchTime(card) && matchWeight(card) && matchStatus(card) && matchReady(card) && matchSearch(card);
+      const show = matchPlayers(card) && matchTime(card) && matchWeight(card) && matchStatus(card) && matchReady(card) && matchPictures(card) && matchSearch(card);
       card.style.display = show ? '' : 'none';
       if (show) k++;
     });
@@ -1006,7 +1023,7 @@ function applyFilters() {
     SECTIONS['Shelved'].querySelectorAll('.game:not([style*="none"])').length;
   laterBox.style.display = laterCount ? '' : 'none';
   if (state.gstate === 'In the workshop' || state.gstate === 'Shelved') laterBox.open = true;
-  const allAny = state.players === 'any' && state.time === 'any' && state.weight === 'any' && state.gstate === 'any' && state.played === 'any' && !state.q;
+  const allAny = state.players === 'any' && state.time === 'any' && state.weight === 'any' && state.gstate === 'any' && state.played === 'any' && state.pictures === 'any' && !state.q;
   const word = WORDS[n] || n;
   document.getElementById('count').textContent =
     allAny ? (WORDS[TOTAL] || TOTAL) + ' games' : (n === 0 ? 'No matches' : word + (n === 1 ? ' game' : ' games') + ' of ' + String(WORDS[TOTAL] || TOTAL).toLowerCase());
@@ -1058,7 +1075,7 @@ function openSheet(id) {
     '</div>' +
     '<div class="rules-actions d-jump">' +
       '<button class="rules-btn" id="rules-jump" type="button">' + dk.btn + '</button>' +
-      (g.pictures ? '<a class="rules-link" href="walkthrough.html#' + g.id + '">See a round in pictures</a>' : '') +
+      (g.pictures ? '<a class="rules-link" href="walkthrough.html#' + g.id + '">See the walkthrough</a>' : '') +
       '<a class="rules-link" href="index.html#start">New to this deck? Start here</a>' +
     '</div>' +
     (g.issue ? '<div class="d-issue"><b>Known issue:</b> ' + g.issue + '</div>' : '') +
