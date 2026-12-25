@@ -66,6 +66,7 @@
   .cards.fit { flex-wrap: nowrap; } .cards.fit .c { flex: 0 1 100px; width: auto; min-width: 0; }
   .c.spent .body { transform: rotate(90deg) scale(.7); }
   .tally { display: flex; justify-content: space-between; max-width: 520px; } .tally span { display: flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; font-size: 19px; } .tally svg { width: 26px; }
+  .tally.some { justify-content: center; gap: 18px; }
   .tally .over { background: #F7DC58; color: var(--ink); } .tally .over svg { padding: 3px; border-radius: 50%; background: var(--hue); }
   .key.mid, .zone:has(> .mid) h2 { text-align: center; }
   .sum { font: 700 23px/1.3 var(--sans); text-align: center; }
@@ -313,29 +314,30 @@ const BLIGHT = {
   /* leader, then the cards in the order they were played */
   tricks: ['A 51 54 52', 'B 12 14 17', 'A 56 89 57', 'C 23 26 24', 'A 58 29 59', 'C 13 18 16', 'A 93 68 94', 'C 64 69 67', 'A 35 34 36', 'C 37 79 38', 'B 47 48 19', 'C 82 87 27']
 };
-const TRICKS = BLIGHT.tricks.map(s => {
+const playOut = tricks => tricks.map(s => {
   const [who, ...played] = list(s), lead = 'ABC'.indexOf(who), led = played[0][0];
   const plays = played.map((c, i) => ({ p: (lead + i) % 3, c }));
   const winner = plays.filter(x => x.c[0] === led).sort((a, b) => b.c[1] - a.c[1])[0].p;
   return { lead, led, plays, winner, points: total(plays.map(x => x.c[1])) };
 });
-/* What a player still holds just before trick n (from 0). */
-function holding(p, n) {
-  const gone = TRICKS.slice(0, n).map(t => t.plays.find(x => x.p === p).c);
-  return list(BLIGHT.hands[p]).filter(c => !gone.includes(c) && !gone.includes(flipped(c))).join(' ');
+const TRICKS = playOut(BLIGHT.tricks);
+/* What a player still holds just before trick n (from 0). GLEAN passes in its own hands and tricks. */
+function holding(p, n, hands = BLIGHT.hands, tricks = TRICKS) {
+  const gone = tricks.slice(0, n).map(t => t.plays.find(x => x.p === p).c);
+  return list(hands[p]).filter(c => !gone.includes(c) && !gone.includes(flipped(c))).join(' ');
 }
 const canFollow = (s, led) => list(s).filter(c => c.includes(led));
 /* The cards on the table: before the flip, or after it with the winner marked. */
 function trick(n, o = {}) {
-  const t = TRICKS[n];
+  const t = (o.of || TRICKS)[n];
   return cards('mid', t.plays.slice(0, o.first || 3).map(x => o.flip
     ? card(flipped(x.c), { flip: 1, hot: x.p === t.winner, tag: NAMES[x.p] })
     : card(x.c, { tag: NAMES[x.p] })).join(''));
 }
 const adds = n => '<p class="sum">' + TRICKS[n].plays.map(x => x.c[1]).join(' + ') + ' = ' + TRICKS[n].points + ' penalty points</p>';
-function restOfTricks() {
-  return '<table class="rows"><thead><tr><th>Trick</th>' + NAMES.map(n => '<th>' + n + '</th>').join('') + '<th>Taken by</th></tr></thead><tbody>' + TRICKS.slice(3).map((t, i) =>
-    '<tr><td>' + (i + 4) + '</td>' + [0, 1, 2].map(p => '<td>' + card(flipped(t.plays.find(x => x.p === p).c), { small: 1, hot: p === t.winner }) + '</td>').join('') + '<td class="win">' + NAMES[t.winner] + '<br>' + t.points + '</td></tr>').join('') + '</tbody></table>';
+function restOfTricks(tricks = TRICKS, from = 3, o = {}) {
+  return '<table class="rows"><thead><tr><th>Trick</th>' + NAMES.map(n => '<th>' + n + '</th>').join('') + '<th>Taken by</th></tr></thead><tbody>' + tricks.slice(from).map((t, i) =>
+    '<tr><td>' + (i + from + 1) + '</td>' + [0, 1, 2].map(p => '<td>' + card(flipped(t.plays.find(x => x.p === p).c), { small: 1, hot: p === t.winner }) + '</td>').join('') + '<td class="win">' + NAMES[t.winner] + (o.plain ? '' : '<br>' + t.points) + '</td></tr>').join('') + '</tbody></table>';
 }
 const taken = (p, upTo) => TRICKS.slice(0, upTo).filter(t => t.winner === p).flatMap(t => t.plays.map(x => flipped(x.c)));
 const rot = upTo => NAMES.map((n, p) => { const c = taken(p, upTo); return zone(n + ': ' + total(c.map(x => x[0])), cards('pile', c.map(x => card(x, { small: 1 })).join('') || 'Nothing yet')); }).join('');
@@ -789,11 +791,58 @@ const afterimage = [
   ['She sweeps, and wins', '<p>Ana flips all five cards, and nothing matches. That’s <b>1 more point</b>, and the end of the game. She wins by 5 points to 4.</p><p>When you’re ready, play with all 36 cards. Then each sign is on 8 cards.</p>', () => spread(tableAfter(13), { flip: tableAfter(13).g.flatMap((c, i) => c ? [i] : []), plain: 1 }) + takenPairs(tableAfter(13))]
 ];
 
+/* ================= GLEAN ================= */
+/* The same tricks as BLIGHT, so it uses the same helpers. */
+const GLEAN = {
+  hands: ['12 13 19 25 26 36 45 49 58 68 78 79', '14 17 24 28 29 34 35 38 39 47 48 69', '15 16 18 23 27 37 46 56 57 59 67 89'],
+  tricks: ['A 79 71 72', 'A 78 74 73', 'A 86 82 89', 'C 59 58 53', 'C 56 52 38', 'C 15 19 14', 'A 49 48 46', 'A 36 39 32', 'B 96 57 45', 'B 92 18 12', 'B 34 16 31', 'B 42 67 26']
+};
+const GTRICKS = playOut(GLEAN.tricks);
+const gtrick = (n, o = {}) => trick(n, { ...o, of: GTRICKS });
+const ghand = (p, n, pick) => hand(NAMES[p] + '’s hand', holding(p, n, GLEAN.hands, GTRICKS), pick);
+const harvest = (p, upTo) => GTRICKS.slice(0, upTo).filter(t => t.winner === p).flatMap(t => t.plays.map(x => flipped(x.c)));
+const having = (p, upTo, n) => harvest(p, upTo).filter(c => c.includes(n)).length;
+/* A player's harvest, then how many cards have each of the signs in `signs` */
+const spreadOut = (p, upTo, hot) => zone(NAMES[p] + '’s harvest', cards('hand', harvest(p, upTo).map(c => card(c, { small: 1, tag: 'other', hot: hot && c.includes(hot) })).join('')));
+const counted = (p, upTo, signs) => '<div class="tally some">' + signs.map(n => '<span' + (having(p, upTo, n) > 4 ? ' class="over"' : '') + '>' + signSvg(name(n), SIGN[name(n)].midnight, deepHue(HUE)) + '<b>' + having(p, upTo, n) + '</b></span>').join('') + '</div>';
+/* For each sign: how many each player has, and who scores it (-1 if it's a tie) */
+const GSIGNS = [9, 8, 7, 6, 5, 4, 3, 2, 1].map(n => {
+  const has = [0, 1, 2].map(p => having(p, 12, '' + n)), top = Math.max(...has);
+  return { n, has, who: has.filter(x => x === top).length > 1 ? -1 : has.indexOf(top) };
+});
+const GTOTALS = [0, 1, 2].map(p => total(GSIGNS.filter(s => s.who === p).map(s => s.n)));
+function gleanScore() {
+  const rows = GSIGNS.map(({ n, has, who }) => '<tr><td><span class="sg">' + signSvg(name(n), SIGN[name(n)].midnight, deepHue(HUE)) + name(n) + '</span></td>' + has.map((x, p) => '<td' + (who === p ? ' class="win"' : '') + '>' + x + '</td>').join('') + '<td>' + (who < 0 ? 'Tied, nobody' : NAMES[who] + ' scores ' + n) + '</td></tr>').join('');
+  return '<table class="rows"><thead><tr><th>Sign</th>' + NAMES.map(n => '<th>' + n + '</th>').join('') + '<th>Result</th></tr></thead><tbody>' + rows + '<tr class="big"><td>Total</td>' + GTOTALS.map(x => '<td>' + x + '</td>').join('') + '<td>' + NAMES[GTOTALS.indexOf(Math.max(...GTOTALS))] + ' wins</td></tr></tbody></table>';
+}
+const glean = [
+  ['Deal out all the cards', '<p>Ana, Ben and Cara are playing. With three players, everyone gets 12 cards.</p><p>This is Ana’s hand. She may look at both sides of her own cards.</p>' + why('You’re trying to <b>take</b> cards. For each of the nine signs, whoever ends up with the most cards scores its number.'),
+    () => ghand(0, 0) + KEY],
+  ['Ana plays the first card', '<p>Ana leads. She can play any card, with either side showing. She plays a <b>Key</b>.</p>' + why('There’s a Crown on the other side. That’s 9, the highest number there is, so she’s certain to win this trick.'), () => gtrick(0, { first: 1 })],
+  ['Everyone follows', '<p>Ben and Cara must each play a Key if they have one <b>on either side</b> of any card. They both do, so they play it with the Key showing.</p><p>Now all three cards look the same, and nobody knows what the others are hiding.</p>', () => gtrick(0)],
+  ['Flip all the cards', '<p>Turn every card over. <b>The highest number takes them all</b>, and that’s Ana’s Crown.</p><p>She’ll also lead the next trick.</p>', () => gtrick(0, { flip: 1 })],
+  ['Every card counts twice', '<p>Ana spreads the cards out in front of her. This is her <b>harvest</b>, and anyone may look at both sides of it.</p><p><b>Both sides count.</b> She has three Keys, and also a Crown, a Leaf and a Moon.</p>',
+    () => spreadOut(0, 1) + KEY + counted(0, 1, ['9', '7', '2', '1'])],
+  ['Ana leads another Key', '<p>This time she’s hiding a Star, and she wins again. Now she has <b>six Keys</b>.</p><p>Only 8 cards have each sign, so once you have <b>five</b>, nobody can catch you.</p>' + why('She knew she’d win. Only a Crown beats a Star, and the Key/Crown card is already in her harvest.'),
+    () => gtrick(1, { flip: 1 }) + spreadOut(0, 2)],
+  ['Ana takes a chance', '<p>Next she leads a <b>Star</b>, hiding a Mask. Cara follows with the Star/Crown card, and takes all three.</p>' + why('Ana could see that the Star/Key card had already gone. That left one card that could beat her Mask, and Cara had it.'), () => gtrick(2, { flip: 1 })],
+  ['Which Eye should Ana play?', '<p>Cara leads an <b>Eye</b>. Ana has to follow, and she has three cards with an Eye. They’re hiding a 2, a 4 and an 8.</p>' + why('Only the Eye/Crown card can beat her Star. She doesn’t know who has it, so she plays the Star and hopes.'),
+    () => gtrick(3, { first: 1 }) + ghand(0, 3, canFollow(holding(0, 3, GLEAN.hands, GTRICKS), '5'))],
+  ['Cara had the Crown', '<p>Ben follows too. Flip them all: Cara was hiding a Crown, so she takes Ana’s Star as well.</p><p>Look at Cara’s harvest. She has <b>four Stars</b> already, and they’re worth 8 points.</p>', () => gtrick(3, { flip: 1 }) + spreadOut(2, 4, '8')],
+  ['Ben can’t follow', '<p>Cara leads another Eye, hiding a Mask. Ana follows, but Ben has no Eye on any card. He can play <b>anything he likes</b>, and it can’t win.</p><p>Flip them all. Ben’s 8 is the highest number, but <b>he didn’t follow, so it doesn’t count</b>. Cara takes everything.</p>' + why('Ben gave up a Star because he can’t win them. He has none in his harvest, Cara has four, and there are only three left.'),
+    () => gtrick(4, { flip: 1 })],
+  ['Play the other seven tricks', '<p>They go on until everyone’s hand is empty. These are the cards after each flip. The outlined card took the trick.</p><p>Where a higher number didn’t win, that player couldn’t follow.</p>', () => restOfTricks(GTRICKS, 5, { plain: 1 })],
+  ['Count one sign at a time', '<p>Go from Crown down to Moon. Everyone says how many cards they have with that sign, <b>on either side</b>. Whoever has the most scores its number.</p><p>Ana and Ben <b>tie</b> for the most Crowns, so nobody scores those.</p><p>Cara took the fewest tricks, but they were full of Stars and Eyes. <b>She wins the round.</b></p>', gleanScore],
+  ['Shuffle and go again', '<p>Write the scores down, shuffle and deal again. The next player to the left leads first.</p><p>You play one round per player, so that’s three rounds here. After the last one, <b>the highest total wins</b>.</p>' + why('This way of scoring is new, and nobody has tried it at a table yet. If you play, tell us how the counting went.'),
+    () => grid(['Round', ...NAMES], [['1', ...GTOTALS], ['2', '…', '…', '…'], ['3', '…', '…', '…']]).replaceAll('<tr><td>', '<tr class="big"><td>')]
+];
+
 /* ================= The page ================= */
 const GAMES = {
   'silk-cut': { name: 'SILK CUT', pair: ['Mask', 'Star'], who: '2 players, 20 minutes', hue: 'Mask', steps: silk },
   deadlock: { name: 'DEADLOCK', pair: ['Moon', 'Leaf'], who: '2 players, 20 minutes', hue: 'Wave', steps: dead },
   blight: { name: 'BLIGHT', pair: ['Flame', 'Moon'], who: '3, 4 or 6 players, 25 minutes', hue: 'Leaf', steps: blight },
+  glean: { name: 'GLEAN', pair: ['Leaf', 'Eye'], who: '3, 4 or 6 players, 40 minutes', hue: 'Star', steps: glean, note: 'scoring untested' },
   /* Not played at a table yet, so the page says so. */
   bravado: { name: 'BRAVADO', pair: ['Mask', 'Flame'], who: '3 to 6 players, 15 to 30 minutes', hue: 'Flame', steps: bravado, untested: true },
   caravan: { name: 'CARAVAN', pair: ['Wave', 'Key'], who: '2 to 4 players, 15 minutes', hue: 'Key', steps: caravan, untested: true },

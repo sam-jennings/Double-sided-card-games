@@ -419,18 +419,18 @@ const GAMES = [
     ]
   },
   {
-    id: 'glean', name: 'GLEAN', tag: 'Trick-taking', pair: ['Leaf', 'Eye'],
-    players: '3, 4, 6', pmin: 3, pmax: 6, time: 20, timeLabel: '~20 min', weight: 'Medium',
+    id: 'glean', name: 'GLEAN', pictures: true, tag: 'Trick-taking', pair: ['Leaf', 'Eye'], hue: 'Star',
+    players: '3, 4, 6', pmin: 3, pmax: 6, time: 40, timeLabel: '~40 min', weight: 'Medium',
     supported: [3, 4, 6], played: true,
     state: 'Rough edges', stage: 'Rough edges · physically played, fixes queued',
-    issue: 'The first table only played the old pip-adding score, which was slow. The real majority scoring has never been played.',
-    deck: 'Full 36', rulebook: 'Glean/GLEAN_rulebook.md',
-    tagline: 'Gather signs; the hidden face wins the trick.',
-    idea: 'A gathering trick-taker. Follow by either face, and the hidden face wins the trick. Every captured card counts toward two sign-majorities at once.',
+    issue: 'The first table only played an old way of scoring, which was slow. The scoring in these rules has never been played.',
+    deck: 'All 36 cards · pencil and paper for scores', rulebook: 'Glean/GLEAN_rulebook.md',
+    tagline: 'Gather signs; the hidden side wins the trick.',
+    idea: 'A trick-taking game where you want to win cards. Everyone plays a card, then all the cards are flipped, and whoever was hiding the highest number takes them all. Every card has two signs, so it counts twice when you see who has the most of each.',
     plays: [
-      'Lead and follow by either face; the higher hidden pip takes the trick.',
-      'Each card you capture advances two different sign-majorities.',
-      'Win the most of a sign to claim its pip value — Crown (9) is the richest.'
+      'One player leads a card. Everyone else must play a card with the same sign if they have it on either side.',
+      'Flip every card over. Among the cards that showed the led sign, the highest hidden number takes the whole trick.',
+      'At the end, whoever has the most cards with a sign scores its number. Play one round per player; the highest total wins.'
     ]
   },
   {

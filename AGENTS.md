@@ -14,7 +14,7 @@ These instructions are shared project guidance for Codex, Claude Cowork, and oth
 - `GAME_CATALOG.base` reads game records directly and is the detailed arbitrary-filter interface. `GAME_CATALOG.md` is its Obsidian landing page.
 - `COLLECTION_OVERVIEW.md` is the complete human-readable catalogue and detailed status narrative.
 - `index.html` is the public landing page; `games.html` is the public catalogue. Keep `games.html`'s game data aligned with the main-file metadata.
-- `walkthrough.html` shows an example round of SILK CUT, DEADLOCK, BLIGHT, BRAVADO, CARAVAN, FAVOURS, LODGE, ICARUS, THE ORRERY, PRETENDER, CAIRN, CABAL and AFTERIMAGE in pictures. When one of those rulebooks changes, check that its walkthrough still follows the rules.
+- `walkthrough.html` shows an example round of SILK CUT, DEADLOCK, BLIGHT, BRAVADO, CARAVAN, FAVOURS, LODGE, ICARUS, THE ORRERY, PRETENDER, CAIRN, CABAL, AFTERIMAGE and GLEAN in pictures. When one of those rulebooks changes, check that its walkthrough still follows the rules.
   Its opening list repeats each game's players and time, so keep those aligned too, and give the game `pictures: true` in `games.html`.
 - The start page (`index.html`) suggests games by number of players. Its `FIRST` list repeats each game's name, players and time, so keep those aligned with `games.html`. In `games.html`, `easy` marks a game that a group can learn from its rules with nobody there to explain. It is a judgement about the rules, separate from `state`.
 - `NEW_GAME_CONCEPTS.md` is a design journal and historical concept archive, not a current status index.

@@ -45,7 +45,7 @@ This is the complete roster. Player counts are exact: `3, 4, 6` does not imply f
 | [THE ORRERY](The%20Orrery/ORRERY_rulebook.md) | **Rough edges** | 1, 2, 3 | 15–25 min | Yes | Test random deals with rules v0.3: seven signs first, then the full deck. |
 | [TRIGON](Trigon/TRIGON_rulebook.md) | **Rough edges** | 2, 3, 4 | 15–25 min | Yes | Retest the fixed grid and reference aid. |
 | [WILDFIRE](Wildfire/WILDFIRE_rulebook.md) | **Rough edges** | 3–6 | ~10 min | Yes | Table-test v1.2 — two piles, no chaining, Mirror. |
-| [GLEAN](Glean/GLEAN_rulebook.md) | **Rough edges** | 3, 4, 6 | ~20 min | Yes | Test majority scoring. |
+| [GLEAN](Glean/GLEAN_rulebook.md) | **Rough edges** | 3, 4, 6 | ~40 min | Yes | Test majority scoring. |
 | [CROSSROADS](Crossroads/CROSSROADS_rulebook.md) | **Rough edges** | 2 | ~20 min | Yes | Proper Signal Fires / pass-to-win test. |
 | [JANUS](Janus/JANUS_rulebook.md) | **Rough edges** | 2–4 | ~20 min | Yes | Choose a leak-free concealment model. |
 | [OUROBOROS](Ouroboros/OUROBOROS_rulebook.md) | **Rough edges** | 1 | 10–15 min | Yes | Retest the revived v1.1 rules and record the result. |
@@ -156,7 +156,7 @@ Match-and-turn shedding race. Sim closed all three v1.0 questions (chain 2 / ref
 
 *Outstanding questions (v1.2): does anyone choose a card **because of the target it leaves**, unprompted? Does Mirror read as influence or as an unfair skip? Is one card per turn enough, or is Inferno (chaining restored) the better default? Is announce-rule policing actually fun?*
 
-**GLEAN** [Glean/](Glean) · 3–4–6 · ~20 min · Trick-taking (accumulation) · **Rough edges** · `physically played` · `sim-validated · first table test June 2026`
+**GLEAN** [Glean/](Glean) · 3–4–6 · ~40 min · Trick-taking (accumulation) · **Rough edges** · `physically played` · `sim-validated · first table test June 2026`
 
 Gathering trick-taker. Follow by either face; the hidden face wins the trick. Each captured card counts toward **two** sign-majorities at once — win the most of a sign to claim its pip value (Crown 9 highest). The bright sibling of BLIGHT: same engine, opposite goal. Skill gap 1.74×/1.67×/1.49× (3/4/6P); deal-sensitive, so played as a match with rotating lead.
 
