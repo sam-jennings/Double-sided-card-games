@@ -4,688 +4,332 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Deck — One deck, endless play</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/Spectral-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/deck.css">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --paper: #f4eede;
-    --paper-warm: #efe6d0;
-    --card: #fdfaf2;
-    --card-face: #fffdf6;
-    --line: #ddd2ba;
-    --line-soft: #e7ddc8;
-    --ink: #292219;
-    --ink-soft: #5d5344;
-    --muted: #8b8070;
-    --accent: #a34a24;
-    --accent-deep: #8a3c1b;
-
-    --night: #221b11;
-    --night-2: #2c2418;
-    --night-line: #453a26;
-    --night-text: #efe7d3;
-    --night-soft: #b3a68a;
-
-    --sign-moon: #5a57a8;
-    --sign-leaf: #3e7c3e;
-    --sign-wave: #2270a8;
-    --sign-flame: #c04326;
-    --sign-eye: #1d8a80;
-    --sign-mask: #a83e8e;
-    --sign-key: #93701c;
-    --sign-star: #a8821a;
-    --sign-crown: #6f4bb8;
-
-    --n-moon: #9d9ae6;
-    --n-leaf: #7cc47c;
-    --n-wave: #6db4e8;
-    --n-flame: #f08a6e;
-    --n-eye: #5fd0c4;
-    --n-mask: #e58cd0;
-    --n-key: #dcb75a;
-    --n-star: #ecc94f;
-    --n-crown: #b596ef;
-
-    --shadow-card: 0 1px 2px rgba(66,50,24,0.08), 0 6px 18px rgba(66,50,24,0.09);
-    --shadow-deep: 0 4px 8px rgba(66,50,24,0.12), 0 24px 48px rgba(66,50,24,0.22);
-  }
-
-  html { font-size: 16px; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-
-  body {
-    background: var(--paper); color: var(--ink);
-    font-family: 'Inter', sans-serif; line-height: 1.6;
-    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
-  }
-  body::before {
-    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
-  }
-  main, .topbar, footer { position: relative; z-index: 1; }
-  .inner { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
-
-  /* ---------- Top bar ---------- */
-  .topbar {
-    position: sticky; top: 0; z-index: 40;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 20px;
-    background: rgba(244,238,222,0.86);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line-soft);
-  }
-  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-  .brand .glyphs { display: flex; }
-  .brand .glyphs svg { width: 18px; height: 18px; }
-  .brand .glyphs svg:nth-child(2) { margin-left: -6px; }
-  .brand-name { font: 700 12px/1 'Inter', sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); }
-  .nav { display: flex; align-items: center; gap: 6px; }
-  .nav a {
-    font: 600 12px/1 'Inter', sans-serif; letter-spacing: 0.06em; text-transform: uppercase;
-    color: var(--ink-soft); text-decoration: none; padding: 9px 12px; border-radius: 999px;
-    transition: color 160ms ease, background 160ms ease;
-  }
-  .nav a:hover { color: var(--ink); background: rgba(66,50,24,0.06); }
-  .nav a.primary { color: var(--paper); background: var(--ink); box-shadow: var(--shadow-card); }
-  .nav a.primary:hover { background: var(--accent-deep); }
-  .nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  @media (max-width: 640px) {
-    .topbar { padding: 10px 14px; }
-    .brand-name { display: none; }
-    .nav { gap: 2px; }
-    .nav a { padding: 9px 10px; font-size: 11px; letter-spacing: 0.04em; }
-    .nav a[href="#pairs"], .nav a[href="#signs"], .nav a[href="#print"] { display: none; }
-  }
-
   /* ---------- Hero ---------- */
-  .hero { min-height: calc(100svh - 58px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px 20px 40px; position: relative; overflow: hidden; }
-  .hero-glow { position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(90% 55% at 50% 0%, rgba(255,252,240,0.95), transparent 65%),
-                radial-gradient(60% 40% at 50% 100%, rgba(163,74,36,0.07), transparent 70%); }
-
-  .fan-stage { perspective: 1100px; margin-bottom: 8px; }
-  .fan { position: relative; width: min(560px, 92vw); height: 250px; transform-style: preserve-3d; transition: transform 300ms ease; }
-  @media (max-width: 560px) { .fan { height: 200px; } }
-
-  .fcard {
-    position: absolute; left: 50%; top: 54%;
-    width: 132px; height: 185px;
-    transform: var(--tf); cursor: pointer;
-    transform-style: preserve-3d;
-    transition: transform 350ms cubic-bezier(0.34, 1.4, 0.4, 1);
-    animation: deal 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: var(--d);
-  }
-  @media (max-width: 560px) { .fcard { width: 100px; height: 140px; } }
-  .fcard:hover, .fcard:focus-visible { transform: var(--tf) translateY(-16px); z-index: 10; }
-  .fcard:focus-visible { outline: none; }
-  .fcard:focus-visible .face { border-color: var(--accent); }
-  @keyframes deal {
-    from { transform: translate(-50%, 60vh) rotate(4deg) scale(0.7); opacity: 0; }
-    to   { transform: var(--tf); opacity: 1; }
-  }
-
-  /* ---------- 3D flip card ---------- */
-  .card3d { transform-style: preserve-3d; }
-  .c-inner {
-    position: absolute; inset: 0; transform-style: preserve-3d;
-    transition: transform 680ms cubic-bezier(0.35, 0.1, 0.25, 1);
-  }
-  .flipped .c-inner { transform: rotateY(180deg); }
-  .face {
-    position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-    border-radius: 11px; background: var(--card-face);
-    border: 1px solid var(--line);
-    box-shadow: 0 10px 26px rgba(66,50,24,0.22);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .face::after {
-    content: ""; position: absolute; inset: 6px; border-radius: 7px;
-    border: 1px solid rgba(66,50,24,0.14); pointer-events: none;
-  }
-  .face.back { transform: rotateY(180deg); }
-  .face .glyph { width: 52%; height: 52%; display: flex; align-items: center; justify-content: center; }
-  .face .glyph svg { width: 100%; height: 100%; }
-  .face .pip { position: absolute; top: 9px; left: 11px; font: 700 12px/1 'IBM Plex Mono', monospace; }
-  .face .pip-b { top: auto; left: auto; bottom: 9px; right: 11px; transform: rotate(180deg); }
-  .face .cname { position: absolute; bottom: 9px; left: 0; right: 0; text-align: center; font: 700 8px/1 'Inter', sans-serif; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.55; }
-
-  .eyebrow { font: 700 11px/1 'Inter', sans-serif; letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
-  .hero h1 { font: 900 clamp(44px, 10.5vw, 84px)/0.99 'Fraunces', serif; letter-spacing: -0.02em; margin-bottom: 18px; }
-  .hero h1 em { font-style: italic; font-weight: 700; color: var(--accent); }
-  .hero .lead { font: 400 clamp(15px, 2.6vw, 17.5px)/1.65 'Inter', sans-serif; color: var(--ink-soft); max-width: 46ch; margin: 0 auto 28px; }
-  .hero .hint { font: 500 11.5px/1 'IBM Plex Mono', monospace; color: var(--muted); margin-top: -14px; margin-bottom: 26px; }
-
-  .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer;
-    font: 600 13.5px/1 'Inter', sans-serif; letter-spacing: 0.04em;
-    border-radius: 999px; padding: 14px 22px; transition: all 180ms ease;
-  }
-  .btn-primary { color: var(--paper); background: var(--ink); box-shadow: var(--shadow-card); border: 1px solid var(--ink); }
-  .btn-primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); transform: translateY(-2px); box-shadow: var(--shadow-deep); }
-  .btn-ghost { color: var(--ink-soft); background: transparent; border: 1px solid var(--line); }
-  .btn-ghost:hover { color: var(--ink); border-color: var(--muted); transform: translateY(-2px); }
-  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  .scroll-cue { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); color: var(--muted); animation: bob 2.2s ease-in-out infinite; }
-  .scroll-cue svg { width: 20px; height: 20px; }
-  @keyframes bob { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 8px); } }
-
-  /* ---------- Ticker ---------- */
-  .ticker { overflow: hidden; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); background: var(--paper-warm); padding: 13px 0; }
-  .ticker-track { display: flex; width: max-content; animation: slide 60s linear infinite; }
-  .ticker:hover .ticker-track { animation-play-state: paused; }
-  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  .ticker span { font: 700 12px/1 'Inter', sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); padding: 0 14px; white-space: nowrap; }
-  .ticker i { font-style: normal; color: var(--accent); padding: 0 2px; }
+  .hero { overflow: hidden; position: relative; }
+  .hero .wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; gap: 32px; min-height: min(680px, calc(100svh - 60px)); }
+  .hero h1 { font-size: clamp(46px, 6.4vw, 82px); line-height: 1; letter-spacing: -.02em; }
+  .hero .lead { margin: 22px 0 30px; max-width: 42ch; font-size: 19px; line-height: 1.55; color: var(--night-soft); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero .hint { margin-top: 20px; font-size: 15.5px; color: var(--night-soft); }
+  .fan { position: relative; height: 560px; --u: .9; left: 26px; }
+  .flip { position: relative; display: block; border: 0; background: none; cursor: pointer; perspective: 1100px; -webkit-tap-highlight-color: transparent; }
+  .flip .turn { display: block; position: relative; transform-style: preserve-3d; transition: transform 620ms cubic-bezier(.35, .1, .25, 1); }
+  .flip.over .turn { transform: rotateY(180deg); }
+  .flip .side { display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 15.3% / 10.8%; box-shadow: 0 2px 4px rgba(12, 22, 28, .2), 0 18px 36px rgba(12, 22, 28, .32); }
+  .flip .side + .side { position: absolute; inset: 0; transform: rotateY(180deg); }
+  .flip:focus-visible { outline-offset: 6px; border-radius: 26px; }
+  .fan .flip { position: absolute; width: calc(228px * var(--u)); left: 50%; top: 50%; transform: translate(-50%, -50%) translate(calc(var(--x) * var(--u) * 1px), calc(var(--y) * var(--u) * 1px)) rotate(var(--r)); }
 
   /* ---------- Sections ---------- */
-  section.block { padding: 92px 0; }
-  .split { display: grid; grid-template-columns: 1fr; gap: 44px; align-items: center; }
-  @media (min-width: 800px) { .split { grid-template-columns: 1fr 1fr; gap: 60px; } .split.rev > .txt { order: 2; } }
-  .txt h2 { font: 700 clamp(30px, 5vw, 42px)/1.08 'Fraunces', serif; margin: 12px 0 16px; letter-spacing: -0.01em; }
-  .txt h2 em { font-style: italic; color: var(--accent); }
-  .txt p { font: 400 15.5px/1.7 'Inter', sans-serif; color: var(--ink-soft); max-width: 52ch; }
-  .txt p + p { margin-top: 12px; }
-  .txt .mono-note { font: 500 12px/1.6 'IBM Plex Mono', monospace; color: var(--muted); margin-top: 18px; }
-
-  .stage { display: flex; align-items: center; justify-content: center; min-height: 360px; perspective: 1000px; }
-  .bigcard { position: relative; width: 210px; height: 294px; cursor: pointer; }
-  .bigcard .face .pip { font-size: 15px; }
-  .bigcard .face .cname { font-size: 9px; bottom: 12px; }
-  .bigcard .face .glyph { width: 55%; height: 55%; }
-
-  /* ---------- Pair explorer ---------- */
-  .picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; max-width: 420px; }
-  .pk {
-    width: 52px; height: 52px; border-radius: 12px; cursor: pointer;
-    background: var(--card); border: 1px solid var(--line);
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: var(--shadow-card);
-    transition: all 160ms ease;
-  }
-  .pk svg { width: 26px; height: 26px; }
-  .pk:hover { transform: translateY(-3px); border-color: var(--muted); }
-  .pk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .pk[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); box-shadow: var(--shadow-deep); }
-  .pair-read { font: 500 13px/1.6 'IBM Plex Mono', monospace; color: var(--ink-soft); min-height: 44px; margin-top: 10px; max-width: 40ch; }
-  .pair-read b { color: var(--accent); }
-  .pair-stage { min-height: 380px; }
-  .pair-stage .bigcard { animation: pop 500ms cubic-bezier(0.34, 1.5, 0.5, 1) both; }
-  @keyframes pop { from { transform: scale(0.6) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
-  .pair-empty { text-align: center; color: var(--muted); font: 400 14px/1.6 'Inter', sans-serif; max-width: 26ch; }
-  .pair-empty svg { width: 44px; height: 44px; opacity: 0.35; margin-bottom: 10px; }
-
-  /* ---------- Night (flip side) section ---------- */
-  .night { background: var(--night); color: var(--night-text); position: relative; overflow: hidden; }
-  .night::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
-    background: radial-gradient(80% 60% at 50% -10%, rgba(255,240,200,0.07), transparent 60%);
-  }
-  .night .inner { position: relative; }
-  .night .eyebrow { color: var(--n-star); }
-  .night h2 { font: 700 clamp(30px, 5vw, 42px)/1.08 'Fraunces', serif; margin: 12px 0 14px; }
-  .night h2 em { font-style: italic; color: var(--n-star); }
-  .night > .inner > p { color: var(--night-soft); max-width: 56ch; font-size: 15.5px; }
-  .sgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 40px; }
-  @media (min-width: 760px) { .sgrid { grid-template-columns: repeat(9, 1fr); gap: 8px; } }
-  .scell {
-    background: var(--night-2); border: 1px solid var(--night-line); border-radius: 12px;
-    padding: 18px 8px 14px; text-align: center; cursor: default;
-    transition: transform 200ms ease, border-color 200ms ease, background 200ms ease;
-  }
-  .scell:hover { transform: translateY(-5px); border-color: var(--night-soft); background: #332a1b; }
-  .scell .sg { height: 42px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; transition: transform 250ms ease; }
-  .scell:hover .sg { transform: scale(1.18); }
-  .scell .sg svg { width: 32px; height: 32px; }
-  .scell .rank { font: 700 10px/1 'IBM Plex Mono', monospace; color: var(--n-star); }
-  .scell .nm { font: 700 13.5px/1.2 'Fraunces', serif; margin-top: 5px; }
-  .scell .mn { font: 400 10px/1.35 'Inter', sans-serif; color: var(--night-soft); margin-top: 4px; }
-
-  /* ---------- Print and play ---------- */
-  .pnp-list { list-style: none; margin: 20px 0 24px; }
-  .pnp-list li { position: relative; padding-left: 26px; margin-bottom: 9px; font: 400 14.5px/1.55 'Inter', sans-serif; color: var(--ink-soft); max-width: 48ch; }
-  .pnp-list li::before { content: ""; position: absolute; left: 0; top: 7px; width: 9px; height: 9px; border-radius: 2px; border: 1.5px solid var(--accent); }
-  .pnp-list li b { color: var(--ink); font-weight: 600; }
-  .pnp-meta { font: 500 11.5px/1.6 'IBM Plex Mono', monospace; color: var(--muted); margin-top: 16px; }
-  .cta-row.left { justify-content: flex-start; }
-
-  .sheet {
-    width: min(300px, 78vw); aspect-ratio: 210 / 297;
-    background: var(--card-face); border: 1px solid var(--line); border-radius: 5px;
-    box-shadow: var(--shadow-deep); padding: 7.5% 6.5%;
-    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 5px;
-    transform: rotate(-2.4deg); transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .sheet:hover { transform: rotate(0deg) translateY(-6px); }
-  .scard { border: 1px dashed var(--line); border-radius: 4px; background: var(--card); display: flex; align-items: center; justify-content: center; }
-  .scard svg { width: 54%; height: 54%; }
+  .band { padding: 88px 0; }
+  .band h2 { font-size: clamp(34px, 4.6vw, 52px); }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+  .split p { margin-top: 16px; max-width: 54ch; color: var(--soft); }
+  .split .do { color: var(--ink); font-weight: 600; }
+  .on-night.band p { color: var(--night-soft); }
+  .on-night.band .do { color: var(--night-text); }
 
   /* ---------- Start here ---------- */
-  section.block { scroll-margin-top: 40px; }
-  .start-h { font: 700 clamp(30px, 5vw, 42px)/1.08 'Fraunces', serif; letter-spacing: -0.01em; }
-  .start-h em { font-style: italic; color: var(--accent); }
-  .start-step { display: flex; align-items: center; gap: 12px; margin: 38px 0 14px; font: 700 21px/1.2 'Fraunces', serif; }
-  .start-step span { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); font: 700 14px/27px 'IBM Plex Mono', monospace; text-align: center; }
-  .start-list { padding-left: 20px; max-width: 66ch; }
-  .start-list li { margin-bottom: 8px; font-size: 15.5px; color: var(--ink-soft); }
-  .start-list b, .start-more b { color: var(--ink); font-weight: 600; }
-  .start-signs { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin: 18px 0; max-width: 720px; }
-  @media (max-width: 640px) { .start-signs { grid-template-columns: repeat(5, 1fr); } }
-  .start-signs div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 4px; text-align: center; font: 600 12.5px/1.3 'Inter', sans-serif; }
-  .start-signs svg { display: block; width: 26px; height: 26px; margin: 5px auto; }
-  .start-signs b { font: 700 15px/1 'IBM Plex Mono', monospace; }
-  .start-games { display: grid; gap: 12px; }
-  @media (min-width: 760px) { .start-games { grid-template-columns: repeat(3, 1fr); } }
-  .start-games a { display: block; padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-card); color: var(--ink-soft); text-decoration: none; font-size: 14.5px; }
-  .start-games a:hover, .start-games a:focus-visible { border-color: var(--accent); outline: none; }
-  .start-games i { display: block; font: 600 12px/1.3 'Inter', sans-serif; color: var(--accent); }
-  .start-games b { display: block; margin: 5px 0; font: 900 22px/1.15 'Fraunces', serif; color: var(--ink); }
-  .start-more { margin: 14px 0 20px; max-width: 66ch; font-size: 15.5px; color: var(--ink-soft); }
-  .start-more a { color: var(--accent); }
+  #start { padding: 72px 0 88px; }
+  .step { display: flex; align-items: baseline; gap: 14px; font-size: 28px; margin: 52px 0 18px; }
+  .step span { font: 700 44px/1 var(--sans); }
+  #start h2 + .step { margin-top: 30px; }
+  .learn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; list-style: none; color: var(--soft); }
+  .learn.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .learn b, .more b { color: var(--ink); font-weight: 700; }
+  .nine { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 12px; margin: 30px 0; }
+  .nine .card { filter: drop-shadow(0 1px 1px rgba(38, 55, 61, .22)) drop-shadow(0 6px 10px rgba(38, 55, 61, .14)); }
+  .games3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .games3 a { display: flex; flex-direction: column; text-decoration: none; border-radius: 20px; overflow: hidden; background: var(--rim); transition: transform 180ms ease; }
+  .games3 a:hover { transform: translateY(-4px); }
+  .games3 .table { display: block; aspect-ratio: 36 / 23; }
+  .games3 .table svg { width: 100%; height: 100%; }
+  .games3 .say { display: block; padding: 20px 22px 24px; color: var(--soft); }
+  .games3 b { display: block; font: 600 27px/1.1 var(--serif); color: var(--ink); }
+  .games3 i { display: block; margin: 6px 0 10px; font-style: normal; font-weight: 600; font-size: 15.5px; color: var(--ink); }
+  .more { margin: 20px 0 24px; max-width: 68ch; color: var(--soft); }
 
-  /* ---------- Final CTA ---------- */
-  .final { text-align: center; padding: 100px 0 110px; }
-  .final h2 { font: 900 clamp(34px, 7vw, 58px)/1.02 'Fraunces', serif; letter-spacing: -0.015em; margin: 14px 0 16px; }
-  .final h2 em { font-style: italic; color: var(--accent); }
-  .final p { color: var(--ink-soft); max-width: 46ch; margin: 0 auto 30px; font-size: 15.5px; }
-  .stats { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 36px; }
-  .stat { min-width: 88px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-card); }
-  .stat .n { font: 700 24px/1 'Fraunces', serif; }
-  .stat .l { display: block; margin-top: 6px; font: 600 10px/1.2 'Inter', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  /* ---------- Two faces ---------- */
+  .stage { display: flex; justify-content: center; }
+  .stage .flip { width: min(270px, 66vw); }
+  #flip { background: var(--rim); }
 
-  footer { padding: 40px 20px 46px; text-align: center; border-top: 1px solid var(--line-soft); }
-  footer .fmark { display: flex; justify-content: center; gap: 5px; margin-bottom: 14px; opacity: 0.45; }
-  footer .fmark svg { width: 18px; height: 18px; }
-  footer p { font: 400 12px/1.6 'Inter', sans-serif; color: var(--muted); max-width: 46ch; margin: 0 auto 6px; }
-  footer a { color: var(--ink-soft); }
+  /* ---------- Every pair ---------- */
+  .ring { width: 100%; max-width: 560px; margin: 0 auto; overflow: visible; }
+  .ring line { stroke-width: 1.4; opacity: .6; }
+  .ring line.on { stroke-width: 6; opacity: 1; stroke-linecap: round; }
+  .ring.has line:not(.on) { opacity: .36; }
+  .ring g[role=button] { cursor: pointer; }
+  .ring g[role=button] .disc { fill: #2A3C45; stroke: #657276; stroke-width: 1.5; }
+  .ring g[role=button]:hover .disc { stroke: #F3EEE3; }
+  .ring g[aria-pressed=true] .disc { fill: #FFFCF5; stroke: #FFFCF5; }
+  .ring g .pale { display: none; } .ring g[aria-pressed=true] .pale { display: block; } .ring g[aria-pressed=true] .dark { display: none; }
+  .ring g:focus { outline: none; } .ring g:focus-visible .disc { stroke: #86D6FE; stroke-width: 4; }
+  .found { display: flex; align-items: center; gap: 22px; margin-top: 28px; min-height: 214px; }
+  .found .flip { width: 150px; flex: none; }
+  .on-night.band .found p { margin: 0; color: var(--night-soft); }
+  .found b { display: block; font: 600 24px/1.15 var(--serif); color: var(--night-text); margin-bottom: 6px; }
 
-  /* ---------- Scroll reveal ---------- */
-  .reveal { opacity: 0; transform: translateY(26px); transition: opacity 700ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1); }
-  .reveal.in { opacity: 1; transform: none; }
+  /* ---------- Nine signs ---------- */
+  #signs p { margin-top: 16px; max-width: 60ch; color: var(--soft); }
+  #signs .nine { margin: 36px 0 0; }
+  #signs .nine span { display: block; margin-top: 12px; text-align: center; font-size: 14.5px; line-height: 1.35; color: var(--soft); }
 
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
-    .reveal { opacity: 1; transform: none; }
-    .ticker-track { animation: none; }
+  /* ---------- Print ---------- */
+  #print { background: var(--rim); }
+  .pnp-list { margin: 20px 0 26px; padding-left: 20px; max-width: 54ch; color: var(--soft); }
+  .pnp-list li { margin-bottom: 8px; } .pnp-list b { color: var(--ink); }
+  .sheet { display: block; width: min(370px, 78vw); height: auto; transform: rotate(-2.5deg); box-shadow: 0 2px 4px rgba(38, 55, 61, .16), 0 22px 44px rgba(38, 55, 61, .2); }
+
+  /* ---------- Last word ---------- */
+  .final { padding: 96px 0; }
+  .final .wide { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  .on-night.final p { margin: 18px 0 30px; max-width: 48ch; color: var(--night-soft); }
+  .final h2 { font-size: clamp(36px, 5.4vw, 62px); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 32px; }
+  .stat .n { display: block; font: 700 62px/1 var(--sans); }
+  .stat .l { color: var(--night-soft); }
+
+  @media (max-width: 900px) {
+    .nav .extra { display: none; }
+    .hero .wide { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; padding-top: 44px; }
+    .fan { left: 0; height: 330px; margin-top: 30px; --u: .8; }
+    .fan .flip { top: 66%; }
+    .split, .final .wide { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    .learn, .learn.two { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .band, .final { padding: 64px 0; }
+    #start { padding: 52px 0 64px; }
+  }
+  @media (max-width: 760px) {
+    .games3 { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .nine { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin: 24px 0; }
+    #signs .nine { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 12px; }
+  }
+  @media (max-width: 560px) {
+    .hero h1 { font-size: clamp(42px, 14vw, 60px); }
+    .hero .lead { margin: 16px 0 24px; font-size: 17.5px; }
+    .hero .btn { width: 100%; }
+    .fan { --u: .62; height: 250px; margin-top: 8px; }
+    .games3 .table { aspect-ratio: 36 / 19; }
+    .found .flip { width: 118px; } .found { gap: 16px; min-height: 170px; }
   }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <a class="brand" href="index.html" aria-label="The Deck — home">
-    <span class="glyphs" id="brand-glyphs"></span>
-    <span class="brand-name">The Deck</span>
-  </a>
+<div class="topbar"><div class="wide">
+  <a class="brand" href="index.html" aria-label="The Deck — home"><span class="brand-cards"></span>The Deck</a>
   <nav class="nav" aria-label="Site">
     <a href="#start">Start here</a>
-    <a href="#pairs">The Idea</a>
-    <a href="#signs">The Signs</a>
-    <a href="#print">Print &amp; Play</a>
-    <a class="primary" href="games.html">Browse the games</a>
+    <a class="extra" href="#pairs">The idea</a>
+    <a class="extra" href="#signs">The signs</a>
+    <a class="extra" href="#print">Print &amp; play</a>
+    <a class="primary" href="games.html">All games</a>
   </nav>
-</div>
+</div></div>
 
 <main>
 
-  <!-- ================= HERO ================= -->
-  <header class="hero">
-    <div class="hero-glow"></div>
-
-    <div class="fan-stage">
-      <div class="fan" id="fan"></div>
+  <header class="hero on-night"><div class="wide">
+    <div>
+      <h1>One deck. Endless play.</h1>
+      <p class="lead">Every card in this deck has two faces, and every pairing of the nine signs exists on exactly one card. That one idea is behind a whole shelf of games.</p>
+      <div class="cta">
+        <a class="btn" href="#start">Got a deck? Start here</a>
+        <a class="btn line" href="games.html">Browse the 37 games</a>
+      </div>
+      <p class="hint">The cards flip. Try one.</p>
     </div>
-
-    <p class="eyebrow">Thirty-six cards · Nine signs · Thirty-seven games</p>
-    <h1>One deck.<br><em>Endless play.</em></h1>
-    <p class="lead">Every card in this deck has two faces, and every pairing of the nine signs exists on exactly one card. That one idea is behind a whole shelf of games.</p>
-    <p class="hint">↑ the cards flip — try one</p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="#start">Got a deck? Start here
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </a>
-      <a class="btn btn-ghost" href="games.html">Browse the 37 games</a>
-    </div>
-
-    <div class="scroll-cue" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg>
-    </div>
-  </header>
-
-  <!-- ================= TICKER ================= -->
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track" id="ticker-track"></div>
-  </div>
+    <div class="fan" id="fan"></div>
+  </div></header>
 
   <!-- ================= START HERE ================= -->
-  <section class="block" id="start">
-    <div class="inner">
-      <p class="eyebrow">Got a deck?</p>
-      <h2 class="start-h">Start <em>here.</em></h2>
+  <section id="start"><div class="wide">
+    <h2 style="font-size: clamp(38px, 5vw, 56px)">Start here</h2>
 
-      <h3 class="start-step"><span>1</span> Learn the cards</h3>
-      <ul class="start-list">
+    <h3 class="step"><span>1</span> Learn the cards</h3>
+    <ul class="learn">
         <li><b>There are no card backs.</b> Every card has a picture on each side, called its <b>sign</b>. The two sides are always different.</li>
         <li><b>There are nine signs, and each has a fixed number.</b> Rules sometimes call the number a <b>pip</b>. Moon is always 1 and Crown is always 9.</li>
         <li><b>No two cards are the same.</b> There is only one Moon/Crown card, for example. That lets you work out what a card might be hiding.</li>
       </ul>
-      <div class="start-signs" id="start-signs"></div>
-      <ul class="start-list">
+    <div class="nine" id="start-signs"></div>
+    <ul class="learn two">
         <li><b>To shuffle,</b> turn random clumps of cards over as you go, so that both sides get mixed.</li>
         <li><b>To keep your hand secret,</b> tilt it towards your chest. The others can see the far side of your cards if you hold them upright.</li>
       </ul>
 
-      <h3 class="start-step"><span>2</span> Pick a first game</h3>
-      <div class="start-games">
-        <a href="games.html#silk-cut"><i>2 players · 20 min</i><b>SILK CUT</b>Split three cards into two piles. Your opponent picks one, but you decide what they see.</a>
-        <a href="games.html#deadlock"><i>2 players · 20 min</i><b>DEADLOCK</b>Take turns claiming cards in a square. Get four in a line of six to win the line.</a>
-        <a href="games.html#blight"><i>3, 4 or 6 players · 25 min</i><b>BLIGHT</b>Play a card, flip them all, and hope you don’t have to take them.</a>
+    <h3 class="step"><span>2</span> Pick a first game</h3>
+    <div class="games3">
+        <a href="games.html#silk-cut"><span class="table" id="t-silk-cut"></span><span class="say"><b>SILK CUT</b><i>2 players · 20 min</i>Split three cards into two piles. Your opponent picks one, but you decide what they see.</span></a>
+        <a href="games.html#deadlock"><span class="table" id="t-deadlock"></span><span class="say"><b>DEADLOCK</b><i>2 players · 20 min</i>Take turns claiming cards in a square. Get four in a line of six to win the line.</span></a>
+        <a href="games.html#blight"><span class="table" id="t-blight"></span><span class="say"><b>BLIGHT</b><i>3, 4 or 6 players · 25 min</i>Play a card, flip them all, and hope you don’t have to take them.</span></a>
       </div>
-      <p class="start-more">These three have been played and work well. <b>On your own?</b> Try <a href="games.html#cairn">CAIRN</a>. <b>Five of you?</b> Try <a href="games.html#wildfire">WILDFIRE</a>. Both of those are still being worked on. Everything else is in <a href="games.html">the full list</a>, marked with how much it has been tested.</p>
+      <p class="more">These three have been played and work well. <b>On your own?</b> Try <a href="games.html#cairn">CAIRN</a>. <b>Five of you?</b> Try <a href="games.html#wildfire">WILDFIRE</a>. Both of those are still being worked on. Everything else is in <a href="games.html">the full list</a>, marked with how much it has been tested.</p>
 
-      <h3 class="start-step"><span>3</span> Tell the designer how it went</h3>
-      <p class="start-more">What was fun, what dragged, and above all <b>anything in the rules you had to guess at</b>. If you get stuck, agree on something sensible, keep playing, and write down what you decided.</p>
-      <div class="cta-row left"><a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLScIy_up8yC6ie-li2f0HpA8MmgQfdBNSf48_NFjg8dB4SoSRA/viewform" target="_blank" rel="noopener">Send feedback</a></div>
-    </div>
-  </section>
+    <h3 class="step"><span>3</span> Tell the designer how it went</h3>
+    <p class="more" style="margin-top:0">What was fun, what dragged, and above all <b>anything in the rules you had to guess at</b>. If you get stuck, agree on something sensible, keep playing, and write down what you decided.</p>
+      <div class="cta"><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLScIy_up8yC6ie-li2f0HpA8MmgQfdBNSf48_NFjg8dB4SoSRA/viewform" target="_blank" rel="noopener">Send feedback</a></div>
+  </div></section>
 
   <!-- ================= TWO FACES ================= -->
-  <section class="block" id="flip">
-    <div class="inner split">
-      <div class="txt reveal">
-        <p class="eyebrow">The material</p>
-        <h2>Every card has <em>two faces.</em></h2>
-        <p>A normal card hides its identity behind a shared back. These cards have no back — each one carries a different sign on each side, and only you decide which face the table sees.</p>
-        <p>Showing a face is a move. Hiding a face is a move. In one game the hidden side is your bluff; in another it's the poison you're forced to swallow; in a third it's a road turned to point the other way.</p>
-        <p class="mono-note">Tap the card. What it hides is the whole game.</p>
-      </div>
-      <div class="stage reveal" id="flip-stage"></div>
+  <section class="band" id="flip"><div class="wide split">
+    <div>
+      <h2>Every card has two faces</h2>
+      <p>A normal card hides its identity behind a shared back. These cards have no back — each one carries a different sign on each side, and only you decide which face the table sees.</p>
+      <p>Showing a face is a move. Hiding a face is a move. In one game the hidden side is your bluff; in another it's the poison you're forced to swallow; in a third it's a road turned to point the other way.</p>
+      <p class="do">Tap the card. What it hides is the whole game.</p>
     </div>
-  </section>
+    <div class="stage" id="flip-stage"></div>
+  </div></section>
 
   <!-- ================= EVERY PAIR ONCE ================= -->
-  <section class="block" id="pairs" style="padding-top: 0;">
-    <div class="inner split rev">
-      <div class="txt reveal">
-        <p class="eyebrow">The maths</p>
-        <h2>Every pair, <em>exactly once.</em></h2>
-        <p>Nine signs can be paired 36 ways — and the deck is those 36 pairings, each printed on exactly one card. No duplicates, no gaps.</p>
-        <p>That's why the deck can be a route map, a betting track, a boss fight or a bluffing table: whatever two signs a game needs to connect, there is one — and only one — card that does it.</p>
-        <p class="mono-note">Pick any two signs. The deck has your card.</p>
-        <div class="picker" id="picker" role="group" aria-label="Pick two signs"></div>
-        <p class="pair-read" id="pair-read" aria-live="polite">Choose two signs above.</p>
-      </div>
-      <div class="stage pair-stage reveal" id="pair-stage">
-        <div class="pair-empty" id="pair-empty">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>
-          <br>Your card appears here.
-        </div>
-      </div>
+  <section class="band on-night" id="pairs"><div class="wide split">
+    <div>
+      <h2>Every pair, exactly once</h2>
+      <p>Nine signs can be paired 36 ways — and the deck is those 36 pairings, each printed on exactly one card. No duplicates, no gaps.</p>
+      <p>That's why the deck can be a route map, a betting track, a boss fight or a bluffing table: whatever two signs a game needs to connect, there is one — and only one — card that does it.</p>
+      <p class="do">Each line is a card. Pick any two signs to find theirs.</p>
+      <div class="found"><div id="pair-card"></div><p id="pair-read" aria-live="polite"></p></div>
     </div>
-  </section>
+    <svg class="ring" id="ring" viewBox="-250 -250 500 500" role="group" aria-label="Pick two signs"></svg>
+  </div></section>
 
-  <!-- ================= FLIP SIDE / SIGNS ================= -->
-  <section class="block night" id="signs">
-    <div class="inner">
-      <p class="eyebrow reveal">The vocabulary</p>
-      <h2 class="reveal">The flip side: <em>nine signs.</em></h2>
-      <p class="reveal">Every game reads the same nine signs differently — a Crown rules one game and builds the board in another. The pip is the rank; the picture is the story.</p>
-      <div class="sgrid" id="sgrid"></div>
-    </div>
-  </section>
+  <!-- ================= NINE SIGNS ================= -->
+  <section class="band" id="signs"><div class="wide">
+    <h2>Nine signs, read differently every time</h2>
+    <p>Every game reads the same nine signs differently — a Crown rules one game and builds the board in another. The pip is the rank; the picture is the story.</p>
+    <p>There are two printed decks, one light and one dark. They hold the same 36 cards and play the same way.</p>
+    <div class="nine" id="sgrid"></div>
+  </div></section>
 
   <!-- ================= PRINT AND PLAY ================= -->
-  <section class="block" id="print">
-    <div class="inner split">
-      <div class="txt reveal">
-        <p class="eyebrow">The paper deck</p>
-        <h2>Print your <em>own deck.</em></h2>
-        <p>You don't have to wait for a printed copy to play any of this. The whole 36-card deck is a free PDF — nine A4 pages, nine cards to a sheet, ready for a home printer and a pair of scissors.</p>
-        <p>Because these cards have no back, the sheets print double-sided: a card's two signs land back to back on the same piece of stock.</p>
-        <ul class="pnp-list">
+  <section class="band" id="print"><div class="wide split">
+    <div>
+      <h2>Print your own deck</h2>
+      <p>You don't have to wait for a printed copy to play any of this. The whole 36-card deck is a free PDF — nine A4 pages, nine cards to a sheet, ready for a home printer and a pair of scissors. The pictures are simpler than on the finished decks, but the signs and numbers are the same.</p>
+      <p>Because these cards have no back, the sheets print double-sided: a card's two signs land back to back on the same piece of stock.</p>
+      <ul class="pnp-list">
           <li><b>A4 card stock</b>, printed at <b>100% scale</b> — turn “fit to page” off.</li>
           <li>Page 1 is the legend. Print it single-sided, or skip it.</li>
           <li>Pages 2–9 print <b>double-sided, flipped on the long edge</b>.</li>
           <li>Hold a sheet up to the light to check alignment — the 4 mm frame forgives a little drift.</li>
           <li>Cut on the dashed guides: nine cards a sheet, 36 in all. Standard 63.5 × 88 mm sleeves fit.</li>
         </ul>
-        <div class="cta-row left">
-          <a class="btn btn-primary" href="Print%20and%20Play/FLIP_DECK_print_and_play_Nine_Signs.pdf" download="Flip-Deck-print-and-play.pdf">
+      <div class="cta">
+        <a class="btn" href="Print%20and%20Play/FLIP_DECK_print_and_play_Nine_Signs.pdf" download="Flip-Deck-print-and-play.pdf">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>
             Download the print &amp; play
           </a>
-          <a class="btn btn-ghost" href="games.html">Then pick a game</a>
-        </div>
-        <p class="pnp-meta">PDF · 9 pages · A4 · 28 KB · free to print and share</p>
+        <a class="btn line" href="games.html">Then pick a game</a>
       </div>
-      <div class="stage reveal" id="sheet-stage"></div>
+      <p style="font-size:15px">PDF · 9 pages · A4 · 28 KB · free to print and share</p>
     </div>
-  </section>
+    <div class="stage"><img class="sheet" src="assets/print-sheet.png" width="496" height="702" alt="A page of the print-and-play PDF: nine cards ready to cut out"></div>
+  </div></section>
 
   <!-- ================= FINAL CTA ================= -->
-  <section class="final">
-    <div class="inner">
-      <p class="eyebrow reveal">The library</p>
-      <h2 class="reveal">Thirty-seven games.<br><em>Zero extra decks.</em></h2>
-      <p class="reveal">Solo puzzles, trick-takers, bluffing duels, hidden movement, a correspondence game for a shelf — every one played with the same 36 cards, rules a tap away.</p>
-      <div class="stats reveal">
-        <div class="stat"><span class="n">36</span><span class="l">Cards</span></div>
-        <div class="stat"><span class="n">9</span><span class="l">Signs</span></div>
-        <div class="stat"><span class="n">37</span><span class="l">Games</span></div>
-        <div class="stat"><span class="n">1–9</span><span class="l">Players</span></div>
-      </div>
-      <div class="cta-row reveal">
-        <a class="btn btn-primary" href="games.html">Open the games library
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </div>
+  <section class="final on-night"><div class="wide">
+    <div>
+      <h2>Thirty-seven games. Zero extra decks.</h2>
+      <p>Solo puzzles, trick-takers, bluffing duels, hidden movement, a correspondence game for a shelf — every one played with the same 36 cards, rules a tap away.</p>
+      <a class="btn" href="games.html">Open the games library</a>
     </div>
-  </section>
+    <div class="stats">
+      <div class="stat"><span class="n">36</span><span class="l">Cards</span></div>
+      <div class="stat"><span class="n">9</span><span class="l">Signs</span></div>
+      <div class="stat"><span class="n">37</span><span class="l">Games</span></div>
+      <div class="stat"><span class="n">1–9</span><span class="l">Players</span></div>
+    </div>
+  </div></section>
 
 </main>
 
 <footer>
-  <div class="fmark" id="footer-marks"></div>
+  <div class="foot-signs"></div>
   <p>The same nine signs carry different truths in every game — that's the collection's premise, not a compromise.</p>
 </footer>
 
+<script src="assets/deck.js"></script>
 <script>
-/* ---------- Sign glyphs (reused from the deck's card artwork) ---------- */
-const SIGN_PATH = {
-  Moon:  '<path d="M60 18 A33 33 0 1 0 60 82 A26 26 0 1 1 60 18 Z" fill="currentColor"/>',
-  Leaf:  '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 80 C22 50 40 26 78 22 C74 58 54 82 24 80 Z" stroke-width="7"/><path d="M32 72 L70 32" stroke-width="6"/><path d="M47 53 L36 58" stroke-width="4"/><path d="M58 40 L49 33" stroke-width="4"/></g>',
-  Wave:  '<path d="M10 54 C18 28 34 28 50 54 C66 80 82 80 90 54" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="round"/>',
-  Flame: '<path fill-rule="evenodd" d="M54 8 C54 24 66 30 66 44 C72 40 74 34 74 28 C82 42 80 60 68 72 C62 78 56 82 48 84 C34 86 24 76 24 62 C24 50 32 44 36 36 C40 44 44 46 48 44 C44 34 46 22 54 8 Z M49 54 C43 60 43 68 49 76 C55 68 55 60 49 54 Z" fill="currentColor"/>',
-  Eye:   '<path fill-rule="evenodd" d="M10,50 C28,26 72,26 90,50 C72,74 28,74 10,50 Z M38,50 a12,12 0 1,0 24,0 a12,12 0 1,0,-24,0 Z" fill="currentColor"/>',
-  Mask:  '<path fill-rule="evenodd" d="M14 38 C14 32 18 30 26 30 C38 30 44 36 50 36 C56 36 62 30 74 30 C82 30 86 32 86 38 C86 54 78 68 64 70 C58 71 54 66 50 66 C46 66 42 71 36 70 C22 68 14 54 14 38 Z M26 44 a8,7 0 1,0 16,0 a8,7 0 1,0 -16,0 Z M58 44 a8,7 0 1,0 16,0 a8,7 0 1,0 -16,0 Z" fill="currentColor"/>',
-  Key:   '<circle cx="50" cy="32" r="18" stroke="currentColor" stroke-width="6" fill="none"/><line x1="50" y1="50" x2="50" y2="84" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="67" x2="64" y2="67" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="78" x2="60" y2="78" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
-  Star:  '<polygon points="50,11 59,38 87,38 64,55 73,83 50,65 27,83 36,55 13,38 41,38" fill="currentColor"/>',
-  Crown: '<path d="M15 76 L15 44 L34 62 L50 22 L66 62 L85 44 L85 76 Z" fill="currentColor"/>'
-};
-const SIGN = {
-  Moon:  { rank: 1, hue: 'var(--sign-moon)',  nhue: 'var(--n-moon)',  mean: 'Absence · Outsider' },
-  Leaf:  { rank: 2, hue: 'var(--sign-leaf)',  nhue: 'var(--n-leaf)',  mean: 'Growth · Connect' },
-  Wave:  { rank: 3, hue: 'var(--sign-wave)',  nhue: 'var(--n-wave)',  mean: 'Flow · Movement' },
-  Flame: { rank: 4, hue: 'var(--sign-flame)', nhue: 'var(--n-flame)', mean: 'Burn · Remove' },
-  Eye:   { rank: 5, hue: 'var(--sign-eye)',   nhue: 'var(--n-eye)',   mean: 'See · Reveal' },
-  Mask:  { rank: 6, hue: 'var(--sign-mask)',  nhue: 'var(--n-mask)',  mean: 'Swap · Disguise' },
-  Key:   { rank: 7, hue: 'var(--sign-key)',   nhue: 'var(--n-key)',   mean: 'Unlock · Extract' },
-  Star:  { rank: 8, hue: 'var(--sign-star)',  nhue: 'var(--n-star)',  mean: 'Anomaly · Wild' },
-  Crown: { rank: 9, hue: 'var(--sign-crown)', nhue: 'var(--n-crown)', mean: 'Rule · Apex' }
-};
-const ORDER = Object.keys(SIGN).sort((a, b) => SIGN[a].rank - SIGN[b].rank);
+const $ = id => document.getElementById(id);
 
-function svgFor(name, color) {
-  return '<svg viewBox="0 0 100 100" style="color:' + (color || 'currentColor') + '" aria-hidden="true">' + SIGN_PATH[name] + '</svg>';
-}
-function faceHTML(sign, cls) {
-  const s = SIGN[sign];
-  return '<div class="face ' + cls + '" style="color:' + s.hue + '">' +
-    '<span class="pip">' + s.rank + '</span>' +
-    '<span class="glyph">' + svgFor(sign, s.hue) + '</span>' +
-    '<span class="cname">' + sign + '</span>' +
-  '</div>';
-}
-function makeCard(a, b, cls) {
-  const el = document.createElement('div');
-  el.className = 'card3d ' + (cls || '');
-  el.setAttribute('role', 'button');
-  el.setAttribute('tabindex', '0');
-  el.setAttribute('aria-label', 'Card carrying ' + a + ' and ' + b + '. Activate to flip.');
-  el.innerHTML = '<div class="c-inner">' + faceHTML(a, 'front') + faceHTML(b, 'back') + '</div>';
-  const flip = () => el.classList.toggle('flipped');
-  el.addEventListener('click', flip);
-  el.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
-  });
+/* A real card: tap or press Enter to turn it over. */
+function makeCard(a, b) {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = 'flip';
+  const label = () => { const up = el.classList.contains('over') ? b : a; el.setAttribute('aria-label', 'Card showing ' + up + '. Turn it over.'); };
+  el.innerHTML = '<span class="turn"><span class="side">' + cardSvg(a) + '</span><span class="side">' + cardSvg(b) + '</span></span>';
+  el.addEventListener('click', () => { el.classList.toggle('over'); label(); });
+  label();
   return el;
 }
 
-/* ---------- Start here: the nine signs ---------- */
-document.getElementById('start-signs').innerHTML = ORDER.map(n =>
-  '<div><b>' + SIGN[n].rank + '</b>' + svgFor(n, SIGN[n].hue) + n + '</div>').join('');
-
-/* ---------- Hero fan ---------- */
-const fan = document.getElementById('fan');
-const FAN_PAIRS = [['Moon','Wave'], ['Flame','Leaf'], ['Star','Crown'], ['Eye','Mask'], ['Key','Star']];
-const FAN_TF = [
-  { x: -190, y: 26, r: -22 },
-  { x: -98,  y: 6,  r: -11 },
-  { x: 0,    y: 0,  r: 0 },
-  { x: 98,   y: 6,  r: 11 },
-  { x: 190,  y: 26, r: 22 }
-];
-const narrow = window.matchMedia('(max-width: 560px)').matches;
-FAN_PAIRS.forEach((p, i) => {
-  const c = makeCard(p[0], p[1], 'fcard');
-  const t = FAN_TF[i];
-  const k = narrow ? 0.72 : 1;
-  c.style.setProperty('--tf', 'translate(calc(-50% + ' + (t.x * k) + 'px), calc(-50% + ' + (t.y * k) + 'px)) rotate(' + t.r + 'deg)');
-  c.style.setProperty('--d', (250 + i * 130) + 'ms');
-  c.style.zIndex = i === 2 ? 5 : (i === 1 || i === 3 ? 4 : 3);
-  fan.appendChild(c);
+/* ---------- Hero ---------- */
+[['Moon', 'Wave', -196, 40, -20], ['Key', 'Star', 196, 40, 20], ['Flame', 'Leaf', -102, 8, -10], ['Eye', 'Mask', 102, 8, 10], ['Crown', 'Moon', 0, -6, 0]].forEach(([a, b, x, y, r]) => {
+  const c = makeCard(a, b);
+  c.style.setProperty('--x', x); c.style.setProperty('--y', y); c.style.setProperty('--r', r + 'deg');
+  $('fan').appendChild(c);
 });
 
-/* subtle pointer parallax (fine pointers only) */
-if (window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
-  const stage = document.querySelector('.hero');
-  stage.addEventListener('pointermove', e => {
-    const w = stage.clientWidth, h = stage.clientHeight;
-    const rx = ((e.clientY / h) - 0.5) * -5;
-    const ry = ((e.clientX / w) - 0.5) * 7;
-    fan.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
-  });
-  stage.addEventListener('pointerleave', () => { fan.style.transform = ''; });
+/* ---------- Start here ---------- */
+$('start-signs').innerHTML = ORDER.map(n => '<div role="img" aria-label="' + n + ' is ' + SIGN[n].rank + '">' + cardSvg(n) + '</div>').join('');
+
+/* Each picture is a moment from that game, on a table in one of the sign colours. */
+const TABLES = {
+  'silk-cut': ['Mask', tableSvg(360, 230, [['Crown', 92, 118, 104, -7], ['Leaf', 158, 126, 104, 5], ['Moon', 284, 120, 104, 3]])],
+  'deadlock': ['Wave', tableSvg(360, 230, [
+    ['Moon', 0], ['Star', 180], ['Leaf', 90], ['Eye', 0], ['Key', 0], ['Flame', 90],
+    ['Moon', 180], ['Moon', 0], ['Leaf', 0], ['Moon', 0], ['Wave', 180], ['Eye', 0],
+    ['Crown', 90], ['Mask', 180], ['Star', 0], ['Key', 90], ['Crown', 180], ['Wave', 90]
+  ].map(([n, r], i) => [n, 30 + (i % 6) * 60, 41 + Math.floor(i / 6) * 74, 38, r]), true)],
+  'blight': ['Leaf', tableSvg(360, 230, [['Leaf', 82, 124, 104, -9], ['Key', 180, 116, 104, 2], ['Crown', 278, 124, 104, 10]])]
+};
+Object.entries(TABLES).forEach(([id, [hue, svg]]) => { $('t-' + id).style.background = deepHue(hue); $('t-' + id).innerHTML = svg; });
+
+/* ---------- Two faces ---------- */
+$('flip-stage').appendChild(makeCard('Mask', 'Crown'));
+
+/* ---------- Every pair: nine signs in a ring, one line per card ---------- */
+const at = i => [205 * Math.sin(i * 2 * Math.PI / 9), -205 * Math.cos(i * 2 * Math.PI / 9)];
+const PAIRS = ORDER.flatMap((a, i) => ORDER.slice(i + 1).map(b => [a, b]));
+$('ring').innerHTML = PAIRS.map(([a, b]) => {
+  const [x1, y1] = at(ORDER.indexOf(a)), [x2, y2] = at(ORDER.indexOf(b));
+  return '<line data-p="' + a + '|' + b + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + SIGN[a].midnight + '"/>';
+}).join('') + ORDER.map((n, i) => {
+  const [x, y] = at(i);
+  return '<g role="button" tabindex="0" data-n="' + n + '" aria-label="' + n + '" transform="translate(' + x + ' ' + y + ')"><circle class="disc" r="40"/>' +
+    '<g class="dark">' + signAt(n, 0, 0, 44, SIGN[n].midnight, '#2A3C45') + '</g><g class="pale">' + signAt(n, 0, 0, 44, SIGN[n].ivory, '#FFFCF5') + '</g></g>';
+}).join('');
+let picked = ['Leaf', 'Key'];
+function showPair() {
+  $('ring').querySelectorAll('g[role=button]').forEach(g => g.setAttribute('aria-pressed', picked.includes(g.dataset.n)));
+  const two = picked.length === 2;
+  const pair = ORDER.filter(n => picked.includes(n)), key = pair.join('|');
+  $('ring').classList.toggle('has', two);
+  $('ring').querySelectorAll('line').forEach(l => l.classList.toggle('on', two && l.dataset.p === key));
+  $('pair-card').replaceChildren(...(two ? [makeCard(pair[0], pair[1])] : []));
+  $('pair-read').innerHTML = two
+    ? '<b>' + pair[0] + ' and ' + pair[1] + '</b>Card ' + (PAIRS.findIndex(p => p.join('|') === key) + 1) + ' of 36. No other card carries this pair. Tap it to flip.'
+    : picked.length ? '<b>' + picked[0] + '</b>Now pick one more sign.' : 'Pick two signs in the ring.';
 }
-
-/* ---------- Ticker ---------- */
-const NAMES = ['Twelve Trials','Crossroads','The Orrery','Trigon','Turncoat','Wildfire','Glean','Blight','Janus','Forked Tongue','Face Value','The Council','Ouroboros','Cairn','Sleeper','Relay','Wisp','Silk Cut','Icarus','Concord','Strata','Augury','Edict','Deadlock','Golem','Lacuna','Paddock','Hinge','Mirror','Snare','Covenant'];
-const track = document.getElementById('ticker-track');
-const seq = NAMES.map(n => '<span>' + n + ' <i>·</i></span>').join('');
-track.innerHTML = seq + seq;
-
-/* ---------- Two-faces demo card ---------- */
-document.getElementById('flip-stage').appendChild(makeCard('Mask', 'Crown', 'bigcard'));
-
-/* ---------- Pair explorer ---------- */
-const picker = document.getElementById('picker');
-const pairStage = document.getElementById('pair-stage');
-const pairEmpty = document.getElementById('pair-empty');
-const pairRead = document.getElementById('pair-read');
-let picked = [];
-
-const PAIR_LIST = [];
-for (let i = 0; i < ORDER.length; i++)
-  for (let j = i + 1; j < ORDER.length; j++)
-    PAIR_LIST.push(ORDER[i] + '|' + ORDER[j]);
-
-ORDER.forEach(name => {
-  const b = document.createElement('button');
-  b.className = 'pk';
-  b.type = 'button';
-  b.dataset.sign = name;
-  b.setAttribute('aria-pressed', 'false');
-  b.setAttribute('aria-label', name);
-  b.title = name;
-  b.innerHTML = svgFor(name, SIGN[name].hue);
-  b.addEventListener('click', () => togglePick(name, b));
-  picker.appendChild(b);
+$('ring').querySelectorAll('g[role=button]').forEach(g => {
+  const pick = () => {
+    const n = g.dataset.n;
+    picked = picked.includes(n) ? picked.filter(x => x !== n) : picked.length === 2 ? [n] : [...picked, n];
+    showPair();
+  };
+  g.addEventListener('click', pick);
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
 });
+showPair();
 
-function togglePick(name, btn) {
-  if (picked.includes(name)) {
-    picked = picked.filter(x => x !== name);
-  } else {
-    picked.push(name);
-    if (picked.length > 2) picked.shift();
-  }
-  picker.querySelectorAll('.pk').forEach(p => {
-    const on = picked.includes(p.dataset.sign);
-    p.setAttribute('aria-pressed', on ? 'true' : 'false');
-    p.innerHTML = svgFor(p.dataset.sign, on ? '#f4eede' : SIGN[p.dataset.sign].hue);
-  });
-  renderPair();
-}
-
-function renderPair() {
-  pairStage.querySelectorAll('.card3d').forEach(c => c.remove());
-  if (picked.length < 2) {
-    pairEmpty.style.display = '';
-    pairRead.innerHTML = picked.length === 1
-      ? '<b>' + picked[0].toUpperCase() + '</b> chosen — pick one more sign.'
-      : 'Choose two signs above.';
-    return;
-  }
-  pairEmpty.style.display = 'none';
-  const sorted = [...picked].sort((a, b) => SIGN[a].rank - SIGN[b].rank);
-  const num = PAIR_LIST.indexOf(sorted[0] + '|' + sorted[1]) + 1;
-  pairRead.innerHTML = '<b>' + sorted[0].toUpperCase() + ' × ' + sorted[1].toUpperCase() + '</b> — card ' + num + ' of 36. No other card carries this pair. Tap it to flip.';
-  pairStage.appendChild(makeCard(sorted[0], sorted[1], 'bigcard'));
-}
-
-/* ---------- Night signs grid ---------- */
-const sgrid = document.getElementById('sgrid');
-ORDER.forEach(name => {
-  const s = SIGN[name];
-  const cell = document.createElement('div');
-  cell.className = 'scell reveal';
-  cell.innerHTML =
-    '<div class="sg">' + svgFor(name, s.nhue) + '</div>' +
-    '<div class="rank">' + s.rank + '</div>' +
-    '<div class="nm">' + name + '</div>' +
-    '<div class="mn">' + s.mean + '</div>';
-  sgrid.appendChild(cell);
-});
-
-/* ---------- Print sheet preview ---------- */
-const sheet = document.createElement('div');
-sheet.className = 'sheet';
-sheet.setAttribute('aria-hidden', 'true');
-ORDER.forEach(name => {
-  const c = document.createElement('div');
-  c.className = 'scard';
-  c.innerHTML = svgFor(name, SIGN[name].hue);
-  sheet.appendChild(c);
-});
-document.getElementById('sheet-stage').appendChild(sheet);
-
-/* ---------- Decorative marks ---------- */
-document.getElementById('brand-glyphs').innerHTML = svgFor('Star', 'var(--accent)') + svgFor('Crown', 'var(--ink-soft)');
-const footerG = document.getElementById('footer-marks');
-['Moon','Wave','Eye','Key','Star'].forEach(n => { footerG.innerHTML += svgFor(n, 'var(--ink-soft)'); });
-
-/* ---------- Scroll reveal ---------- */
-const io = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-}, { threshold: 0.15 });
-document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+/* ---------- Nine signs, on the dark deck ---------- */
+$('sgrid').innerHTML = ORDER.map(n => '<div role="img" aria-label="' + n + ', ' + SIGN[n].rank + '">' + cardSvg(n, 'midnight') + '<span>' + SIGN[n].mean.replace(' · ', '<br>') + '</span></div>').join('');
 </script>
 
 </body>

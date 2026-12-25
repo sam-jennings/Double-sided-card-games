@@ -1,0 +1,57 @@
+/* Shared look for index.html and games.html, taken from the printed Ivory and Midnight decks. */
+@font-face { font-family: 'Hanken Grotesk'; src: url(fonts/HankenGrotesk-latin.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Spectral'; src: url(fonts/Spectral-600-latin.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+
+:root {
+  --night: #22323B; --night-deep: #1A272E; --night-line: #40525B; --night-text: #F3EEE3; --night-soft: #BAC5C8;
+  --ivory: #FFFCF5; --rim: #F3EEE3; --line: #DDD5C5; --brass: #C2AD83;
+  --ink: #26373D; --soft: #4B5C63; --quiet: #64737A;
+  --sans: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif; --serif: 'Spectral', Georgia, serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { background: var(--ivory); color: var(--ink); font: 400 17px/1.6 var(--sans); overflow-x: hidden; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
+a { color: inherit; }
+svg { display: block; }
+.card { width: 100%; height: auto; }
+:focus-visible { outline: 3px solid #3F88CA; outline-offset: 3px; border-radius: 6px; }
+.wide { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+.topbar { position: sticky; top: 0; z-index: 40; background: var(--night); color: var(--night-text); }
+.topbar .wide { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font: 600 21px/1 var(--serif); }
+.brand-cards { display: flex; width: 38px; }
+.brand-cards svg { flex: 0 0 21px; width: 21px; transform: rotate(-8deg); }
+.brand-cards svg + svg { transform: rotate(8deg); margin-left: -5px; }
+.nav { display: flex; align-items: center; gap: 4px; }
+.nav a, .nav button { font: 500 15.5px/1 var(--sans); color: var(--night-text); background: none; border: 0; text-decoration: none; padding: 14px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.nav a:hover, .nav button:hover { background: var(--night-line); }
+.nav .primary { background: var(--ivory); color: var(--ink); font-weight: 600; padding: 12px 17px; margin-left: 6px; display: inline-flex; align-items: center; gap: 7px; }
+.nav .primary:hover { background: #fff; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 13px 24px; border-radius: 999px; border: 2px solid var(--night); background: var(--night); color: var(--ivory); font: 600 17px/1.2 var(--sans); text-decoration: none; cursor: pointer; }
+.btn:hover { background: #33474F; }
+.btn.line { background: transparent; color: var(--ink); }
+.btn.line:hover { background: var(--rim); }
+.on-night .btn { background: var(--ivory); border-color: var(--ivory); color: var(--ink); }
+.on-night .btn:hover { background: #fff; }
+.on-night .btn.line { background: transparent; color: var(--night-text); border-color: #7B8A90; }
+.on-night .btn.line:hover { background: var(--night-line); }
+.on-night { background: var(--night); color: var(--night-text); }
+
+footer { background: var(--night-deep); color: var(--night-soft); padding: 44px 24px 52px; text-align: center; font-size: 15px; }
+.foot-signs { display: flex; justify-content: center; gap: 14px; margin-bottom: 18px; }
+.foot-signs svg { width: 24px; }
+footer p { max-width: 52ch; margin: 0 auto 4px; }
+
+@media (max-width: 640px) {
+  .wide { padding: 0 18px; }
+  .topbar .wide { min-height: 56px; }
+  .nav a, .nav button { padding: 14px 9px; font-size: 15px; }
+  .nav .primary { padding: 12px 14px; margin-left: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+}
