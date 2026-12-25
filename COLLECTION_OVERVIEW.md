@@ -46,7 +46,7 @@ This is the complete roster. Player counts are exact: `3, 4, 6` does not imply f
 | [TRIGON](Trigon/TRIGON_rulebook.md) | **Rough edges** | 2, 3, 4 | 15–25 min | Yes | Retest the fixed grid and reference aid. |
 | [WILDFIRE](Wildfire/WILDFIRE_rulebook.md) | **Rough edges** | 3–6 | ~10 min | Yes | Table-test v1.2 — two piles, no chaining, Mirror. |
 | [GLEAN](Glean/GLEAN_rulebook.md) | **Rough edges** | 3, 4, 6 | ~40 min | Yes | Test majority scoring. |
-| [CROSSROADS](Crossroads/CROSSROADS_rulebook.md) | **Rough edges** | 2 | ~20 min | Yes | Proper Signal Fires / pass-to-win test. |
+| [CROSSROADS](Crossroads/CROSSROADS_rulebook.md) | **Rough edges** | 2 | ~20 min | Yes | Play the v1.3 ending; try skipping every turn. |
 | [JANUS](Janus/JANUS_rulebook.md) | **Rough edges** | 2–4 | ~20 min | Yes | Choose a leak-free concealment model. |
 | [OUROBOROS](Ouroboros/OUROBOROS_rulebook.md) | **Rough edges** | 1 | 10–15 min | Yes | Retest the revived v1.1 rules and record the result. |
 | [CAIRN](Cairn/CAIRN_rulebook.md) | **Rough edges** | 1 | ~10 min | Yes | Repeat the standard trail and record whether failure feels foreseeable. |
@@ -164,17 +164,19 @@ Gathering trick-taker. Follow by either face; the hidden face wins the trick. Ea
 
 *Outstanding questions: does majority scoring (the real game) play well? Do face-up-but-not-inspectable harvests feel better? Does 9-dominance flatten under majorities? Does explicit rank teaching change the experience?*
 
-**CROSSROADS** [Crossroads/](Crossroads) · 2 · ~20 min · Abstract · **Rough edges** · `physically played` · `v1.2, sim-tested`
+**CROSSROADS** [Crossroads/](Crossroads) · 2 · ~20 min · Abstract · **Rough edges** · `physically played` · `v1.3, sim-tested`
 
 Route duel. Sim proved ko alone never ends the game (100% of unlimited-flip duels looped forever), so v1.1 added **Signal Fires**: eight shared flips, paid by dimming (rotating) the eight city cards — every simulated game now ends in ~20 turns. Measured seat advantage favoured the *second* player, so the start became a pie rule: higher pip total chooses who goes first.
 
-*v1.2 (after playtests 01–02):* deal **9 roads each**, counted aloud, with the other **10 set aside unseen** — so the game now has a little hidden information: you know your own 9 roads but must read your rival's from what they build. **Toll** scoring is in the base game (+1 per road you built on a fulfilled contract's shortest route), which removes the pass-to-win line because a player who builds nothing collects no Toll. Roads are laid **touching their source city**, showing the destination face (the layout convention the first table found). Still open: the end-of-game trigger (the rulebook still ends on two consecutive passes; the candidate is the eighth city dimming) and official 2–4P support. See [CROSSROADS_rulebook.md](Crossroads/CROSSROADS_rulebook.md).
+*v1.3 (December 2026, not yet played):* **skipping now puts out a light**, the game ends the moment the **eighth light** goes out, and the last light can't flip a road. This replaces the two-passes ending that felt unfair at both tables. Chosen from seven endings in a new simulator whose players can't see each other's hands ([design analysis §9](Crossroads/CROSSROADS_design_analysis.md)).
+
+*v1.2 (after playtests 01–02):* deal **9 roads each**, counted aloud, with the other **10 set aside unseen** — so the game now has a little hidden information: you know your own 9 roads but must read your rival's from what they build. **Toll** scoring is in the base game (+1 per road you built on a fulfilled contract's shortest route), which removes the pass-to-win line because a player who builds nothing collects no Toll. Roads are laid **touching their source city**, showing the destination face (the layout convention the first table found). Still open: official 2–4P support. See [CROSSROADS_rulebook.md](Crossroads/CROSSROADS_rulebook.md).
 
 *First table test (June 2026):* Tested a simplified no-flip version at 7 and 9 symbols. The 7-symbol deck was too sparse; 9 symbols worked well. The core connection mechanic produces interesting decisions. Two bugs found: first-turn paralysis (no obvious anchor for the opening move) and an asymmetric end-of-game problem (double-pass rule feels unfair when players are ready to stop at different times). An organic physical layout convention emerged (card touches source city, shows destination face). Verdict: **iterate** — the flip economy (v1.1's Signal Fires) is untested and is the priority next step. See [CROSSROADS_playtest_01.md](Crossroads/CROSSROADS_playtest_01.md).
 
 *Second table test (June 2026, off-spec):* an **off-spec** session (drifted to 3P / 9 cards; Signal Fires barely used) that again failed to test the flip economy, but surfaced a **CRITICAL pass-to-win line** — passing every turn (building nothing, keeping every card as a contract) won overwhelmingly because the network connected nearly every pair anyway, so the "keeping a road deletes it" tension didn't bite. Also re-confirmed the **end-trigger unfairness** (now twice-flagged) and **14-card hands overwhelming first-timers** (9 felt far better). Verdict: **iterate, on notice** — the pass-to-win finding must be reproduced (or refuted) under **proper 2P + Signal Fires** play, where flips can deny a passer's routes; the leading candidate fix is promoting the **Toll Roads** scoring (rewards roads you built) into the base game. See [CROSSROADS_playtest_02.md](Crossroads/CROSSROADS_playtest_02.md).
 
-*Outstanding questions (priority): under 2P with Signal Fires actually used, does pass-to-win survive? Does an eighth-dim end trigger fix the end-of-game unfairness? Do the recorded flip questions (does eight flips ache? does dimming read at a glance?) finally get tested? Does a reduced-hand teaching ramp cure the 14-card cold start?*
+*Outstanding questions (priority): under 2P with Signal Fires actually used, does pass-to-win survive? Does the v1.3 ending feel fair at the table? Do the recorded flip questions (does eight flips ache? does dimming read at a glance?) finally get tested? Does a reduced-hand teaching ramp cure the 14-card cold start?*
 
 **OUROBOROS** [Ouroboros/](Ouroboros) · 1 · ~10–15 min · Solo serpent-building puzzle · **Rough edges** · `physically played` · `v1.1, revived · sim-validated 1.74×`
 

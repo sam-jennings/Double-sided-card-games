@@ -204,3 +204,60 @@ The static-6 reference holds at 1.96×, so the small hand is not the cause — t
 **Verdict: rejected in favour of static deal-9.** Drawing's only gain is a momentary hand of 6 vs 9 — paid for with a diluted 2P skill gap, a handling hazard, weaker deck-tie, and extra rules. Nine is already the playtested-comfortable number, so the gap closed is small.
 
 **Parked thread:** the one draw variant that might beat static-9 is an **open draft** (choose from a face-up row), which would turn the no-card-back handling problem into a feature and likely restore the skill gap by replacing random draw with choice. It still weakens pair-exhaustion and is a larger redesign into a different game. Kept warm as a future "dynamic CROSSROADS" exploration; not pursued now.
+
+
+---
+
+## 9. How the game ends (December 2026, v1.3)
+
+*Answers Bug 2 (the ending felt unfair in both playtests) and the designer's report that skipping play broke the game. Simulator: [crossroads_endings_sim.py](crossroads_endings_sim.py), 2 players, deal 9, Toll, eight lights. 300 games per cell, seed 42, each deal played from both seats.*
+
+### Why a new simulator
+
+The greedy bot in `crossroads_sim.py` scores its rival's secret cards, so the numbers in §6–§8 that involve it come from a player who can see too much. In the new simulator a player knows only its own hand, the built roads, who built them, and how many cards the rival holds. It also counts Toll while playing, which the old bots did not.
+
+Players compared: a *builder* (improves its own routes, never attacks), a *denier* (also hurts the rival's likely hand), a *planner* (imagines hands the rival could hold and plays each choice out loosely), a *skipper* (skips every turn), a *quitter* (stops as soon as it thinks it is ahead) and a *staller* (won't end the game while behind). The planner is a rough ceiling, not a person.
+
+### The root cause
+
+Skipping was free, and it was also the way to end the game. So a skip could stall, or end the game before anything was built, at no cost. Toll stops the skipper from winning often, but not from spoiling the game: under v1.2, the skipper forced a 0–0 draw in 163 of 200 games against the planner, because the planner had nothing to gain by building first and skipped too. Under v1.3 that falls to 34 of 200.
+
+### Seven endings
+
+| Ending | Always ends? | Skipper's result v planner | Last move changes who is winning (planner mirror) | Planner v denier |
+|---|---|---:|---:|---:|
+| Two passes in a row (v1.2) | Yes | 41% | 40% | 70% |
+| Eighth flip only (the v1.2 candidate) | **No** | 9% | 63% | 58% |
+| Eighth flip, or two passes | Yes | 40% | 45% | 59% |
+| A pass is a stop, rival gets one more turn | Yes | 33% | 59% | 30% |
+| Skipping puts out a light | Yes | 10% | 69% | 51% |
+| The same, then one last build for the rival | Yes | 7% | 49% | 66% |
+| **The same, but the last light can't flip a road (v1.3)** | **Yes** | **9%** | **27%** | **75%** |
+
+Draws count as half a win in every percentage.
+
+- **Ending on the eighth flip alone fails.** If nobody flips, the game never ends. It ran to the 200-turn cap in 45% of skipper v denier games and 63% of quitter v denier games.
+- **One more turn after a stop fails.** The game is over in two or three turns against a skipper, and planning ahead stops paying.
+- **Making a skip cost a light fixes both.** Every turn builds one of at most 18 roads or puts out one of eight lights, so no game can last more than 26 turns, whatever the players do.
+- **The last light matters.** If the eighth light can also flip a road, the final flip decides the game with no answer: the last move changed the leader in 69% of planner games. When the last light only ends the game, the player who makes the last flip always gives the rival a turn to respond, and this falls to 27%.
+
+### v1.3 against the targets set before the run
+
+| Target | Result |
+|---|---|
+| Every game ends | Met: 26 turns at most, about 15–17 in practice |
+| A skipper wins under 15% | Met, narrowly against the weakest opponent: 14% v builder, 8% v denier, 9% v planner |
+| Stopping once ahead doesn't beat playing on | Met: 16% v denier, 15% v planner |
+| Neither seat above 60% between planners | Met: first player 52% |
+| The planner beats simpler players | Met: 75% v denier; the denier wins 85% v builder |
+
+A repeat on 300 fresh deals (seed 7) agreed: skipper 9–10%, quitter 12–20%, first player 48%, planner 77% v denier.
+
+The seventh ending (last light can't flip) was added after a first small run of the other six showed how often the final flip decided the game. The targets did not change.
+
+### What only a table can answer
+
+- Does closing the game while ahead feel earned, or does the player who is behind feel shut out? In the simulator the longest run of skips while the other player acted averaged about one turn, but a bot doesn't resent it.
+- Can players keep track of who built which road? Toll depends on it and the cards don't record it. v1.3 asks one player to mark their roads.
+- Is turning a city card sideways awkward once roads touch it?
+- Only 2 players were simulated. The 3- and 4-player counts in §6–§7 have not been checked with this ending.
