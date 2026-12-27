@@ -65,6 +65,8 @@ button.tc { cursor: pointer; }
 .gap.ready { border-color: var(--brass); cursor: pointer; }
 .gap.ready:hover { background: var(--night-line); }
 .just:not(.sel) { box-shadow: 0 0 0 3px #86D6FE, 0 2px 5px rgba(8, 16, 21, .4); }
+/* The card that takes the trick */
+.wins:not(.sel) { box-shadow: 0 0 0 4px #F7DC58, 0 2px 5px rgba(8, 16, 21, .4); }
 .area.heap { --w: clamp(62px, 13vh, 104px); }
 .area.slots { --w: clamp(48px, 9vh, 74px); }
 .area.slots .cards { flex-wrap: nowrap; }
@@ -113,6 +115,8 @@ button.tc { cursor: pointer; }
 .acts p { margin: 0 6px; }
 .acts .btn, .acts .btn:hover { min-height: 44px; padding: 8px 17px; font-size: 16px; }
 .acts .btn { background: var(--ivory); border-color: var(--ivory); color: var(--ink); }
+.on-btn { display: inline-block; width: 22px; }
+.on-btn svg { display: block; width: 100%; height: auto; }
 .acts .btn.line { background: transparent; color: var(--night-text); border-color: #7B8A90; }
 .tools { display: flex; align-items: center; gap: 2px; }
 .tools h3 { flex: 1; font: 500 14px var(--sans); color: var(--night-soft); }

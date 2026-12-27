@@ -300,7 +300,7 @@ function areaEl(a) {
   } else if (a.kind === 'slots') {
     body = ids.map((id, i) => cardEl(id, s.up[id], { on: () => pick(id), big: a.owner === me, label: `Card ${i + 1}: ${signOf(s.up[id])} on top` }));
   } else {
-    body = ids.map((id) => { const tag = g.tag && g.tag(s, id, a.id); return h('span', { class: 'played' }, cardEl(id, s.up[id], { on: () => pick(id), spin: s.spin[id], big: a.kind === 'row' }), tag && h('small', {}, nameOf(tag.p), tag.text && h('i', {}, tag.text))); });
+    body = ids.map((id) => { const tag = g.tag && g.tag(s, id, a.id); return h('span', { class: 'played' }, cardEl(id, s.up[id], { on: () => pick(id), spin: s.spin[id], big: a.kind === 'row', cls: tag && tag.win ? 'wins' : '', label: tag && tag.win ? signOf(s.up[id]) + ', takes the trick' : null }), tag && h('small', {}, nameOf(tag.p), tag.text && h('i', {}, tag.text))); });
     if (packing) body.push(...packed.map((id) => h('span', { class: 'played' }, cardEl(id, upOf(id), { cls: 'draft', big: true, label: `${signOf(upOf(id))}, only you can see this yet. Take it back`, on: () => { packs[a.id] = packed.filter((x) => x !== id); paint(); } }))));
     const gaps = a.size ? a.size - ids.length - (packing ? packed.length : 0) : 0;
     if (gaps > 0) {
@@ -369,7 +369,7 @@ function actionsEl() {
   const inHand = area === handOf(me);
   const offered = g.actions(s, me, picked);
   for (const a of offered) {
-    out.push(button(a.label, () => {
+    out.push(button(a.sign ? [h('span', { class: 'on-btn', 'aria-hidden': 'true', svg: signSvg(signOf(a.sign), SIGN[signOf(a.sign)].ivory, '#FFFDF7') }), a.label] : a.label, () => {
       const steps = a.choose ? a.steps.map((st) => (st[0] === 'move' && st[1].some((c) => c.from === a.choose) ? ['move', st[1].map((c) => ({ ...c, up: upOf(c.id) })), st[2]] : st)) : a.steps;
       act({ ...a, steps });
     }, 'btn' + (a.face ? ' faced' : ''), { disabled: busy || a.off, 'data-key': 'a:' + a.label }));

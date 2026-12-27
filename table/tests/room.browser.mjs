@@ -30,11 +30,12 @@ try{
  await P[1].context().setOffline(true);await P[1].waitForSelector('.offline');await a.click('.btn:has-text("Draw 3")');await P[1].context().setOffline(false);await P[1].waitForSelector('.status.yours',{timeout:9000});console.log('caught up after losing connection');
  // new game for three, then two press at once
  await a.click('[data-key=menu]');await a.click('text="New game"');await a.click('dialog .pick:text-is("BLIGHT")');await a.click('dialog .btn:text-is("Deal")');await Promise.all(P.map(p=>p.waitForSelector('.felt.blight')));
- for(const p of P){await p.waitForSelector('.status.yours');await p.locator('.hand .tc').first().click();await p.click('.acts .btn:has-text("Play it")');}
+ for(const p of P){await p.waitForSelector('.status.yours');await p.locator('.hand .tc').first().click();await p.click('.acts .btn:has-text("Play as")');}
  await Promise.all(P.map(p=>p.waitForSelector('text="Turn the cards over"')));
- await Promise.all(P.map(p=>p.click('text="Turn the cards over"')));await Promise.all(P.map(p=>p.waitForSelector('text="I take the trick"')));
- /* the slower one may find the button already gone */ await Promise.allSettled([P[0],P[1]].map(p=>p.click('text="I take the trick"',{timeout:2500})));await P[2].waitForSelector('text=/leads/');await a.waitForTimeout(1500);
- console.log('after two pressed at once:',await Promise.all(P.map(p=>p.locator('.status b').innerText())), 'rot',await P[2].locator('.area.strip h3 span').allInnerTexts());
+ await Promise.all(P.map(p=>p.click('text="Turn the cards over"')));await Promise.all(P.map(p=>p.waitForSelector('.wins')));
+ const can=await Promise.all(P.map(p=>p.locator('text="I take the trick"').count()));console.log('one player may take it:',can,await P[2].locator('.status b').innerText());
+ await Promise.all(P.map((p,i)=>p.screenshot({path:`/tmp/t/net-trick${i}.png`})));await P[can.indexOf(1)].click('text="I take the trick"');await P[2].waitForSelector('text=/leads/');await a.waitForTimeout(1500);
+ console.log('after the trick:',await Promise.all(P.map(p=>p.locator('.status b').innerText())), 'rot',await P[2].locator('.area.strip h3 span').allInnerTexts());
  await P[2].screenshot({path:'/tmp/t/net-cy.png'});
  // LODGE: everybody looks at the same moment; what one player sees privately is on nobody else's screen
  await a.click('[data-key=menu]');await a.click('text="New game"');await a.click('dialog .pick:text-is("LODGE")');await a.click('dialog .btn:text-is("Deal")');await Promise.all(P.map(p=>p.waitForSelector('.felt.lodge')));

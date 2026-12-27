@@ -12,8 +12,11 @@
 //   deal(s)             lay out the shuffled deck (s.at.pile, top card first)
 //   showDeal            true when the rules want players to see the sides that show as others are dealt
 //   status(s)           { p, text, all? } whose move it is. '{p}' in the text becomes that player's name.
-//                       When several people act at once, p is null and `all` lists who hasn't yet
+//                       When several people act at once, p is null and `all` lists who hasn't yet.
+//                       `rote: true` when they only have to press the button: the log doesn't count it as thinking
+//   tag(s, id, area)    words under a card in a row or strip: { p, text, win? }. `win` outlines the card
 //   actions(s, me, sel) the buttons: { label, say, steps, main?, off? }; `sel` is { id, up, area } or null
+//                         sign   the number of a sign to draw on the button
 //                         peek   ids to show this player from underneath, privately, once the move is made
 //                         touch  ids to outline on every screen, so people see which cards were handled
 //                         any    true if it still stands after somebody else has moved (acting at once)
@@ -199,6 +202,8 @@ const deadlock = {
 // ── BLIGHT ──────────────────────────────────────────────────────────────────────────
 const ledSign = (s) => { const id = s.at.trick[0]; return id ? (s.flags.turned ? otherSide(id, s.up[id]) : s.up[id]) : null; };
 const wasShowing = (s, id) => (s.flags.turned ? otherSide(id, s.up[id]) : s.up[id]);
+/** Once the cards are turned over: those that were played showing the led sign, highest number now first. */
+const contenders = (s) => s.at.trick.filter((id) => wasShowing(s, id) === ledSign(s)).sort((a, b) => s.up[b] - s.up[a]);
 const blight = {
   name: 'BLIGHT', rules: 'blight', walk: 'blight', players: [3, 4, 6],
   blurb: 'Dodge the rot by not winning tricks. About 25 minutes.',
@@ -207,26 +212,32 @@ const blight = {
     ...seats(n).map((p) => ({ id: 'rot:' + p, label: 'Rot pile', kind: 'strip', owner: p, under: 'open' })),
   ],
   deal: (s) => dealHands(s, 36 / s.n),
-  tag(s, id, area) { // under each card in the trick: who played it
+  tag(s, id, area) { // under each card in the trick: who played it, and as what once that side is out of sight
     if (area !== 'trick') return null;
+    if (s.flags.turned) return { p: s.by[id], text: 'played as ' + sign(wasShowing(s, id)), win: id === contenders(s)[0] };
     return { p: s.by[id], text: id === s.at.trick[0] ? 'led' : wasShowing(s, id) === ledSign(s) ? '' : 'didn’t follow' };
   },
   areaNote: (s, area) => (area === 'trick' && s.at.trick.length ? sign(ledSign(s)) + ' was led' : ''),
   over: (s) => !s.at.trick.length && seats(s.n).every((p) => !s.at[handOf(p)].length),
   status(s) {
     if (this.over(s)) return { p: null, text: 'The round is over. Count the rot.' };
-    if (s.flags.turned) return { p: null, text: `Of the cards that showed ${sign(ledSign(s))}, the highest number now takes the trick.` };
+    if (s.flags.turned) {
+      const [top, ...rest] = contenders(s); const led = sign(ledSign(s));
+      return { p: s.by[top], rote: true, text: '{p} takes the trick: ' + (rest.length ? `${s.up[top]} is the highest of the cards played as ${led}.` : `nobody else played ${led}.`) };
+    }
     if (s.at.trick.length === s.n) return { p: null, text: 'Everybody has played. Turn the cards over.' };
     return { p: s.turn, text: s.at.trick.length ? '{p} plays a card.' : '{p} leads.' };
   },
   actions(s, me, sel) {
     if (s.at.trick.length === s.n) {
+      if (s.flags.turned && me !== s.by[contenders(s)[0]]) return [];
       return s.flags.turned
         ? [{ label: 'I take the trick', say: 'trick', main: true, steps: [['move', s.at.trick.map((id) => ({ id, from: 'trick' })), 'rot:' + me], ['flag', 'turned', false], ['add', 'tricks' + me, 1], ['turn', me]] }]
         : [{ label: 'Turn the cards over', say: 'turnover', main: true, steps: [['flip', s.at.trick.slice()], ['flag', 'turned', true]] }];
     }
     if (!sel || sel.area !== handOf(me)) return [];
-    return [{ label: 'Play it showing ' + sign(sel.up), say: 'play', main: true, off: s.turn !== me, steps: [['move', [{ id: sel.id, from: handOf(me), up: sel.up }], 'trick'], ['turn', (me + 1) % s.n]] }];
+    // One button for each side, the side facing the player first, so that nobody has to turn the card before playing it
+    return [sel.up, otherSide(sel.id, sel.up)].map((up) => ({ label: 'Play as ' + sign(up), sign: up, say: 'play', main: true, off: s.turn !== me, steps: [['move', [{ id: sel.id, from: handOf(me), up }], 'trick'], ['turn', (me + 1) % s.n]] }));
   },
   count(s) {
     const rot = seats(s.n).map((p) => sum(s.at['rot:' + p].map((id) => s.up[id])));
@@ -245,10 +256,8 @@ const blight = {
     const slips = plays.filter((x) => x.off && x.could);
     if (plays.length) out.push(`Couldn’t follow the led sign: ${each((p) => plays.filter((x) => x.p === p && x.off && !x.could).length)}.`);
     if (slips.length) out.push(`Rule slip: ${seats(r.n).filter((p) => slips.some((x) => x.p === p)).map((p) => `${who(p)} ${times(slips.filter((x) => x.p === p).length)}`).join(', ')} didn’t follow while holding a card with the led sign.`);
-    const wrong = r.steps.filter((x) => x.say === 'trick').filter((x) => {
-      const s = x.before; const led = s.at.trick.filter((id) => wasShowing(s, id) === ledSign(s)); const top = led.sort((a, b) => s.up[b] - s.up[a])[0];
-      return s.by[top] !== x.p;
-    });
+    // Only in games from before 27 December 2026: since then only the right player gets the button
+    const wrong = r.steps.filter((x) => x.say === 'trick' && x.before.by[contenders(x.before)[0]] !== x.p);
     if (wrong.length) out.push(`Rule slip: the wrong player took the trick ${times(wrong.length)}.`);
     if (r.result) {
       out.push(`Tricks taken: ${each((p) => r.result.extra.tricks[p])}.`);

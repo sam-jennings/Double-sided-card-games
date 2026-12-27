@@ -51,7 +51,7 @@ export function matches(moves, now = Date.now()) {
     // move they don't, so thinking time uses `took`, measured on the mover's own screen.
     const gap = m.at && last ? m.at - last : null; if (m.at) last = m.at; const took = m.took ?? (gap === null ? null : Math.max(0, gap));
     // Whose move it was before this one, so that a wait on somebody else is not counted as thinking
-    const turn = x && x.before ? GAMES[round.end.game].status(x.before).p : null;
+    const st = x && x.before ? GAMES[round.end.game].status(x.before) : null; const turn = st && !st.rote ? st.p : null;
     round.events.push({ n, p: m.p, t: m.t, say: m.say, gap, took, thinking: turn === m.p, used: m.used, gathers: m.gathers, undone: undone.has(n), undid: m.t === 'undo' });
     if (m.t === 'stop') match.stopped = true;
     if (x) {

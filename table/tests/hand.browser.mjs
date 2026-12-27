@@ -25,7 +25,7 @@ assert.ok(g.slice(0, k).every((c) => has(c.id, sign) && c.side === N[sign - 1]))
 await p.screenshot({ path: '/tmp/t/gather.png' });
 await p.click(`[data-key=g${sign}]`); const back = await hand(); assert.deepEqual(ids(back), ids(g)); assert.ok(back.slice(0, k).every((c) => c.side !== N[sign - 1])); assert.deepEqual(plain(back.slice(k)), plain(g.slice(k)));
 await p.screenshot({ path: '/tmp/t/gather2.png' }); await p.click('[data-key=gather]'); await p.click('[data-key=sort]'); const last = await hand();
-await p.locator('.hand .tc').nth(4).click(); await p.click('.acts .btn:has-text("Play it")');
+await p.locator('.hand .tc').nth(4).click(); await p.click('.acts .btn:has-text("Play as")');
 // alone, the table moves on to the next seat; coming back finds the hand as it was left
 await p.click('[data-key=v0]'); assert.deepEqual(ids(await hand()), ids(last).filter((_, i) => i !== 4)); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
 const sent = await p.evaluate(() => localStorage.getItem('deck-table:practice')); assert.equal(JSON.parse(sent).at(-1).gathers, 1);

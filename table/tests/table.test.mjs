@@ -90,14 +90,13 @@ function play(name, n, seed) {
       if (s.flags.stage === 'keep') { const own = any(s.at['lodge:' + p]); sel = { id: own, up: s.up[own], area: 'lodge:' + p }; }
       for (let q = 0; q < n; q++) assert.equal(s.at['lodge:' + q].length, 4, 'always four cards');
     }
-    const options = g.actions(s, name === 'blight' && s.flags.turned ? Math.floor(random() * n) : p, sel).filter((a) => !a.off);
+    if (name === 'blight' && s.flags.turned) for (let q = 0; q < n; q++) assert.equal(g.actions(s, q, null).length, q === p ? 1 : 0, 'only the taker gets the button');
+    const options = g.actions(s, p, sel).filter((a) => !a.off);
     assert.ok(options.length, name + ': ' + st.text);
-    const who = name === 'blight' && s.flags.turned ? seatFrom(options[0]) : p;
-    s = act(s, who, any(options));
+    s = act(s, p, any(options));
   }
   return { s, turns, moves };
 }
-const seatFrom = (a) => a.steps.find((x) => x[0] === 'turn')[1];
 
 test('SILK CUT: 200 games run to the end, six cuts each, every card won', () => {
   for (let seed = 0; seed < 200; seed++) {
@@ -126,6 +125,21 @@ test('BLIGHT: 3, 4 and 6 players, every card ends in a rot pile', () => {
     assert.equal(Object.keys(s.at).filter((a) => a.startsWith('rot')).reduce((a, k) => a + s.at[k].length, 0), 36);
     assert.equal(Array.from({ length: n }, (_, p) => s.flags['tricks' + p] || 0).reduce((a, b) => a + b), 36 / n);
   }
+});
+test('BLIGHT: the rulebook’s example. Ben takes 18 points, though Cara’s Crown is higher', () => {
+  const g = GAMES.blight; let s = deal(start('blight', 3)); const cards = [['2-4', 4], ['4-7', 4], ['1-9', 1]];
+  for (const a of Object.keys(s.at)) s.at[a] = s.at[a].filter((id) => !cards.some((c) => c[0] === id));
+  cards.forEach(([id, up], p) => { s.at[handOf(p)].push(id); s.up[id] = up; });
+  // Each button plays the side it names, whichever side faces the player, and the side facing them comes first
+  for (const p of [0, 1, 2]) {
+    const [id, up] = cards[p]; const far = sides(id).find((x) => x !== up); const seen = g.actions(s, p, { id, up: far, area: handOf(p) });
+    assert.deepEqual(seen.map((a) => a.sign), [far, up]); s = act(s, p, seen[1]); assert.equal(s.up[id], up);
+  }
+  assert.equal(g.tag(s, '1-9', 'trick').text, 'didn’t follow'); s = act(s, 2, g.actions(s, 2, null)[0]);
+  assert.deepEqual(g.status(s), { p: 1, rote: true, text: '{p} takes the trick: 7 is the highest of the cards played as Flame.' });
+  assert.deepEqual(cards.map(([id]) => g.tag(s, id, 'trick')), [{ p: 0, text: 'played as Flame', win: false }, { p: 1, text: 'played as Flame', win: true }, { p: 2, text: 'played as Moon', win: false }]);
+  assert.deepEqual([0, 1, 2].map((p) => g.actions(s, p, null).length), [0, 1, 0]); s = act(s, 1, g.actions(s, 1, null)[0]);
+  assert.equal(g.count(s).extra.tricks[1], 1); assert.equal(s.at['rot:1'].reduce((a, id) => a + s.up[id], 0), 18); assert.equal(s.turn, 1);
 });
 test('BLIGHT: taking every trick scores 0, and everybody else the lot', () => {
   const s = deal(start('blight', 3)); s.at['rot:1'] = fullDeck(); s.flags.tricks1 = 12; for (const id of fullDeck()) s.up[id] = sides(id)[0];
@@ -262,7 +276,8 @@ test('LOG: BLIGHT rule slips are spotted: not following, and the wrong player ta
   go(0, sel(0, lead));
   const off = s.at['hand:1'].map((id) => ({ id, up: sides(id).find((x) => x !== lead.up) }))[0]; go(1, sel(1, off));
   const third = s.at['hand:2'][0]; go(2, sel(2, { id: third, up: sides(third).find((x) => x !== lead.up) }));
-  go(0, g.actions(s, 0, null)[0]); go(1, g.actions(s, 1, null)[0]); // only the leader showed the sign, so the leader should have taken it
+  go(0, g.actions(s, 0, null)[0]); assert.equal(g.status(s).p, 0); assert.match(g.status(s).text, /nobody else played/); // only the leader showed the sign
+  const [mine] = g.actions(s, 0, null); go(1, { ...mine, steps: mine.steps.map((x) => (x[0] === 'move' ? [x[0], x[1], 'rot:1'] : x)) }); // as an older page allowed
   const [k] = logOf([...moves, { t: 'stop', p: 0 }]); const text = report(k);
   assert.match(text, /Rule slip: Player B once/); assert.match(text, /wrong player took the trick once/);
 });

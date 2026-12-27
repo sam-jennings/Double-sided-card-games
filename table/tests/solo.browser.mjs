@@ -41,7 +41,7 @@ const [T,Gm,N]=process.argv.slice(2); for(const [w,h,tag] of T=='ph'?[[390,780,'
      else if(st.includes('may knock')){ await go(i>70?'Knock':'End my turn'); if(i>70) await shot('knocked'); }
      else await acts.first().click();
    } else if(g=='DEADLOCK'){ await p.locator('.grid .tc:not(.owned)').nth((i*7)%(36-i)).click(); if(i==20) await shot('mid'); await p.click(`.acts .btn >> nth=${i%2}`); }
-   else { if(st.includes('leads')||st.includes('plays')){ await p.locator('.hand .tc').first().click(); if(i==1) await shot('sel'); await p.click('.acts .btn:has-text("Play it")'); } else { await p.click('.acts .btn'); if(i<8&&st.includes('Everybody')) await shot('turned'); } if(i==Math.floor(36*.9)) await shot('mid'); }
+   else { if(st.includes('leads')||st.includes('plays')){ await p.locator('.hand .tc').first().click(); if(i==1) await shot('sel'); await p.click('.acts .btn:has-text("Play as")'); } else { await p.click('.acts .btn'); if(i<8&&st.includes('Everybody')) await shot('turned'); } if(i==Math.floor(36*.9)) await shot('mid'); }
   }
   await shot('end'); await p.click('[data-key=count]'); await shot('count'); await p.click('dialog .btn'); await p.waitForSelector('dialog >> text=Total'); await shot('score');
   await p.click('dialog .btn'); await p.waitForTimeout(200); console.log(g,n,'round 2:',await p.locator('.status').innerText()); await p.context().close();
