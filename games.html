@@ -324,12 +324,14 @@ const IC = {
 /* ---------- Game data ----------
    `easy` marks a game that a group can learn from its rules with nobody there to explain:
    true for every player count, or a list where only some counts suit.
+   `solo` marks a game made for one, even if its rules let others join in. The Players filter
+   lists it under 1 only; `players` and `supported` still give every count the rules allow.
    Metadata mirrors the YAML properties on each game's main document.
    COLLECTION_OVERVIEW.md is the complete human-readable catalogue; the
    authoritative rules or concept load live from the linked Markdown file. */
 const GAMES = [
   {
-    id: 'twelve-trials', name: 'TWELVE TRIALS', tag: 'Solo · Puzzle', pair: ['Eye', 'Star'],
+    id: 'twelve-trials', name: 'TWELVE TRIALS', tag: 'Solo · Puzzle', solo: true, pair: ['Eye', 'Star'],
     players: '1–3', pmin: 1, pmax: 3, time: 30, timeLabel: '15–30 min', weight: 'Medium',
     supported: [1, 2, 3], played: true,
     state: 'Rough edges', stage: 'Rough edges · physically played, new rules not yet tried',
@@ -359,7 +361,7 @@ const GAMES = [
     ]
   },
   {
-    id: 'orrery', name: 'THE ORRERY', pictures: true, tag: 'Solo · Puzzle', pair: ['Star', 'Eye'],
+    id: 'orrery', name: 'THE ORRERY', pictures: true, tag: 'Solo · Puzzle', solo: true, pair: ['Star', 'Eye'],
     players: '1–3', pmin: 1, pmax: 3, time: 20, timeLabel: '15–25 min', weight: 'Medium',
     supported: [1, 2, 3], easy: true, played: true,
     state: 'Rough edges', stage: 'Rough edges · physically played, fixes queued',
@@ -508,7 +510,7 @@ const GAMES = [
     ]
   },
   {
-    id: 'ouroboros', name: 'OUROBOROS', tag: 'Solo', pair: ['Wave', 'Leaf'],
+    id: 'ouroboros', name: 'OUROBOROS', tag: 'Solo', solo: true, pair: ['Wave', 'Leaf'],
     players: '1', pmin: 1, pmax: 1, time: 12, timeLabel: '10–15 min', weight: 'Medium',
     supported: [1], played: true,
     state: 'Rough edges', stage: 'Rough edges · physically played; revived v1.1 needs retest',
@@ -523,7 +525,7 @@ const GAMES = [
     ]
   },
   {
-    id: 'cairn', name: 'CAIRN', pictures: true, tag: 'Solo', pair: ['Leaf', 'Crown'],
+    id: 'cairn', name: 'CAIRN', pictures: true, tag: 'Solo', solo: true, pair: ['Leaf', 'Crown'],
     players: '1', pmin: 1, pmax: 1, time: 10, timeLabel: '~10 min', weight: 'Light',
     supported: [1], easy: true, played: true,
     state: 'Rough edges', stage: 'Rough edges · physically played; next test needs a detailed record',
@@ -871,7 +873,7 @@ const GAMES = [
     ]
   },
   {
-    id: 'covenant', name: 'COVENANT', tag: 'Solo · Campaign', pair: ['Moon', 'Crown'],
+    id: 'covenant', name: 'COVENANT', tag: 'Solo · Campaign', solo: true, pair: ['Moon', 'Crown'],
     players: '1–4', pmin: 1, pmax: 4, time: 15, timeLabel: '~15 min/chapter', weight: 'Medium',
     supported: [1, 2, 3, 4], played: false,
     state: 'Untested', stage: 'Untested · sim-validated, chapter one solved',
@@ -916,7 +918,7 @@ GAMES.forEach((g, i) => {
   btn.dataset.id = g.id;
   btn.dataset.index = i;
   btn.dataset.name = g.name;
-  btn.dataset.players = g.supported.join(',');
+  btn.dataset.players = (g.solo ? [1] : g.supported).join(',');
   btn.dataset.pmax = g.pmax;
   btn.dataset.time = g.time;
   btn.dataset.weight = g.weight;
