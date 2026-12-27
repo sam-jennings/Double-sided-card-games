@@ -116,13 +116,13 @@ async function send(move, still) {
 }
 /** Make a table move, unless it stopped being possible while we were catching up. */
 async function act(a) {
-  const p = seat(); const start = room.start; const was = JSON.stringify([T().turn, T().flags]);
+  const p = seat(); const start = room.start; const { flags } = T(); const was = JSON.stringify([T().turn, flags]);
   const move = { t: 'do', p, say: a.say, steps: a.steps };
   if (a.count) move.count = a.count;
   if (a.touch) move.touch = a.touch;
   const gathered = gathers[p] || 0; if (gathered) move.gathers = gathered;
   if (innerWidth < 640) (used[p] ??= {}).phone = 1;
-  const same = () => room.start === start && apply(T(), move) && (a.any || JSON.stringify([T().turn, T().flags]) === was);
+  const same = () => room.start === start && apply(T(), move) && (Array.isArray(a.any) ? a.any.every((f) => T().flags[f] === flags[f]) : a.any || JSON.stringify([T().turn, T().flags]) === was);
   const ok = await send(move, same);
   if (ok) { sel = null; if (gathered) gathers[p] -= gathered; for (const s of a.steps) if (s[0] === 'move') for (const c of s[1]) delete showing[c.id]; if (a.packs) packs = {}; paint(); if (a.peek) peek(p, a.peek); }
 }
@@ -160,6 +160,7 @@ function watchCards(m, n) {
   }
   if (m.t === 'do') {
     const t = replay(moves.slice(0, n)).table; if (!t || !apply(t, m)) return;
+    if (GAMES[t.game].bag) return; // drawn unseen
     for (const s of m.steps) if (s[0] === 'draw') show(m.p, t.at.pile.slice(0, s[1]).map((id) => ({ up: t.up[id] })));
   }
 }
@@ -298,7 +299,14 @@ function areaEl(a) {
     const id = ids.at(-1);
     body = id ? cardEl(id, s.up[id], { on: () => pick(id), big: true, label: `Top card shows ${signOf(s.up[id])}` }) : h('span', { class: 'gap', 'aria-hidden': 'true' });
   } else if (a.kind === 'slots') {
-    body = ids.map((id, i) => cardEl(id, s.up[id], { on: () => pick(id), big: a.owner === me, label: `Card ${i + 1}: ${signOf(s.up[id])} on top` }));
+    body = ids.map((id, i) => {
+      const flat = a.sideways && s.spin[id] === 90;
+      const card = cardEl(id, s.up[id], { on: () => pick(id), big: a.owner === me, spin: a.sideways ? s.spin[id] : 0, label: `Card ${i + 1}: ${signOf(s.up[id])} on top${flat ? ', sideways' : ''}` });
+      const under = a.under === 'owner' && a.owner === me && otherSide(id, s.up[id]); // on nobody else's screen
+      return a.sideways || under ? h('span', { class: 'slot' }, a.sideways ? h('span', { class: 'square' }, card) : card, under && h('small', { 'aria-label': `Hiding ${signOf(under)}, ${under}` }, 'hides ', h('span', { svg: signSvg(signOf(under), SIGN[signOf(under)].midnight, '#1A272E') }), h('b', {}, under))) : card;
+    });
+  } else if (a.kind === 'pairs') { // sorted, so that a card is quick to look up
+    body = ids.slice().sort().map((id) => h('button', { type: 'button', class: 'duo' + (sel === id ? ' sel' : '') + (room.touch.includes(id) ? ' just' : ''), 'data-key': id, 'aria-label': sides(id).map(signOf).join(' and '), 'aria-pressed': String(sel === id), onclick: () => pick(id) }, sides(id).map((x) => h('span', { svg: miniSvg(signOf(x)) }))));
   } else {
     body = ids.map((id) => { const tag = g.tag && g.tag(s, id, a.id); return h('span', { class: 'played' }, cardEl(id, s.up[id], { on: () => pick(id), spin: s.spin[id], big: a.kind === 'row', cls: tag && tag.win ? 'wins' : '', label: tag && tag.win ? signOf(s.up[id]) + ', takes the trick' : null }), tag && h('small', {}, nameOf(tag.p), tag.text && h('i', {}, tag.text))); });
     if (packing) body.push(...packed.map((id) => h('span', { class: 'played' }, cardEl(id, upOf(id), { cls: 'draft', big: true, label: `${signOf(upOf(id))}, only you can see this yet. Take it back`, on: () => { packs[a.id] = packed.filter((x) => x !== id); paint(); } }))));
@@ -311,7 +319,7 @@ function areaEl(a) {
     }
   }
   const note = g.areaNote && g.areaNote(s, a.id);
-  return h('section', { class: 'area ' + a.kind, 'data-area': a.id, 'aria-label': a.label + (a.owner != null ? ', ' + nameOf(a.owner) : '') }, !(a.kind === 'slots' && !note) && h('h3', {}, a.label, ['strip', 'heap'].includes(a.kind) ? h('span', {}, ' ' + ids.length) : '', note && h('span', {}, ' · ' + note)), h('div', { class: 'cards', style: a.cols ? { '--cols': a.cols } : null }, body));
+  return h('section', { class: 'area ' + a.kind, 'data-area': a.id, 'aria-label': a.label + (a.owner != null ? ', ' + nameOf(a.owner) : '') }, !(a.kind === 'slots' && !note) && h('h3', {}, a.label, ['strip', 'heap', 'pairs'].includes(a.kind) ? h('span', {}, ' ' + ids.length) : '', note && h('span', {}, ' · ' + note)), h('div', { class: 'cards', style: a.cols ? { '--cols': a.cols } : null }, body));
 }
 function put(area, id) {
   const size = G().packs.find((x) => x.id === area).size;
@@ -325,20 +333,29 @@ function mat(p) {
   const areas = g.areas(s.n).filter((a) => a.owner === p && !(p === me && a.kind === 'choose')).map(areaEl); // yours sits by your hand
   const held = s.at[handOf(p)].length;
   return h('section', { class: 'mat' + (g.holds ? ' fit' : '') + (s.turn === p ? ' turn' : '') + (p === me ? ' mine' : ''), 'aria-label': nameOf(p) },
-    h('h2', {}, h('i', { class: 'dot', style: { background: COLOURS[p] } }), nameOf(p) + (p === me && !practice() ? ' (you)' : ''), g.role && g.role(s, p) && h('span', {}, g.role(s, p)), !g.owner && p !== me && (g.holds ? held > 0 && h('span', {}, 'has taken a card') : h('span', {}, plural(held, 'card') + ' in hand'))),
+    h('h2', {}, h('i', { class: 'dot', style: { background: COLOURS[p] } }), nameOf(p) + (p === me && !practice() ? ' (you)' : ''), g.role && g.role(s, p) && h('span', {}, g.role(s, p)), !g.owner && p !== me && (g.holds ? held === 1 && h('span', {}, 'has taken a card') : h('span', {}, plural(held, 'card') + ' in hand'))),
     areas);
 }
 function pileEl() {
   const s = T(); const n = s.at.pile.length;
   if (!n) return null;
+  if (G().bag) return h('section', { class: 'area bag', 'aria-label': 'Bag' }, h('h3', {}, 'Bag'), h('span', { class: 'sack' }, h('b', {}, n), ' cards'));
   return h('section', { class: 'area pile', 'aria-label': 'Draw pile' }, h('h3', {}, 'Draw pile', h('span', {}, ' ' + n)), h('div', { class: 'cards' }, h('span', { class: 'played' }, cardEl(s.at.pile[0], s.up[s.at.pile[0]], { big: true, label: `Top card shows ${signOf(s.up[s.at.pile[0]])}` }))));
 }
-const statusText = () => { const x = G().status(T()); return x.text.replace('{p}', x.p === null ? '' : nameOf(x.p)); };
+const statusText = () => { const x = G().status(T()); return x.text.replace(/\{(p|\d)\}/g, (_, k) => (k === 'p' ? (x.p === null ? '' : nameOf(x.p)) : nameOf(Number(k)))); };
 
 function handEl() {
   const s = T(); const me = seat(); const away = Object.values(packs).flat();
   const ids = s.at[handOf(me)].filter((id) => !away.includes(id));
   if (!ids.length) return null;
+  if (G().holds && G().dress) { // choosing which side goes on top: tap a side
+    const free = G().dress(s, me);
+    return h('section', { class: 'hand holds dress', 'aria-label': free ? G().holds : 'Your cards' }, h('h3', {}, free ? G().holds : 'Waiting for the others'),
+      h('div', { class: 'cards' }, ids.map((id) => h('span', { class: 'pair' }, sides(id).map((side) => {
+        const top = (free ? upOf(id) : s.up[id]) === side;
+        return cardEl(id, side, { key: id + '/' + side, big: true, cls: top ? 'chosen' : 'under', on: free ? () => { showing[id] = side; paint(); } : null, label: `${signOf(side)}${top ? ', on top' : ', hidden'}` });
+      })))));
+  }
   if (G().holds) {
     return h('section', { class: 'hand holds', 'aria-label': G().holds }, h('h3', {}, G().holds),
       ids.map((id) => h('span', { class: 'pair' }, [s.up[id], otherSide(id, s.up[id])].map((side) => cardEl(id, side, { key: id + '/' + side })))));
@@ -368,11 +385,12 @@ function actionsEl() {
   const picked = sel ? { id: sel, up: upOf(sel), area } : null;
   const inHand = area === handOf(me);
   const offered = g.actions(s, me, picked);
-  for (const a of offered) {
+  for (const [i, a] of offered.entries()) {
+    if (a.lead && a.lead !== offered[i - 1]?.lead) out.push(h('p', { class: 'lead' }, a.lead));
     out.push(button(a.sign ? [h('span', { class: 'on-btn', 'aria-hidden': 'true', svg: signSvg(signOf(a.sign), SIGN[signOf(a.sign)].ivory, '#FFFDF7') }), a.label] : a.label, () => {
       const steps = a.choose ? a.steps.map((st) => (st[0] === 'move' && st[1].some((c) => c.from === a.choose) ? ['move', st[1].map((c) => ({ ...c, up: upOf(c.id) })), st[2]] : st)) : a.steps;
       act({ ...a, steps });
-    }, 'btn' + (a.face ? ' faced' : ''), { disabled: busy || a.off, 'data-key': 'a:' + a.label }));
+    }, 'btn' + (a.face ? ' faced' : '') + (a.small ? ' small' : ''), { disabled: busy || a.off, 'data-key': 'a:' + a.label }));
   }
   if (g.packs && g.packing(s, me)) {
     if (inHand) for (const x of g.packs) if ((packs[x.id] || []).length < x.size) out.push(button('Put in the ' + x.label.toLowerCase(), () => put(x.id, sel), 'btn line', { 'data-key': 'p:' + x.id }));
@@ -388,18 +406,19 @@ function actionsEl() {
     if (def && def.under === 'open' && !out.length) out.push(h('p', { class: 'hint' }, `Underneath: ${signOf(otherSide(sel, s.up[sel]))}`));
     out.push(button('Move or fix', () => fix(sel), 'btn line', { 'data-key': 'fix' }));
   }
-  if (!out.length && s.at[handOf(me)].length) return h('p', { class: 'hint' }, g.holds ? 'Tap the card you want to replace.' : 'Tap a card to pick it. Tap it again to turn it over.');
+  if (!out.length && s.at[handOf(me)].length) return h('p', { class: 'hint' }, g.holds ? (g.dress ? '' : 'Tap the card you want to replace.') : 'Tap a card to pick it. Tap it again to turn it over.');
   return out;
 }
 
 /** The way out when something went wrong: any card on the table can be put right by hand. */
 function fix(id) {
-  const s = T(); const g = G(); const me = seat(); const area = whereIs(s, id);
+  const s = T(); const g = G(); const me = seat(); const area = whereIs(s, id); const here = g.areas(s.n).find((a) => a.id === area); const flat = s.spin[id] === 90;
   const places = [...g.areas(s.n), { id: handOf(me), label: 'Your hand' }].filter((a) => a.id !== area);
   let box;
   const go = (steps, say) => { box.closest('dialog').close(''); act({ say, steps, any: true }); };
   box = h('div', { class: 'fixes' },
     button('Turn it over', () => go([['flip', [id]]], 'fixflip'), 'btn line'),
+    here && here.sideways && button(flat ? 'Turn it upright' : 'Turn it sideways', () => go([['move', [{ id, from: area, spin: flat ? 0 : 90 }], area]], 'fixspin'), 'btn line'),
     g.owner && button('Turn it sideways', () => go([['move', [{ id, from: area, spin: 90 }], area]], 'fixspin'), 'btn line'),
     !g.owner && places.map((a) => button('Move to ' + (a.owner != null ? nameOf(a.owner) + ': ' : '') + a.label.toLowerCase(), () => go([['move', [{ id, from: area }], a.id]], 'fixmove'), 'btn line')));
   dialog('Put this card right', [h('p', {}, 'For mistakes. Everyone will see that you moved it.'), box]);
@@ -523,7 +542,7 @@ function remember() {
 const SAID = {
   offer: 'offered two piles', choose: 'chose a pile', place: 'placed their cards', draw: 'drew cards', claim: 'claimed a card', play: 'played a card',
   turnover: 'turned the cards over', trick: 'took the trick', score: 'wrote down the score', undo: 'undid a move', 
-  stop: 'stopped the game here', fixflip: 'turned a card over by hand', fixspin: 'turned a card sideways by hand', fixmove: 'moved a card by hand', fixturn: 'changed whose turn it is',
+  stop: 'stopped the game here', fixflip: 'turned a card over by hand', fixspin: 'turned a card sideways or upright by hand', fixmove: 'moved a card by hand', fixturn: 'changed whose turn it is',
 };
 const sayLine = (e) => (e.say === 'deal' ? `${GAMES[e.game].name}, round ${e.round}: the cards were dealt` : `${nameOf(e.p)} ${e.say === 'draw' && e.count ? 'drew ' + plural(e.count, 'card') : (GAMES[e.game]?.said || SAID)[e.say] || SAID[e.say] || 'made a move'}`);
 const showLog = () => dialog('What happened', h('ol', { class: 'log', reversed: true }, room.log.slice().reverse().map((e) => h('li', {}, sayLine(e)))));

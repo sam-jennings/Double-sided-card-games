@@ -90,6 +90,11 @@ function play(name, n, seed) {
       if (s.flags.stage === 'keep') { const own = any(s.at['lodge:' + p]); sel = { id: own, up: s.up[own], area: 'lodge:' + p }; }
       for (let q = 0; q < n; q++) assert.equal(s.at['lodge:' + q].length, 4, 'always four cards');
     }
+    if (name === 'pretender' && ['act', 'lose'].includes(s.flags.stage)) {
+      const own = s.at['row:' + p]; const spent = own.filter((id) => s.spin[id] === 90);
+      const id = any(s.flags.stage === 'lose' ? own : spent.length && random() < 0.3 ? spent : Array.from({ length: n }, (_, q) => (q === p ? [] : s.at['row:' + q])).flat());
+      sel = { id, up: s.up[id], area: whereIs(s, id) };
+    }
     if (name === 'blight' && s.flags.turned) for (let q = 0; q < n; q++) assert.equal(g.actions(s, q, null).length, q === p ? 1 : 0, 'only the taker gets the button');
     const options = g.actions(s, p, sel).filter((a) => !a.off);
     assert.ok(options.length, name + ': ' + st.text);
@@ -210,6 +215,84 @@ test('LODGE: rounds and tie-breaks', () => {
   assert.deepEqual(g.final([r([9, 12, 9], [1, 0, 0])], 0, 3).winners, [2]);
   assert.deepEqual(g.final([r([9, 12, 9], [0, 1, 0])], 0, 3).winners, [0, 2]);
 });
+// ── PRETENDER ──
+const PR = GAMES.pretender;
+/** A PRETENDER table after the setup. `rows` lists each player's cards as top/hidden: '83' is a Star hiding a Wave. */
+function pretenderTable(rows, first = 0) {
+  const s = deal(start('pretender', rows.length, 7, first)); const deck = all(s); for (const a of Object.keys(s.at)) s.at[a] = [];
+  rows.forEach((row, p) => { for (const c of row.split(' ')) { const id = c.split('').sort().join('-'); s.at['row:' + p].push(id); s.up[id] = Number(c[0]); } });
+  s.at.pile = deck.filter((id) => !Object.values(s.at).flat().includes(id)); s.flags.stage = 'act'; return s;
+}
+const card = (s, c) => { const id = c.split('').sort().join('-'); return { id, up: s.up[id], area: whereIs(s, id) }; };
+const tap = (s, p, label, c) => { const a = PR.actions(s, p, c ? card(s, c) : null).find((x) => x.label.startsWith(label)); assert.ok(a, `${label}: ${PR.status(s).text}`); return act(s, p, a); };
+const row = (s, p) => s.at['row:' + p].map((id) => `${s.up[id]}${sides(id).find((x) => x !== s.up[id])}${s.spin[id] ? '*' : ''}`).join(' ');
+const strike = (s, p, mine, theirs, said) => tap(tap(s, p, `${['Moon', 'Leaf', 'Wave', 'Flame', 'Eye', 'Mask', 'Key', 'Star', 'Crown'][mine[0] - 1]} hiding ${mine[1]}`, theirs), p, String(said));
+const START = ['97 62 43 85', '96 71 54 83', '98 64 75 32']; // the walkthrough's deal
+/** What the bag gives is up to the shuffle, so put the card we want on top. */
+const nextFromBag = (s, c) => { const id = c.split('').sort().join('-'); s.at.pile = [id, ...s.at.pile.filter((x) => x !== id)]; return s; };
+
+test('PRETENDER: 3, 4 and 5 players, every card stays somewhere, and one player is left', () => {
+  const ends = { called: 0, unmask: 0, withdraw: 0 };
+  for (const n of [3, 4, 5]) for (let seed = 0; seed < 150; seed++) {
+    const { s, moves } = play('pretender', n, seed); const values = PR.count(s).values;
+    assert.equal(values.reduce((a, b) => a + b), 1); assert.ok(s.at['row:' + values.indexOf(1)].length);
+    for (const m of moves) { if (m.say === 'liar') ends.called++; if (m.say === 'name') ends.unmask++; if (m.say === 'withdraw') ends.withdraw++; }
+  }
+  assert.ok(Object.values(ends).every((x) => x > 100), JSON.stringify(ends));
+});
+test('PRETENDER: rows appear only once everybody is ready, and a change of mind can’t come too late', () => {
+  let s = deal(start('pretender', 3)); const ready = [0, 1, 2].map((p) => PR.actions(s, p, null)[0]);
+  assert.deepEqual([...new Set([0, 1, 2].map((p) => s.at[handOf(p)].length))], [4]); assert.equal(deal(start('pretender', 5)).at['hand:4'].length, 3);
+  s = act(act(s, 2, ready[2]), 0, ready[0]); assert.ok([0, 1, 2].every((p) => !s.at['row:' + p].length)); assert.deepEqual(PR.status(s).all, [1]);
+  assert.deepEqual(PR.actions(s, 0, null)[0].any, ['stage']); s = act(s, 1, ready[1]);
+  assert.ok([0, 1, 2].every((p) => s.at['row:' + p].length === 4 && !s.at[handOf(p)].length)); assert.equal(s.turn, 0); assert.equal(s.flags.stage, 'act');
+});
+test('PRETENDER: the walkthrough round, press by press', () => {
+  let s = pretenderTable(START);
+  assert.ok(!PR.actions(s, 0, card(s, '64')).some((a) => a.label.startsWith('Unmask')), 'nobody can unmask yet');
+  s = strike(s, 0, '97', '64', 7); assert.deepEqual(PR.status(s).all, [1, 2]); s = tap(tap(s, 2, 'Let it go'), 1, 'Let it go');
+  assert.equal(row(s, 0), '97* 62 43 85'); assert.deepEqual(s.at.out, ['4-6']); assert.equal(s.turn, 1);
+  s = tap(strike(s, 1, '83', '43', 5), 0, 'Liar!'); s = tap(s, 1, 'Turn my card over'); assert.match(PR.status(s).text, /A lie! It hid a 3, not a 5/); s = tap(s, 1, 'My card is out');
+  assert.equal(row(s, 1), '96 71 54'); assert.equal(row(s, 0), '97* 62 43 85'); assert.equal(s.turn, 2);
+  s = tap(strike(s, 2, '98', '54', 8), 0, 'Liar!'); s = tap(s, 2, 'Turn my card over'); assert.equal(PR.status(s).p, 0); s = tap(s, 0, 'Lose this card', '43');
+  s = nextFromBag(s, '51'); s = tap(s, 2, 'Draw a new card'); assert.equal(s.at['hand:2'].length, 1); assert.ok(all(s).includes('8-9')); s = tap(s, 2, 'Put it in my row');
+  assert.equal(row(s, 1), '96 71'); assert.equal(row(s, 0), '97* 62 85'); assert.equal(s.turn, 0);
+  s = strike(s, 0, '85', '32', 5); s = tap(tap(s, 1, 'Let it go'), 2, 'Let it go');
+  s = tap(tap(s, 1, 'Unmask', '97'), 1, '7'); assert.equal(PR.status(s).p, 0); s = tap(tap(s, 0, 'Turn my card over'), 0, 'My card is out');
+  assert.equal(row(s, 0), '62 85*'); assert.equal(s.turn, 2);
+  s = tap(s, 2, 'Unmask', '62'); assert.ok(!PR.actions(s, 2, null).some((a) => a.label === '6')); s = tap(s, 2, '4'); s = tap(s, 0, 'Turn my card over'); // wrong
+  s = tap(s, 2, 'Lose this card', '75'); s = tap(tap(s, 0, 'Draw a new card'), 0, 'Put it in my row'); assert.equal(s.turn, 0);
+  assert.deepEqual(PR.actions(s, 0, card(s, '85')).map((a) => a.label), ['Withdraw this card']); s = tap(s, 0, 'Withdraw this card', '85'); assert.ok(!s.at['row:0'].includes('5-8')); s = tap(s, 0, 'Put it in my row'); assert.equal(s.turn, 1);
+});
+test('PRETENDER: a player who calls wrongly about their own card loses two, and can go out by it', () => {
+  let s = pretenderTable(['93 62', '71', '98 75']); s.turn = 1;
+  s = tap(strike(s, 1, '71', '93', 1), 0, 'Liar!'); s = tap(tap(s, 1, 'Turn my card over'), 0, 'Lose this card', '62'); assert.equal(PR.role(s, 0), 'out of the round');
+  s = tap(tap(s, 1, 'Draw a new card'), 1, 'Put it in my row'); assert.equal(s.turn, 2);
+  s = pretenderTable(['93', '71', '98 75']); s.turn = 1; s = tap(tap(strike(s, 1, '71', '93', 1), 0, 'Liar!'), 1, 'Turn my card over'); assert.equal(PR.status(s).p, 1, 'nothing left to give up'); assert.equal(s.flags.stage, 'renew');
+});
+test('PRETENDER: which numbers can be said, and a 1 beats a 9', () => {
+  const said = (c) => { const s = pretenderTable(['62 43', `${c} 85`, '97']); return PR.actions(tap(s, 0, 'Mask', c), 0, null).filter((a) => a.small).map((a) => a.label).join(''); };
+  assert.equal(said('96'), '1'); assert.equal(said('81'), '9'); assert.equal(said('17'), '2345678'); assert.equal(said('54'), '6789');
+});
+test('PRETENDER: the player attacked comes first, then clockwise, and late presses don’t reach the next claim', () => {
+  let s = strike(pretenderTable([...START, '21 31']), 0, '97', '64', 7); const early = PR.actions(s, 1, null)[0]; // attacks player 2
+  s = tap(s, 3, 'Liar!'); assert.equal(PR.actions(s, 1, null)[0].say, 'first'); s = tap(s, 1, 'I called'); assert.equal(s.flags.caller, 1);
+  assert.deepEqual(PR.actions(s, 3, null), []); s = tap(s, 2, 'I called'); assert.equal(s.flags.caller, 2); assert.deepEqual(PR.actions(s, 1, null), []);
+  assert.deepEqual(early.any, ['stage', 'no', 'caller']); const no = s.flags.no;
+  s = tap(tap(s, 0, 'Turn my card over'), 2, 'Lose this card', '98'); s = tap(tap(s, 0, 'Draw a new card'), 0, 'Put it in my row');
+  s = strike(s, 1, '96', '43', 6); assert.notEqual(s.flags.no, no); assert.deepEqual(PR.status(s).all, [0, 2, 3], 'nobody has answered this one yet');
+});
+test('PRETENDER: the bag takes a card back unseen, and every screen agrees where', () => {
+  const s = pretenderTable(START); const places = new Set();
+  for (let seed = 0; seed < 60; seed++) { const t = apply({ ...s, seed }, { p: 0, steps: [['bag', ['7-9']]] }); assert.deepEqual(t, apply({ ...s, seed }, { p: 0, steps: [['bag', ['7-9']]] })); assert.equal(t.at.pile.length, 25); places.add(t.at.pile.indexOf('7-9')); }
+  assert.ok(places.size > 15); assert.ok(PR.bag);
+  const d = deal(start('pretender', 3)); assert.equal(apply(d, { p: 0, steps: [['bag', [d.at['hand:1'][0]]]] }), null); assert.equal(apply(d, { p: 0, steps: [['bag', [d.at.pile[0]]]] }), null);
+});
+test('PRETENDER: first to two rounds', () => {
+  const r = (p) => ({ values: [0, 1, 2].map((x) => (x === p ? 1 : 0)) }); const s = { n: 3, first: 2, round: 2 };
+  assert.equal(PR.next({ ...s, pad: [r(0), r(1)] }).first, 0); assert.equal(PR.next({ ...s, pad: [r(0), r(1), r(0)] }), null);
+  assert.deepEqual(PR.final([r(0), r(1), r(0)], 0, 3).winners, [0]); assert.deepEqual(PR.final([r(0), r(1)], 0, 3).winners, [0, 1]);
+});
 test('swapping never reaches into the pile or another hand', () => {
   const s = lodgeTable(2, '1-2', 1); const t = press(s, 0, 'Take from the draw pile'); const [held] = t.at['hand:0'];
   assert.equal(apply(t, { p: 1, steps: [['swap', held, t.at['lodge:1'][0]]] }), null);
@@ -290,4 +373,16 @@ test('LOG: random legal BLIGHT play that always follows shows no slips', () => {
     const id = hand.find((x) => sides(x).includes(led)) || hand[0]; go(p, g.actions(s, p, { id, up: sides(id).includes(led) ? led : sides(id)[0], area: handOf(p) })[0]);
   }
   const { facts } = g; const text = report(logOf([...moves, { t: 'stop', p: 0 }])[0]); assert.ok(facts && !text.includes('Rule slip'), text);
+});
+test('LOG: PRETENDER’s lines about a round, checked by hand', () => {
+  let s = pretenderTable(START); const steps = []; const real = s;
+  const go = (p, label, c) => { const before = s; const a = PR.actions(s, p, c ? card(s, c) : null).find((x) => x.label.startsWith(label)); s = tap(s, p, label, c); steps.push({ p, say: a.say, m: a, before, after: s }); };
+  go(0, 'Crown', '64'); go(0, '7'); go(1, 'Let it go'); go(2, 'Let it go'); // true, believed
+  go(1, 'Star', '43'); go(1, '5'); go(0, 'Liar!'); go(1, 'Turn my card over'); go(1, 'My card is out'); // a lie, and Ana holds the Star/Eye card
+  go(2, 'Key', '43'); go(2, '9'); go(0, 'Let it go'); go(1, 'Let it go'); // a lie, believed, though Ana holds Crown/Key
+  go(0, 'Unmask', '75'); go(0, '9'); go(2, 'Turn my card over'); go(0, 'Lose this card', '62'); // wrong, about a spent card
+  const text = PR.facts({ first: 0, n: 3, start: real, steps, end: s, result: null }, (p) => 'ABC'[p]).join('\n');
+  assert.match(text, /Strikes: 3, of which 2 lies\. No true strike was possible for 0/); assert.match(text, /Called: 1 of 3 strikes\. The caller was right once\. 1 lie got through/);
+  assert.match(text, /proved false: 2\. Of those, 1 were called/); assert.match(text, /Lies told: A: 0, B: 1, C: 1\. Calls made: A: 1, B: 0, C: 0/);
+  assert.match(text, /Unmasked once, right 0 times\. 1 of them on a spent card\. Withdrew 0 times/); assert.match(text, /Attacked or unmasked: A: 2, B: 0, C: 2/); assert.match(text, /Turns taken: 4/);
 });

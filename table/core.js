@@ -37,7 +37,7 @@ export function deal(move, pad = []) {
   const game = GAMES[move.game];
   const s = {
     game: move.game, n: move.n, first: move.first, round: move.round || 1,
-    up: {}, spin: {}, by: {}, at: { pile: [] }, turn: move.first, flags: {}, pad, scored: false,
+    up: {}, spin: {}, by: {}, at: { pile: [] }, turn: move.first, flags: {}, pad, scored: false, seed: move.seed, returns: 0,
   };
   const pile = shuffled(move.seed, game.deck ? game.deck(move.n) : undefined);
   for (const c of pile) { s.up[c.id] = c.up; s.spin[c.id] = 0; }
@@ -75,6 +75,17 @@ function doStep(s, p, [kind, ...x]) {
     const [count, to] = x;
     if (!s.at[to] || s.at.pile.length < count) return false;
     s.at[to].push(...s.at.pile.splice(0, count));
+    return true;
+  }
+  if (kind === 'bag') { // [ids] back into the bag, mixed in. The place comes from the seed, so every screen agrees on it
+    for (const id of x[0]) {
+      const from = whereIs(s, id);
+      if (!from || from === 'pile' || (from.startsWith('hand:') && seatOf(from) !== p)) return false;
+      const random = randomFrom(s.seed + ++s.returns * 7919);
+      s.at[from] = s.at[from].filter((y) => y !== id);
+      s.at.pile.splice(Math.floor(random() * (s.at.pile.length + 1)), 0, id);
+      s.up[id] = sides(id)[random() < 0.5 ? 0 : 1]; s.spin[id] = 0;
+    }
     return true;
   }
   if (kind === 'swap') { // [id, id] the two cards change places exactly, each keeping the side it shows

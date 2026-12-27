@@ -79,6 +79,26 @@ button.tc { cursor: pointer; }
 .holds { --w: clamp(48px, 9vh, 74px); }
 .holds h3 { margin-bottom: 2px; text-align: center; font: 500 14px var(--sans); color: var(--night-soft); }
 .holds .just { box-shadow: none; }
+/* Cards that may lie sideways get a square each, so that turning one moves nothing */
+.slot { display: block; text-align: center; }
+.square { display: grid; place-items: center; width: calc(var(--w) * 1.42); height: calc(var(--w) * 1.42); }
+.slot small { display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 3px; font-size: 13.5px; line-height: 1.3; color: var(--night-soft); }
+.slot small span { width: 15px; } .slot small svg { display: block; width: 100%; height: auto; } .slot small b { color: var(--night-text); }
+.area.pairs .cards { gap: 5px; max-width: 560px; }
+.duo { display: flex; gap: 1px; padding: 2px; border: 0; border-radius: 6px; background: var(--night-line); cursor: pointer; }
+.duo span { width: 24px; } .duo svg { display: block; width: 100%; height: auto; }
+.duo.just { box-shadow: 0 0 0 2px #86D6FE; } .duo.sel { box-shadow: 0 0 0 3px var(--brass); }
+.sack { display: grid; place-content: center; justify-items: center; width: 74px; height: 66px; border-radius: 16px 16px 26px 26px; border-top: 5px solid var(--brass); background: #4A3B2C; font-size: 14px; line-height: 1.2; }
+.sack b { font-size: 20px; }
+.acts .lead { flex: 0 0 100%; margin: 0; }
+.acts .btn.small { min-width: 58px; padding-inline: 10px; justify-content: center; }
+.dress .cards { justify-content: center; } .dress .pair { background: #2A3C45; }
+.pretender .others { display: flex; flex-wrap: wrap; justify-content: center; }
+.pretender .others .mat { margin: 0; }
+.pretender .others .area.slots { --w: 48px; }
+.pretender .mat h2 { margin-bottom: 4px; }
+.pretender .mine .area.slots { --w: clamp(56px, 9vh, 88px); }
+.pretender ~ .dock .beside { flex-direction: column; align-items: stretch; gap: 4px; }
 .peek { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; --w: 120px; }
 .peek figure { width: 140px; margin: 0; text-align: center; }
 .peek .tc { margin: 0 auto 8px; }
@@ -186,6 +206,16 @@ button.tc { cursor: pointer; }
   .n2 .others .area.slots { --w: 56px; }
   .n2 .others .area.slots .cards { gap: 8px; }
   .felt.deadlock .middle { margin-block: auto; }
+  .pretender .others { gap: 6px; }
+  .pretender.n3 .others .mat, .pretender.n4 .others .mat { min-width: 60%; }
+  .sack { display: block; width: auto; height: auto; padding: 3px 14px 5px; border-top-width: 3px; }
+  .sack b { font-size: 16px; }
+  .pretender ~ .dock .acts .btn:not(.small) { padding-inline: 12px; }
+  .pretender .others .area.slots, .pretender.n5 .others .area.slots { --w: 36px; }
+  .pretender .others .mat { padding: 4px 8px 6px; }
+  .pretender.n3 .others .area.slots { --w: 48px; }
+  .pretender .mine .area.slots, .pretender.n4 .mine .area.slots { --w: 54px; }
+  .duo span { width: 20px; }
   .n6 .others, .n4 .others { grid-template-columns: 1fr 1fr; }
   .n6 .area.row, .n4 .area.row { --w: 54px; }
 }

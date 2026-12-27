@@ -7,11 +7,17 @@
 //                                'grid' squares (needs cols) · 'choose' both sides shown, owner picks one
 //                                'slots' fixed places in a row, so use the `swap` step, never `move`, to
 //                                replace a card · 'heap' only the top card, the last one, can be seen
-//                         under  'open' anyone may look underneath · 'no' the rules say nobody may (an
+//                                'pairs' small, both sides of every card shown to everybody
+//                         sideways  on 'slots': cards here may lie sideways, so each gets a square space
+//                         under  'open' anyone may look underneath · 'owner' its owner may at any time, so on
+//                                'slots' they see it written under each card · 'no' the rules say nobody may (an
 //                                action's `peek` shows a player what the rules let them see)
 //   deal(s)             lay out the shuffled deck (s.at.pile, top card first)
 //   showDeal            true when the rules want players to see the sides that show as others are dealt
-//   status(s)           { p, text, all? } whose move it is. '{p}' in the text becomes that player's name.
+//   bag                 true when cards are drawn unseen from a bag: nobody sees the next card or what is drawn.
+//                       The `bag` step puts cards back in and mixes them
+//   status(s)           { p, text, all? } whose move it is. '{p}' in the text becomes that player's name,
+//                       and '{0}', '{1}'… the name of the player in that seat.
 //                       When several people act at once, p is null and `all` lists who hasn't yet.
 //                       `rote: true` when they only have to press the button: the log doesn't count it as thinking
 //   tag(s, id, area)    words under a card in a row or strip: { p, text, win? }. `win` outlines the card
@@ -19,9 +25,17 @@
 //                         sign   the number of a sign to draw on the button
 //                         peek   ids to show this player from underneath, privately, once the move is made
 //                         touch  ids to outline on every screen, so people see which cards were handled
-//                         any    true if it still stands after somebody else has moved (acting at once)
+//                         any    true if it still stands after somebody else has moved (acting at once), or a list
+//                                of flags: it stands as long as those haven't changed. Use the list whenever a late
+//                                press could land in the next step
+//                         choose an area or hand: its cards in `steps` go down on the sides this player chose
+//                         lead   words before the first of a group of buttons, so that each label can be shorter
+//                         small  true for one of a row of numbers
 //   said                what the list of moves says for each `say` that is new. Never name a sign
-//   holds               set when a "hand" is only a card just taken: its label. Both sides are shown
+//   holds               set when a "hand" is only cards just taken: its label. Both sides are shown
+//   dress(s, me)        with `holds`: true while this player is choosing which side of those cards goes on top.
+//                       To show everybody's choices together, keep the cards in hand, set a flag for each player
+//                       who is ready, and lay them all down in `settle`
 //   settle(s)           runs after every move, for what follows by itself. Put anything that depends on
 //                       what BOTH players have done here, not in a button: they may press at the same moment
 //   packs               places a player fills in secret before showing them: { id, size, label }
@@ -419,4 +433,176 @@ const lodge = {
   },
 };
 
-export const GAMES = { 'silk-cut': silkCut, deadlock, blight, lodge };
+// ── PRETENDER ───────────────────────────────────────────────────────────────────────
+// flags.stage: dress (everyone, at the start) → act → claim → doubt → the next player's act, or, if somebody
+// calls, caught or lose → renew → place. An unmask goes act → name → point → caught or lose → renew → place.
+// A strike or unmask under way is in flags: `card` is the one that will be turned over, `target` the one attacked,
+// `said` the number, `caller` whoever called, `loser` whoever has to give up a card. `no` counts them.
+const rowOf = (p) => 'row:' + p;
+const SPENT = 90;
+const holder = (s, id) => seats(s.n).find((p) => s.at[rowOf(p)].includes(id));
+const stillIn = (s, p) => s.at[rowOf(p)].length + s.at[handOf(p)].length > 0;
+const playersIn = (s) => seats(s.n).filter((p) => stillIn(s, p));
+const beats = (a, b) => (a === 1 && b === 9) || (a > b && !(a === 9 && b === 1));
+const NUMBERS = seats(9).map((i) => i + 1); // SIGNS isn’t ready yet while this file loads
+const hides = (s, id) => otherSide(id, s.up[id]);
+/** Who counts first when several people call: the player attacked, then clockwise from the striker. */
+const callRank = (s, p) => (p === holder(s, s.flags.target) ? 0 : (p - s.turn + s.n) % s.n);
+const undecided = (s) => playersIn(s).filter((p) => p !== s.turn && !s.flags['ok' + p]);
+const mayUnmask = (s) => playersIn(s).every((p) => s.flags['had' + p]);
+const pretender = {
+  name: 'PRETENDER', rules: 'pretender', walk: 'pretender', players: [3, 4, 5], bag: true,
+  blurb: 'Lie about what your cards are hiding. 20 to 40 minutes.',
+  holds: 'Tap the side you want on top',
+  said: {
+    ready: 'is ready', unready: 'is choosing sides again', aim: 'chose a card to strike with', point: 'pointed at a card to unmask', back: 'is choosing again',
+    claim: 'said what their card is hiding', name: 'said what the card is hiding', ok: 'let it go', liar: 'called “Liar!”', first: 'called “Liar!” too, and comes first',
+    reveal: 'turned the card over', out: 'lost that card', lose: 'gave up a card', renew: 'put the card back in the bag and drew a new one', place: 'put the new card down', withdraw: 'withdrew a spent card and drew a new one',
+  },
+  areas: (n) => [
+    { id: 'out', label: 'Out', kind: 'pairs', under: 'open', hideEmpty: true },
+    ...seats(n).map((p) => ({ id: rowOf(p), label: 'Row', kind: 'slots', owner: p, under: 'owner', sideways: true })),
+  ],
+  deal(s) { dealHands(s, s.n === 5 ? 3 : 4); s.flags.stage = 'dress'; },
+  role(s, p) {
+    if (!stillIn(s, p)) return 'out of the round';
+    if (s.flags.stage === 'dress') return s.flags['ready' + p] ? 'ready' : 'choosing sides';
+    return s.flags.stage === 'doubt' && s.flags.caller === undefined && p !== s.turn && s.flags['ok' + p] ? 'let it go' : '';
+  },
+  dress: (s, me) => (s.flags.stage === 'dress' && !s.flags['ready' + me]) || s.flags.stage === 'place',
+  settle(s) {
+    const f = s.flags;
+    if (f.stage === 'dress' && seats(s.n).every((p) => f['ready' + p])) { // everybody uncovers together
+      for (const p of seats(s.n)) { s.at[rowOf(p)] = s.at[handOf(p)]; s.at[handOf(p)] = []; }
+      f.stage = 'act';
+    }
+    if (f.stage === 'doubt' && f.caller === undefined && !undecided(s).length) { // nobody called: it is believed
+      const p = holder(s, f.target); s.at[rowOf(p)] = s.at[rowOf(p)].filter((id) => id !== f.target);
+      s.at.out.push(f.target); s.spin[f.target] = 0; s.spin[f.card] = SPENT; f.stage = 'end';
+    }
+    if (f.stage === 'lose' && !stillIn(s, f.loser)) f.stage = 'renew'; // the attacked card was their last one
+    if (f.stage !== 'end' || this.over(s)) return;
+    f['had' + s.turn] = true;
+    do s.turn = (s.turn + 1) % s.n; while (!stillIn(s, s.turn));
+    f.stage = 'act'; for (const k of ['card', 'target', 'said', 'caller', 'loser']) delete f[k];
+  },
+  over: (s) => s.flags.stage !== 'dress' && playersIn(s).length === 1,
+  status(s) {
+    const f = s.flags; const p = s.turn; const top = (id) => sign(s.up[id]);
+    if (this.over(s)) return { p: null, text: `{${playersIn(s)[0]}} is the last player with any cards, and wins the round.` };
+    const owner = f.card && holder(s, f.card);
+    switch (f.stage) {
+      case 'dress': return { p: null, all: seats(s.n).filter((x) => !f['ready' + x]), text: 'Everyone chooses which side of each card goes on top.' };
+      case 'act': {
+        const spent = s.at[rowOf(p)].some((id) => s.spin[id] === SPENT); const strike = s.at[rowOf(p)].some((id) => s.spin[id] !== SPENT);
+        const can = [strike && 'strikes', mayUnmask(s) && 'unmasks'].filter(Boolean).join(' or ');
+        return { p, text: `{p} ${can}: pick somebody else’s card.${spent ? ' Or withdraws: pick a spent card.' : ''}` };
+      }
+      case 'claim': return { p, text: `{p} strikes {${holder(s, f.target)}}’s ${top(f.target)} with their ${top(f.card)}, and says what number it’s hiding.` };
+      case 'name': return { p, text: `{p} unmasks {${owner}}’s ${top(f.card)}, and says what number it’s hiding.` };
+      case 'doubt': {
+        const claim = `{${p}}’s ${top(f.card)} strikes {${holder(s, f.target)}}’s ${top(f.target)}: “This hides a ${f.said}.”`;
+        return f.caller === undefined ? { p: null, all: undecided(s), text: claim + ' Is it a lie?' } : { p, rote: true, text: `${claim} {${f.caller}} calls “Liar!” {${p}} turns the card over.` };
+      }
+      case 'point': return { p: owner, rote: true, text: `{${p}} says {${owner}}’s ${top(f.card)} hides a ${f.said}. {${owner}} turns it over.` };
+      case 'caught': return { p: owner, rote: true, text: f.target ? `A lie! It hid a ${s.up[f.card]}, not a ${f.said}. {p}’s card is out.` : `Right! It hid a ${f.said}. {p}’s card is out.` };
+      case 'lose': return { p: f.loser, text: `${f.target ? `True! It hid a ${f.said}.` : `Wrong! It hid a ${s.up[f.card]}, not a ${f.said}.`} {p} loses a card, and picks which.` };
+      case 'renew': return { p: owner, rote: true, text: '{p} puts the card that was turned over back in the bag, and draws a new one.' };
+      case 'place': return { p: seats(s.n).find((x) => s.at[handOf(x)].length), text: '{p} chooses a side for their new card.' };
+      default: return { p: null, text: '' };
+    }
+  },
+  actions(s, me, sel) {
+    const f = s.flags; const to = (x) => ['flag', 'stage', x]; const mine = s.at[rowOf(me)]; const hand = s.at[handOf(me)];
+    if (this.over(s) || !stillIn(s, me)) return [];
+    const down = (area) => ['move', hand.map((id) => ({ id, from: handOf(me) })), area];
+    const swapFor = (id) => [['bag', [id]], ['draw', 1, handOf(me)], to('place')];
+    if (f.stage === 'dress') {
+      return f['ready' + me]
+        ? [{ label: 'Change my sides', say: 'unready', any: ['stage'], steps: [['flag', 'ready' + me, false]] }]
+        : [{ label: 'I’m ready', say: 'ready', main: true, any: ['stage'], choose: handOf(me), steps: [down(handOf(me)), ['flag', 'ready' + me, true]] }];
+    }
+    if (f.stage === 'doubt') {
+      const asked = ['stage', 'no']; // a press that arrives late must not answer the next claim
+      if (f.caller !== undefined) {
+        if (me === s.turn) {
+          const lie = hides(s, f.card) !== f.said; const flip = ['flip', [f.card]];
+          return [{ label: 'Turn my card over', say: 'reveal', main: true, touch: [f.card], steps: lie ? [flip, to('caught')] : [flip, ['move', [{ id: f.target, spin: 0 }], 'out'], ['flag', 'loser', f.caller], to('lose')] }];
+        }
+        return callRank(s, me) < callRank(s, f.caller) ? [{ label: 'I called “Liar!” too', say: 'first', any: asked, steps: [['flag', 'caller', me]] }] : [];
+      }
+      if (me === s.turn || f['ok' + me]) return [];
+      return [{ label: 'Liar!', say: 'liar', main: true, any: [...asked, 'caller'], steps: [['flag', 'caller', me]] }, { label: 'Let it go', say: 'ok', main: true, any: asked, steps: [['flag', 'ok' + me, true]] }];
+    }
+    if (f.stage === 'lose') return me === f.loser && sel && sel.area === rowOf(me) ? [{ label: 'Lose this card', say: 'lose', main: true, touch: [sel.id], steps: [['move', [{ id: sel.id, from: rowOf(me), spin: 0 }], 'out'], to('renew')] }] : [];
+    if (f.stage === 'place') return hand.length ? [{ label: 'Put it in my row', say: 'place', main: true, choose: handOf(me), steps: [down(rowOf(me)), to('end')] }] : [];
+    if (f.card && me === holder(s, f.card)) {
+      if (f.stage === 'point') return [{ label: 'Turn my card over', say: 'reveal', main: true, touch: [f.card], steps: [['flip', [f.card]], ...(hides(s, f.card) === f.said ? [to('caught')] : [['flag', 'loser', s.turn], to('lose')])] }];
+      if (f.stage === 'caught') return [{ label: 'My card is out', say: 'out', main: true, steps: [['move', [{ id: f.card, from: rowOf(me), spin: 0 }], 'out'], to('end')] }];
+      if (f.stage === 'renew') return [{ label: 'Draw a new card', say: 'renew', main: true, steps: swapFor(f.card) }];
+    }
+    if (me !== s.turn) return [];
+    if (f.stage === 'claim' || f.stage === 'name') {
+      const strike = f.stage === 'claim'; const shown = s.up[strike ? f.target : f.card];
+      return [
+        ...NUMBERS.filter((n) => (strike ? beats(n, shown) : n !== shown)).map((n) => ({ label: String(n), sign: n, small: true, say: strike ? 'claim' : 'name', main: true, steps: [['flag', 'said', n], ...seats(s.n).map((p) => ['flag', 'ok' + p, false]), ['add', 'no', 1], to(strike ? 'doubt' : 'point')] })),
+        { label: 'Choose again', say: 'back', steps: [['flag', 'card', null], ['flag', 'target', null], to('act')] },
+      ];
+    }
+    if (f.stage !== 'act' || !sel) return [];
+    if (sel.area === rowOf(me)) return s.spin[sel.id] === SPENT ? [{ label: 'Withdraw this card', say: 'withdraw', main: true, steps: swapFor(sel.id) }] : [];
+    if (!sel.area.startsWith('row:')) return [];
+    return [
+      ...mine.filter((id) => s.spin[id] !== SPENT).map((id) => ({ lead: 'Strike it with:', label: `${sign(s.up[id])} hiding ${hides(s, id)}`, sign: s.up[id], say: 'aim', main: true, touch: [id, sel.id], steps: [['flag', 'card', id], ['flag', 'target', sel.id], to('claim')] })),
+      mayUnmask(s) && { label: 'Unmask this card', say: 'point', touch: [sel.id], steps: [['flag', 'card', sel.id], ['flag', 'target', null], to('name')] },
+    ].filter(Boolean);
+  },
+  count(s) {
+    const [winner] = playersIn(s);
+    return { values: seats(s.n).map((p) => (p === winner ? 1 : 0)), lines: [], note: 'The last player with any cards wins the round.', extra: null };
+  },
+  facts(r, who) {
+    const out = []; const did = (say) => r.steps.filter((x) => x.say === say); const each = (f) => seats(r.n).map((p) => `${who(p)}: ${f(p)}`).join(', ');
+    const dressed = did('ready').at(-1)?.after; const ups = dressed && !dressed.at[handOf(0)].length ? dressed : null;
+    if (ups) out.push(`Started with the lower number on top: ${each((p) => `${ups.at[rowOf(p)].filter((id) => ups.up[id] < hides(ups, id)).length} of ${ups.at[rowOf(p)].length}`)}.`);
+    // One entry for each turn that was taken: how it went is read from the moves that followed its claim
+    const strikes = did('claim').map((x) => {
+      const s = x.after; const at = r.steps.indexOf(x); const rest = r.steps.slice(at + 1); const stop = rest.findIndex((y) => y.say === 'claim' || y.say === 'name'); const then = stop < 0 ? rest : rest.slice(0, stop);
+      const shown = then.find((y) => y.say === 'reveal'); const { card, target, said } = s.flags; const lie = hides(s, card) !== said;
+      const pair = [s.up[card], said].sort((a, b) => a - b).join('-'); const seen = s.at.out.includes(pair) || seats(s.n).some((p) => p !== x.p && s.at[rowOf(p)].includes(pair));
+      const forced = !s.at[rowOf(x.p)].some((id) => s.spin[id] !== SPENT && seats(s.n).some((p) => p !== x.p && s.at[rowOf(p)].some((t) => beats(hides(s, id), s.up[t]))));
+      return { p: x.p, lie, seen: lie && seen, forced, called: Boolean(shown), done: Boolean(shown) || then.some((y) => y.after.flags.stage !== 'doubt'), caller: shown && shown.before.flags.caller, victim: holder(s, target) };
+    });
+    const lies = strikes.filter((x) => x.lie); const called = strikes.filter((x) => x.called);
+    out.push(`Strikes: ${strikes.length}, of which ${many(lies.length, 'lie')}. No true strike was possible for ${strikes.filter((x) => x.forced).length} of them.`);
+    if (strikes.length) {
+      out.push(`Called: ${called.length} of ${many(strikes.length, 'strike')}. The caller was right ${times(called.filter((x) => x.lie).length)}. ${many(lies.filter((x) => x.done && !x.called).length, 'lie')} got through.`);
+      out.push(`Lies that another player’s own cards, or the cards that were out, proved false: ${lies.filter((x) => x.seen).length}. Of those, ${lies.filter((x) => x.seen && x.called).length} were called.`);
+      out.push(`Lies told: ${each((p) => lies.filter((x) => x.p === p).length)}. Calls made: ${each((p) => called.filter((x) => x.caller === p).length)}.`);
+    }
+    const named = did('name').map((x) => ({ p: x.p, right: hides(x.after, x.after.flags.card) === x.after.flags.said, spent: x.after.spin[x.after.flags.card] === SPENT, victim: holder(x.after, x.after.flags.card) }));
+    out.push(`Unmasked ${times(named.length)}, right ${times(named.filter((x) => x.right).length)}. ${named.filter((x) => x.spent).length} of them on a spent card. Withdrew ${times(did('withdraw').length)}.`);
+    out.push(`Attacked or unmasked: ${each((p) => [...strikes, ...named].filter((x) => x.victim === p).length)}.`);
+    let turns = 0;
+    for (const x of r.steps) {
+      if (['claim', 'name', 'withdraw'].includes(x.say)) turns++;
+      const gone = seats(r.n).filter((p) => stillIn(x.before, p) && !stillIn(x.after, p));
+      for (const p of gone) out.push(`${who(p)} was knocked out on turn ${turns}.`);
+    }
+    out.push(`Turns taken: ${turns}.`);
+    return out;
+  },
+  ask: [
+    { id: 'attack', q: 'Having to attack or guess on your turn felt…', pick: ['Tense, in a good way', 'Fine', 'Unfair'] },
+    { id: 'said', q: 'Keeping track of the numbers people had said was…', pick: ['Easy', 'Hard, but part of the fun', 'A muddle', 'I didn’t try'] },
+    { id: 'tops', q: 'Did the side on top help you guess what a card was hiding?', pick: ['Often', 'Sometimes', 'No'] },
+    { id: 'early', q: 'If you were knocked out, waiting for the next round was…', pick: ['Fine', 'Too long', 'It didn’t happen'] },
+  ],
+  next: (s) => (Math.max(...totals(s.pad, s.n)) < 2 ? { first: (s.first + 1) % s.n, round: s.round + 1, label: 'Deal round ' + (s.round + 1) } : null),
+  final(pad, first, n) {
+    const t = totals(pad, n); const winners = best(t, Math.max);
+    return { winners, text: Math.max(...t) >= 2 ? 'First to win two rounds.' : winners.length === 1 ? 'More rounds won than anybody else.' : 'Level on rounds won.' };
+  },
+};
+
+export const GAMES = { 'silk-cut': silkCut, deadlock, blight, lodge, pretender };

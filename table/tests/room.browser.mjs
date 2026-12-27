@@ -49,5 +49,24 @@ try{
  await a.locator('.mat.mine .slots .tc').nth(1).click();await a.locator('.acts .btn').first().click();await P[1].waitForSelector('.others .just');
  console.log('Ben and Cy see which card changed:',await Promise.all([P[1],P[2]].map(p=>p.locator('.others [aria-label="Ana"] .slots .tc').evaluateAll(x=>x.map(e=>e.classList.contains('just'))))));
  await a.click('text="Knock"');await P[1].waitForSelector('.status.yours');console.log(await P[1].locator('.status').innerText(),'|',await P[1].locator('.others').innerText());
+ // PRETENDER: sides chosen in secret and uncovered together, two people calling at once, and what a card hides on its owner's screen only
+ await a.click('[data-key=menu]');await a.click('text="New game"');await a.click('dialog .pick:text-is("PRETENDER")');await a.click('dialog .btn:text-is("Deal")');await Promise.all(P.map(p=>p.waitForSelector('.felt.pretender')));
+ const names9=['Moon','Leaf','Wave','Flame','Eye','Mask','Key','Star','Crown'];const rowsOf=(p,who)=>p.locator(`.mat[aria-label="${who}"] .slots .tc`).evaluateAll(x=>x.map(e=>[e.dataset.key,e.getAttribute('aria-label')]));
+ await a.locator('.dress .under').first().click();await a.click('text="I’m ready"');await P[1].waitForSelector('.others [aria-label="Ana"] >> text=ready');
+ console.log('one ready, cards of Ana that Ben and Cy see:',(await rowsOf(P[1],'Ana')).length,(await rowsOf(P[2],'Ana')).length,'| flash:',await P[1].locator('#flash').isHidden());
+ await Promise.all([P[1],P[2]].map(p=>p.click('text="I’m ready"')));await Promise.all(P.map(p=>p.waitForSelector('.others .slots .tc')));
+ console.log('uncovered together:',await Promise.all(P.map(p=>p.locator('.slots .tc').count())),'| “hides” notes on each screen:',await Promise.all(P.map(p=>p.locator('.slot small').count())),'| on somebody else’s cards:',await Promise.all(P.map(p=>p.locator('.others .slot small').count())));
+ // Ana strikes Ben's first card and tells the truth or a lie, whichever number comes first; Ben and Cy both call at once
+ const strike=async()=>{await a.waitForSelector('.status.yours');await a.locator('.others [aria-label="Ben"] .slots .tc').first().click();await a.click('.acts .btn >> nth=0');await a.click('.acts .btn.small >> nth=0');};
+ await strike();await Promise.all([P[1],P[2]].map(p=>p.waitForSelector('.acts .btn:text-is("Liar!")')));await P[1].screenshot({path:'/tmp/t/net-claim.png'});
+ await Promise.all([P[1],P[2]].map(p=>p.click('.acts .btn:text-is("Liar!")')));await a.waitForSelector('text="Turn my card over"');await a.waitForTimeout(1200);
+ const first=await a.locator('.status b').innerText();const also=await P[1].locator('text="I called “Liar!” too"').count();console.log('both called:',first,'| Ben may come first:',also);
+ if(also){await P[1].click('text="I called “Liar!” too"');await a.waitForSelector('.status b:has-text("Ben calls")');}
+ await a.click('text="Turn my card over"');await P[2].waitForSelector('.status b:has-text("It hid a")');console.log(await Promise.all(P.map(p=>p.locator('.status b').innerText())));await P[2].screenshot({path:'/tmp/t/net-shown.png'});
+ const lied=(await a.locator('.status b').innerText()).startsWith('A lie');
+ if(lied)await a.click('text="My card is out"');else{await P[1].locator('.mat.mine .slots .tc').first().click();await P[1].click('text="Lose this card"');await a.click('text="Draw a new card"');await a.waitForSelector('.dress .tc');console.log('Ben sees a drawn card:',await P[1].locator('.flash-card').count(),await P[1].locator('.dress').count(),await P[1].locator('.others').innerText());await a.click('text="Put it in my row"');}
+ await P[1].waitForSelector('.status.yours');console.log('then:',await P[2].locator('.status b').innerText(),'| out:',await P[2].locator('.duo').count());
+ // every screen has the same cards showing the same sides
+ const seen=await Promise.all(P.map(async p=>JSON.stringify((await p.locator('.slots .tc').evaluateAll(x=>x.map(e=>e.dataset.key+e.getAttribute('aria-label').replace(/^Card \d+/,'')))).sort())));console.log('all screens agree:',seen.every(x=>x===seen[0]));
 }catch(e){console.log('FAIL',e.message.split('\n').slice(0,4).join(' '));for(const [i,p] of P.entries())await p.screenshot({path:`/tmp/t/fail${i}.png`});}
 finally{console.log('errors',errs);await b.close();if(/^[A-Z]{6}$/.test(code||'')){const u=`https://archmage-trials-default-rtdb.firebaseio.com/rooms/dk-${code}.json`;const {execFileSync}=await import('child_process');console.log('deleted own test room:',execFileSync('curl',['-s','-X','DELETE',u]).toString(),execFileSync('curl',['-s',u]).toString());}}
