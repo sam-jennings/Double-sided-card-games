@@ -5,12 +5,20 @@
 //   areas(n)            the places on the table: { id, label, kind, owner?, under }
 //                         kind   'row' cards side by side · 'strip' overlapping · 'signs' sorted by sign
 //                                'grid' squares (needs cols) · 'choose' both sides shown, owner picks one
-//                         under  'open' anyone may look underneath · 'told' they may, and everybody is
-//                                told · 'no' the rules say nobody may
+//                                'slots' fixed places in a row, so use the `swap` step, never `move`, to
+//                                replace a card · 'heap' only the top card, the last one, can be seen
+//                         under  'open' anyone may look underneath · 'no' the rules say nobody may (an
+//                                action's `peek` shows a player what the rules let them see)
 //   deal(s)             lay out the shuffled deck (s.at.pile, top card first)
 //   showDeal            true when the rules want players to see the sides that show as others are dealt
-//   status(s)           { p, text } whose move it is. '{p}' in the text becomes that player's name
+//   status(s)           { p, text, all? } whose move it is. '{p}' in the text becomes that player's name.
+//                       When several people act at once, p is null and `all` lists who hasn't yet
 //   actions(s, me, sel) the buttons: { label, say, steps, main?, off? }; `sel` is { id, up, area } or null
+//                         peek   ids to show this player from underneath, privately, once the move is made
+//                         touch  ids to outline on every screen, so people see which cards were handled
+//                         any    true if it still stands after somebody else has moved (acting at once)
+//   said                what the list of moves says for each `say` that is new. Never name a sign
+//   holds               set when a "hand" is only a card just taken: its label. Both sides are shown
 //   settle(s)           runs after every move, for what follows by itself. Put anything that depends on
 //                       what BOTH players have done here, not in a button: they may press at the same moment
 //   packs               places a player fills in secret before showing them: { id, size, label }
@@ -195,4 +203,115 @@ const blight = {
   },
 };
 
-export const GAMES = { 'silk-cut': silkCut, deadlock, blight };
+// ── LODGE ───────────────────────────────────────────────────────────────────────────
+// flags.stage: look (everyone, at the start) → take → choose, or keep from the pond → eye, mask or star →
+// end → the next player's take … → done → shown. flags.knock is who knocked.
+const lodgeOf = (p) => 'lodge:' + p;
+const NTH = ['1st', '2nd', '3rd', '4th'];
+const POWER = { 5: 'eye', 6: 'mask', 8: 'star' };
+const notLooked = (s) => seats(s.n).filter((p) => !s.flags['looked' + p]);
+const lodge = {
+  name: 'LODGE', rules: 'lodge', walk: 'lodge', players: [2, 3, 4],
+  blurb: 'Hide small numbers and remember where. About 20 minutes.',
+  holds: 'Your card, both sides',
+  said: {
+    lookends: 'looked under their end cards', take: 'took a card from the draw pile', pond: 'took the card from the pond', keep: 'kept a card',
+    discard: 'discarded a card', peek: 'used the power to look under a card', swap: 'used the power to swap two cards', turncard: 'used the power to turn a card over',
+    skip: 'didn’t use the power', knock: 'knocked', end: 'ended their turn', reveal: 'turned everybody’s cards over',
+  },
+  areas: (n) => [
+    { id: 'pond', label: 'Pond', kind: 'heap', under: 'no' },
+    ...seats(n).map((p) => ({ id: lodgeOf(p), label: 'Lodge', kind: 'slots', owner: p, under: 'no', size: 4 })),
+  ],
+  deal(s) {
+    for (let i = 0; i < 4; i++) for (let k = 0; k < s.n; k++) s.at[lodgeOf((s.first + k) % s.n)].push(s.at.pile.shift());
+    s.at.pond.push(s.at.pile.shift());
+    s.flags.stage = 'look';
+  },
+  role: (s, p) => (s.flags.knock === p ? 'knocked' : ''),
+  areaNote(s, area) {
+    if (!area.startsWith('lodge:') || s.flags.stage !== 'shown') return '';
+    return 'total ' + sum(s.at[area].map((id) => s.up[id]));
+  },
+  settle(s) {
+    if (s.flags.stage === 'look' && !notLooked(s).length) s.flags.stage = 'take';
+    if (s.flags.stage !== 'end') return;
+    if (!s.at.pile.length) { s.flags.stage = 'done'; return; } // the last card was taken: the round ends straight away
+    if (s.flags.knock === undefined) return; // they may still knock
+    const next = (s.turn + 1) % s.n;
+    if (next === s.flags.knock) s.flags.stage = 'done'; else { s.turn = next; s.flags.stage = 'take'; }
+  },
+  over: (s) => s.flags.stage === 'shown',
+  status(s) {
+    const p = s.turn; const last = s.flags.knock === undefined ? '' : ' Last turn.';
+    switch (s.flags.stage) {
+      case 'look': return { p: null, all: notLooked(s), text: 'Everyone looks under their own two end cards.' };
+      case 'take': return { p, text: '{p} takes a card from the draw pile or the pond.' + last };
+      case 'choose': return { p, text: '{p} picks one of their four to replace, or discards the card.' };
+      case 'keep': return { p, text: '{p} has to keep the pond card. Pick one of their four to replace.' };
+      case 'eye': return { p, text: '{p} may look under one of their own cards.' };
+      case 'mask': return { p, text: '{p} may swap two cards: pick somebody else’s, then which of their own.' };
+      case 'star': return { p, text: '{p} may turn over any one card, in anybody’s lodge.' };
+      case 'end': return { p, text: '{p} may knock, or ends their turn.' };
+      case 'done': return { p: null, text: 'The round is over. Turn all the cards over.' };
+      default: return { p: null, text: 'Add up the numbers. Lowest is best.' };
+    }
+  },
+  actions(s, me, sel) {
+    const { stage } = s.flags; const mine = s.at[lodgeOf(me)]; const held = s.at[handOf(me)][0];
+    const to = (x) => ['flag', 'stage', x];
+    if (stage === 'look') {
+      if (s.flags['looked' + me]) return [];
+      const ends = [mine[0], mine.at(-1)];
+      return [{ label: 'Look under my two end cards', say: 'lookends', main: true, any: true, peek: ends, steps: [['flag', 'looked' + me, true]] }];
+    }
+    if (stage === 'done') return [{ label: 'Turn all the cards over', say: 'reveal', main: true, steps: [['flip', seats(s.n).flatMap((p) => s.at[lodgeOf(p)])], to('shown')] }];
+    if (me !== s.turn) return [];
+    if (stage === 'take') {
+      const pond = s.at.pond.at(-1); const out = [];
+      if (s.at.pile.length) out.push({ label: 'Take from the draw pile', say: 'take', main: true, steps: [['draw', 1, handOf(me)], to('choose')] });
+      if (pond) out.push({ label: `Take the ${sign(s.up[pond])} from the pond`, say: 'pond', main: true, steps: [['move', [{ id: pond, from: 'pond' }], handOf(me)], to('keep')] });
+      return out;
+    }
+    if ((stage === 'choose' || stage === 'keep') && held) {
+      const faces = [s.up[held], otherSide(held, s.up[held])];
+      if (sel && sel.area === lodgeOf(me)) {
+        return faces.map((under) => ({
+          label: `Keep it, ${sign(under)} underneath`, say: 'keep', main: true, face: under, touch: [held],
+          steps: [['swap', held, sel.id], ['move', [{ id: held, from: lodgeOf(me), up: otherSide(held, under) }], lodgeOf(me)],
+            ['move', [{ id: sel.id, from: handOf(me), up: otherSide(sel.id, s.up[sel.id]) }], 'pond'], to('end')],
+        }));
+      }
+      return stage === 'keep' ? [] : faces.map((up) => ({
+        label: `Discard it, ${sign(up)} on top`, say: 'discard', main: true, face: up,
+        steps: [['move', [{ id: held, from: handOf(me), up }], 'pond'], to(POWER[up] || 'end')],
+      }));
+    }
+    const theirs = sel && sel.area.startsWith('lodge:') && sel.area !== lodgeOf(me); const own = sel && sel.area === lodgeOf(me);
+    const skip = { label: 'Don’t use the power', say: 'skip', steps: [to('end')] };
+    if (stage === 'eye') return [own && { label: 'Look under this card', say: 'peek', main: true, peek: [sel.id], touch: [sel.id], steps: [to('end')] }, skip].filter(Boolean);
+    if (stage === 'mask') return [...(theirs ? mine.map((id, i) => ({ label: `My ${NTH[i] || 'last'}`, say: 'swap', main: true, touch: [id, sel.id], steps: [['swap', id, sel.id], to('end')] })) : []), skip];
+    if (stage === 'star') return [(own || theirs) && { label: 'Turn this card over', say: 'turncard', main: true, touch: [sel.id], steps: [['flip', [sel.id]], to('end')] }, skip].filter(Boolean);
+    if (stage === 'end') {
+      return [
+        { label: 'End my turn', say: 'end', main: true, steps: [['turn', (me + 1) % s.n], to('take')] },
+        { label: 'Knock', say: 'knock', steps: [['flag', 'knock', me]] },
+      ];
+    }
+    return [];
+  },
+  count(s) { // the cards have been turned over, so what was underneath is now what shows
+    const values = seats(s.n).map((p) => sum(s.at[lodgeOf(p)].map((id) => s.up[id])));
+    return { values, lines: [], note: 'Lowest is best.', extra: { knocks: seats(s.n).map((p) => (s.flags.knock === p ? 1 : 0)) } };
+  },
+  next: (s) => (s.pad.length < (s.n === 3 ? 3 : 4) ? { first: (s.first + 1) % s.n, round: s.round + 1, label: 'Deal round ' + (s.round + 1) } : null),
+  final(pad, first, n) {
+    const t = totals(pad, n); const left = best(t, Math.min);
+    if (left.length === 1) return { winners: left, text: 'Lowest total wins.' };
+    const knocks = seats(n).map((p) => sum(pad.map((r) => r.extra.knocks[p])));
+    const few = Math.min(...left.map((p) => knocks[p])); const calm = left.filter((p) => knocks[p] === few);
+    return { winners: calm, text: calm.length === 1 ? 'Level on points, so whoever knocked fewer times wins.' : 'Level on points and knocks. Share the victory.' };
+  },
+};
+
+export const GAMES = { 'silk-cut': silkCut, deadlock, blight, lodge };

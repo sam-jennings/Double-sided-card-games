@@ -77,6 +77,14 @@ function doStep(s, p, [kind, ...x]) {
     s.at[to].push(...s.at.pile.splice(0, count));
     return true;
   }
+  if (kind === 'swap') { // [id, id] the two cards change places exactly, each keeping the side it shows
+    const [a, b] = x; const [from, to] = [whereIs(s, a), whereIs(s, b)];
+    if (!from || !to || a === b) return false;
+    if ([from, to].some((w) => w === 'pile' || (w.startsWith('hand:') && seatOf(w) !== p))) return false;
+    const [i, j] = [s.at[from].indexOf(a), s.at[to].indexOf(b)];
+    s.at[from][i] = b; s.at[to][j] = a;
+    return true;
+  }
   if (kind === 'flip') { // [ids]
     for (const id of x[0]) {
       const from = whereIs(s, id);
@@ -108,14 +116,14 @@ export function apply(s, move) {
  *   join  { id, name }                     sit down (or change your name)
  *   setup { game, n }                      choose the game, before the first deal
  *   start { v, game, n, first, seed, round, cont }   deal; `cont` keeps the score pad
- *   do    { p, say, steps, gathers? }      one or more steps that happen together; `gathers` is how often
- *                                          the player used Gather since their last move
- *   look  { p, area }                      looked under a card (which one stays unsaid)
+ *   do    { p, say, steps, gathers?, touch? }   one or more steps that happen together; `gathers` is how
+ *                                          often the player used Gather since their last move; `touch`
+ *                                          is the cards everybody should see were handled
  *   undo  { p, n }                         take back move number n
  */
 export function replay(moves) {
   const undone = new Set(moves.filter((m) => m.t === 'undo').map((m) => m.n));
-  const room = { seats: [], setup: null, table: null, start: -1, undo: null, log: [], undos: 0, gathers: [], stale: false };
+  const room = { seats: [], setup: null, table: null, start: -1, undo: null, touch: [], log: [], undos: 0, gathers: [], stale: false };
   moves.forEach((m, n) => {
     if (m.t === 'start' && !m.cont) room.gathers = [];
     if (m.t === 'do' && m.gathers > 0) room.gathers[m.p] = (room.gathers[m.p] || 0) + m.gathers; // counts even if undone
@@ -129,15 +137,14 @@ export function replay(moves) {
       if (m.v !== VERSION || !GAMES[m.game]) { room.stale = true; return; }
       room.setup = { game: m.game, n: m.n };
       room.table = deal(m, m.cont && room.table ? room.table.pad : []);
-      room.start = n; room.undo = null;
+      room.start = n; room.undo = null; room.touch = [];
       room.log.push({ n, say: 'deal', game: m.game, round: m.round || 1 });
     } else if (m.t === 'do') {
       const next = apply(room.table, m);
       if (!next) return; // two people moved at once: the later one didn't happen
-      room.table = next; room.undo = { n, p: m.p, say: m.say };
-      room.log.push({ n, p: m.p, say: m.say, count: m.count });
-    } else if (m.t === 'look') room.log.push({ n, p: m.p, say: 'look', area: m.area });
-    else if (m.t === 'undo') { room.undos++; room.log.push({ n, p: m.p, say: 'undo' }); }
+      room.table = next; room.undo = { n, p: m.p, say: m.say }; if (m.touch) room.touch = m.touch;
+      room.log.push({ n, p: m.p, say: m.say, count: m.count, game: room.table.game });
+    } else if (m.t === 'undo') { room.undos++; room.log.push({ n, p: m.p, say: 'undo' }); }
   });
   return room;
 }

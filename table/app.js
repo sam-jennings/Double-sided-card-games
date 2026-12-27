@@ -90,7 +90,7 @@ function onMoves(next) {
   const t = room.table;
   if (t) {
     if (sel && !whereIs(t, sel)) sel = null;
-    if (practice() && live) { const p = GAMES[t.game].status(t).p; if (p !== null && p !== playAs) { playAs = p; sel = null; gather = null; packs = {}; } }
+    if (practice() && live) { const st = GAMES[t.game].status(t); const p = st.p ?? (st.all && st.all.length && !st.all.includes(playAs) ? st.all[0] : null); if (p !== null && p !== playAs) { playAs = p; sel = null; gather = null; packs = {}; } }
     for (const a of Object.keys(packs)) packs[a] = packs[a].filter((id) => seat() >= 0 && t.at[handOf(seat())].includes(id));
   }
   paint();
@@ -105,10 +105,19 @@ async function act(a) {
   const p = seat(); const start = room.start; const was = JSON.stringify([T().turn, T().flags]);
   const move = { t: 'do', p, say: a.say, steps: a.steps };
   if (a.count) move.count = a.count;
+  if (a.touch) move.touch = a.touch;
   const used = gathers[p] || 0; if (used) move.gathers = used;
   const same = () => room.start === start && apply(T(), move) && (a.any || JSON.stringify([T().turn, T().flags]) === was);
   const ok = await send(move, same);
-  if (ok) { sel = null; if (used) gathers[p] -= used; for (const s of a.steps) if (s[0] === 'move') for (const c of s[1]) delete showing[c.id]; if (a.packs) packs = {}; paint(); }
+  if (ok) { sel = null; if (used) gathers[p] -= used; for (const s of a.steps) if (s[0] === 'move') for (const c of s[1]) delete showing[c.id]; if (a.packs) packs = {}; paint(); if (a.peek) peek(p, a.peek); }
+}
+/** What this player alone gets to see. It shows once the move is made, so everybody knows they looked. */
+function peek(p, ids) {
+  const s = T();
+  dialog(practice() ? `Only ${nameOf(p)} sees this` : 'Only you see this', h('div', { class: 'peek' }, ids.map((id) => {
+    const under = signOf(otherSide(id, s.up[id]));
+    return h('figure', {}, h('span', { class: 'tc', role: 'img', 'aria-label': under, svg: cardSvg(under) }), h('figcaption', {}, h('b', {}, under), ` is under card ${s.at[whereIs(s, id)].indexOf(id) + 1}, which shows ${signOf(s.up[id])}.`));
+  })), { back: ids.length > 1 ? 'Put them back' : 'Put it back' });
 }
 async function undo() {
   const u = room.undo; if (!u) return;
@@ -141,7 +150,7 @@ function tick() {
   const c = queue.shift();
   if (!c) { clearFlash(); return; }
   flashBox.hidden = false;
-  flashBox.replaceChildren(h('div', { class: 'flash-card', svg: cardSvg(signOf(c.up)) }), h('p', {}, h('b', {}, nameOf(c.p)), ` takes a card showing ${signOf(c.up)}. `, h('span', {}, `${c.i} of ${c.of}`)), button('Skip', clearFlash, 'chip'));
+  flashBox.replaceChildren(h('div', { class: 'flash-card', svg: cardSvg(signOf(c.up)) }), h('p', {}, h('b', {}, nameOf(c.p)), ` takes a card showing ${signOf(c.up)}. `, c.of > 1 && h('span', {}, `${c.i} of ${c.of}`)), button('Skip', clearFlash, 'chip'));
   timer = setTimeout(tick, 1300);
 }
 function clearFlash() { clearTimeout(timer); timer = null; queue = []; flashBox.hidden = true; flashBox.replaceChildren(); }
@@ -211,7 +220,7 @@ function drawRoom() {
 /** One card. `big` uses the full printed face; small sizes use the simplified one. */
 function cardEl(id, up, { on, label, cls = '', spin = 0, key, mark, big } = {}) {
   const drawing = (big ? cardSvg : miniSvg)(signOf(up));
-  const props = { class: 'tc ' + cls + (sel === id ? ' sel' : ''), svg: drawing, style: { '--spin': spin + 'deg', ...(mark ? { '--mark': mark } : {}) }, 'data-key': key || id };
+  const props = { class: 'tc ' + cls + (sel === id ? ' sel' : '') + (room.touch.includes(id) ? ' just' : ''), svg: drawing, style: { '--spin': spin + 'deg', ...(mark ? { '--mark': mark } : {}) }, 'data-key': key || id };
   return on ? h('button', { type: 'button', ...props, 'aria-label': label || cardName(id, up), 'aria-pressed': String(sel === id), onclick: on }) : h('span', { ...props, role: 'img', 'aria-label': label || cardName(id, up) });
 }
 const COLOURS = ['#86D6FE', '#EFAF68', '#ADD4AD', '#CD92A5', '#F7DC58', '#A0A6F5'];
@@ -265,6 +274,11 @@ function areaEl(a) {
       const owner = g.owner(s, id); const at = ids.indexOf(id);
       return h('span', { class: 'cell' }, cardEl(id, s.up[id], { on: () => pick(id), spin: (s.spin[id] + (flipView ? 180 : 0)) % 360, mark: owner === null ? null : COLOURS[owner], cls: owner === null ? '' : 'owned', label: `Row ${Math.floor(at / a.cols) + 1}, column ${(at % a.cols) + 1}: ${signOf(s.up[id])}, ${owner === null ? 'not claimed' : 'claimed by ' + nameOf(owner)}` }));
     });
+  } else if (a.kind === 'heap') { // the covered cards are only counted: nobody may go through them
+    const id = ids.at(-1);
+    body = id ? cardEl(id, s.up[id], { on: () => pick(id), big: true, label: `Top card shows ${signOf(s.up[id])}` }) : h('span', { class: 'gap', 'aria-hidden': 'true' });
+  } else if (a.kind === 'slots') {
+    body = ids.map((id, i) => cardEl(id, s.up[id], { on: () => pick(id), big: a.owner === me, label: `Card ${i + 1}: ${signOf(s.up[id])} on top` }));
   } else {
     body = ids.map((id) => { const tag = g.tag && g.tag(s, id, a.id); return h('span', { class: 'played' }, cardEl(id, s.up[id], { on: () => pick(id), spin: s.spin[id], big: a.kind === 'row' }), tag && h('small', {}, nameOf(tag.p), tag.text && h('i', {}, tag.text))); });
     if (packing) body.push(...packed.map((id) => h('span', { class: 'played' }, cardEl(id, upOf(id), { cls: 'draft', big: true, label: `${signOf(upOf(id))}, only you can see this yet. Take it back`, on: () => { packs[a.id] = packed.filter((x) => x !== id); paint(); } }))));
@@ -277,7 +291,7 @@ function areaEl(a) {
     }
   }
   const note = g.areaNote && g.areaNote(s, a.id);
-  return h('section', { class: 'area ' + a.kind, 'data-area': a.id, 'aria-label': a.label + (a.owner != null ? ', ' + nameOf(a.owner) : '') }, h('h3', {}, a.label, a.kind === 'strip' ? h('span', {}, ' ' + ids.length) : '', note && h('span', {}, ' · ' + note)), h('div', { class: 'cards', style: a.cols ? { '--cols': a.cols } : null }, body));
+  return h('section', { class: 'area ' + a.kind, 'data-area': a.id, 'aria-label': a.label + (a.owner != null ? ', ' + nameOf(a.owner) : '') }, !(a.kind === 'slots' && !note) && h('h3', {}, a.label, ['strip', 'heap'].includes(a.kind) ? h('span', {}, ' ' + ids.length) : '', note && h('span', {}, ' · ' + note)), h('div', { class: 'cards', style: a.cols ? { '--cols': a.cols } : null }, body));
 }
 function put(area, id) {
   const size = G().packs.find((x) => x.id === area).size;
@@ -290,8 +304,8 @@ function mat(p) {
   const s = T(); const g = G(); const me = seat();
   const areas = g.areas(s.n).filter((a) => a.owner === p && !(p === me && a.kind === 'choose')).map(areaEl); // yours sits by your hand
   const held = s.at[handOf(p)].length;
-  return h('section', { class: 'mat' + (s.turn === p ? ' turn' : '') + (p === me ? ' mine' : ''), 'aria-label': nameOf(p) },
-    h('h2', {}, h('i', { class: 'dot', style: { background: COLOURS[p] } }), nameOf(p) + (p === me && !practice() ? ' (you)' : ''), g.role && h('span', {}, g.role(s, p)), !g.owner && p !== me && h('span', {}, plural(held, 'card') + ' in hand')),
+  return h('section', { class: 'mat' + (g.holds ? ' fit' : '') + (s.turn === p ? ' turn' : '') + (p === me ? ' mine' : ''), 'aria-label': nameOf(p) },
+    h('h2', {}, h('i', { class: 'dot', style: { background: COLOURS[p] } }), nameOf(p) + (p === me && !practice() ? ' (you)' : ''), g.role && g.role(s, p) && h('span', {}, g.role(s, p)), !g.owner && p !== me && (g.holds ? held > 0 && h('span', {}, 'has taken a card') : h('span', {}, plural(held, 'card') + ' in hand'))),
     areas);
 }
 function pileEl() {
@@ -305,6 +319,10 @@ function handEl() {
   const s = T(); const me = seat(); const away = Object.values(packs).flat();
   const ids = s.at[handOf(me)].filter((id) => !away.includes(id));
   if (!ids.length) return null;
+  if (G().holds) {
+    return h('section', { class: 'hand holds', 'aria-label': G().holds }, h('h3', {}, G().holds),
+      ids.map((id) => h('span', { class: 'pair' }, [s.up[id], otherSide(id, s.up[id])].map((side) => cardEl(id, side, { key: id + '/' + side })))));
+  }
   const cards = ids.slice().sort((x, y) => place(x) - place(y));
   const chosen = sel && cards.includes(sel);
   if (gather) gather.ids = gather.ids.filter((id) => cards.includes(id));
@@ -329,7 +347,8 @@ function actionsEl() {
   const area = sel && whereIs(s, sel);
   const picked = sel ? { id: sel, up: upOf(sel), area } : null;
   const inHand = area === handOf(me);
-  for (const a of g.actions(s, me, picked)) {
+  const offered = g.actions(s, me, picked);
+  for (const a of offered) {
     out.push(button(a.label, () => {
       const steps = a.choose ? a.steps.map((st) => (st[0] === 'move' && st[1].some((c) => c.from === a.choose) ? ['move', st[1].map((c) => ({ ...c, up: upOf(c.id) })), st[2]] : st)) : a.steps;
       act({ ...a, steps });
@@ -343,12 +362,12 @@ function actionsEl() {
   }
   if (g.over(s) && !s.scored) out.push(button('Count up', countUp, 'btn', { 'data-key': 'count' }));
   if (s.scored) out.push(button('See the scores', scores, 'btn', { 'data-key': 'scores' }));
-  if (picked && !inHand) {
+  if (picked && !inHand && !offered.some((a) => a.touch)) { // a button for this very card comes first
     const def = g.areas(s.n).find((x) => x.id === area);
     if (def && def.under === 'open' && !out.length) out.push(h('p', { class: 'hint' }, `Underneath: ${signOf(otherSide(sel, s.up[sel]))}`));
     out.push(button('Move or fix', () => fix(sel), 'btn line', { 'data-key': 'fix' }));
   }
-  if (!out.length && s.at[handOf(me)].length) return h('p', { class: 'hint' }, 'Tap a card to pick it. Tap it again to turn it over.');
+  if (!out.length && s.at[handOf(me)].length) return h('p', { class: 'hint' }, g.holds ? 'Tap the card you want to replace.' : 'Tap a card to pick it. Tap it again to turn it over.');
   return out;
 }
 
@@ -385,7 +404,7 @@ function scores() {
   const table = h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), all.map((p) => h('th', {}, nameOf(p))))),
     h('tbody', {}, s.pad.map((r, i) => h('tr', {}, h('th', {}, 'Round ' + (i + 1)), r.values.map((v) => h('td', {}, v)))), h('tr', { class: 'total' }, h('th', {}, 'Total'), totals(s.pad, s.n).map((v) => h('td', {}, v)))));
   const who = f.winners.length === s.n ? 'Nobody is ahead' : list(f.winners.map(nameOf));
-  const result = h('p', {}, h('b', {}, !s.scored || nx ? `If you stop here: ${who}. ` : f.winners.length === s.n ? 'A tie. ' : `${who} wins. `), f.text);
+  const result = h('p', {}, h('b', {}, !s.scored || nx ? `If you stop here: ${who}. ` : f.winners.length === s.n ? 'A tie. ' : `${who} ${f.winners.length > 1 ? 'share the win' : 'wins'}. `), f.text);
   const used = s.scored && room.gathers.some(Boolean) && h('p', { class: 'hint' }, 'Gather was used: ' + all.map((p) => `${nameOf(p)} ${room.gathers[p] || 0}`).join(', ') + '. It makes checking a hand quicker than it is with real cards, so bear that in mind when judging the game.');
   dialog('Scores', [table, result, used], { go: s.scored && seat() >= 0 ? (nx ? nx.label : 'Play a new game') : null, back: 'Back to the table' }).then((yes) => { if (!yes) return; if (nx) nextRound(); else newGame(); });
 }
@@ -406,10 +425,10 @@ async function newGame() {
 // The list never names a sign. Remembering what was shown is part of several games.
 const SAID = {
   offer: 'offered two piles', choose: 'chose a pile', place: 'placed their cards', draw: 'drew cards', claim: 'claimed a card', play: 'played a card',
-  turnover: 'turned the cards over', trick: 'took the trick', score: 'wrote down the score', undo: 'undid a move', look: 'looked under a card',
+  turnover: 'turned the cards over', trick: 'took the trick', score: 'wrote down the score', undo: 'undid a move', 
   fixflip: 'turned a card over by hand', fixspin: 'turned a card sideways by hand', fixmove: 'moved a card by hand', fixturn: 'changed whose turn it is',
 };
-const sayLine = (e) => (e.say === 'deal' ? `${GAMES[e.game].name}, round ${e.round}: the cards were dealt` : `${nameOf(e.p)} ${e.say === 'draw' && e.count ? 'drew ' + plural(e.count, 'card') : SAID[e.say] || 'made a move'}`);
+const sayLine = (e) => (e.say === 'deal' ? `${GAMES[e.game].name}, round ${e.round}: the cards were dealt` : `${nameOf(e.p)} ${e.say === 'draw' && e.count ? 'drew ' + plural(e.count, 'card') : (GAMES[e.game]?.said || SAID)[e.say] || SAID[e.say] || 'made a move'}`);
 const showLog = () => dialog('What happened', h('ol', { class: 'log', reversed: true }, room.log.slice().reverse().map((e) => h('li', {}, sayLine(e)))));
 function more() {
   const g = G(); const watching = seat() < 0; let box;
@@ -428,7 +447,7 @@ function drawTable() {
   const s = T(); const g = G(); const me = seat();
   const others = me < 0 ? Array.from({ length: s.n }, (_, p) => p) : Array.from({ length: s.n - 1 }, (_, k) => (me + 1 + k) % s.n);
   const last = room.log.at(-1);
-  const yours = g.status(s).p === me && me >= 0;
+  const now = g.status(s); const yours = me >= 0 && (now.p === me || Boolean(now.all && now.all.includes(me)));
   return [
     h('header', { class: 'bar' }, h('b', {}, g.name), h('span', { class: 'hint' }, practice() ? 'Alone' : code), h('span', { class: 'grow' }),
       button('Undo', undo, 'chip', { disabled: busy || !room.undo || me < 0, 'data-key': 'undo' }), h('a', { class: 'chip', href: '../games.html#' + g.rules, target: '_blank', rel: 'noopener' }, 'Rules'), button('Menu', more, 'chip', { 'data-key': 'menu' })),
@@ -442,8 +461,7 @@ function drawTable() {
       h('p', { class: 'status' + (yours ? ' yours' : ''), role: 'status' }, h('b', {}, statusText()), last && h('span', {}, sayLine(last) + '.')),
       error && h('p', { class: 'error', role: 'alert' }, error),
       me >= 0 && g.areas(s.n).filter((a) => a.owner === me && a.kind === 'choose').map(areaEl),
-      h('div', { class: 'acts' }, actionsEl()),
-      me >= 0 && handEl()),
+      g.holds ? h('div', { class: 'beside' }, h('div', { class: 'acts' }, actionsEl()), me >= 0 && handEl()) : [h('div', { class: 'acts' }, actionsEl()), me >= 0 && handEl()]),
   ];
 }
 

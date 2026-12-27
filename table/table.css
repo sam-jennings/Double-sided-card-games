@@ -64,6 +64,22 @@ button.tc { cursor: pointer; }
 .gap { display: grid; place-items: center; width: var(--w); aspect-ratio: 62 / 88; border: 2px dashed var(--night-line); border-radius: 15.3% / 10.8%; background: none; color: var(--night-text); font: 600 13.5px/1.25 var(--sans); padding: 4px; }
 .gap.ready { border-color: var(--brass); cursor: pointer; }
 .gap.ready:hover { background: var(--night-line); }
+.just:not(.sel) { box-shadow: 0 0 0 3px #86D6FE, 0 2px 5px rgba(8, 16, 21, .4); }
+.area.heap { --w: clamp(62px, 13vh, 104px); }
+.area.slots { --w: clamp(48px, 9vh, 74px); }
+.area.slots .cards { flex-wrap: nowrap; }
+.mine .area.slots { --w: clamp(62px, 10vh, 100px); }
+.lodge .middle { margin-block: 0; }
+.felt.lodge { justify-content: safe center; }
+.mat.fit { width: fit-content; max-width: 100%; margin-inline: auto; }
+.beside { display: flex; align-items: flex-start; gap: 12px; }
+.beside .acts { align-content: flex-start; }
+.holds { --w: clamp(48px, 9vh, 74px); }
+.holds h3 { margin-bottom: 2px; text-align: center; font: 500 14px var(--sans); color: var(--night-soft); }
+.holds .just { box-shadow: none; }
+.peek { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; --w: 120px; }
+.peek figure { width: 140px; margin: 0; text-align: center; }
+.peek .tc { margin: 0 auto 8px; }
 .area.strip .cards { gap: 0; --w: 44px; padding-right: 24px; row-gap: 5px; }
 .area.strip .played { width: 23px; }
 .area.strip .tc.sel { z-index: 2; }
@@ -139,10 +155,20 @@ button.tc { cursor: pointer; }
   .felt { padding: 8px; gap: 8px; }
   .dock { padding-inline: 10px; }
   .hand .cards { --w: calc((100vw - 20px - 35px) / 6); }
-  .area.row, .area.pile { --w: 62px; }
+  .area.row, .area.pile, .area.heap { --w: 62px; }
   .middle { gap: 10px 16px; margin-block: 0; }
   .silk-cut .area.row, .silk-cut .area.pile { --w: 58px; }
   .blight .middle { order: -1; }
+  .lodge .mat { padding: 6px 8px 8px; }
+  .lodge .others { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .beside .acts { flex: 1; }
+  .mine .area.slots { --w: 72px; }
+  .n4 .mine .area.slots { --w: 62px; }
+  .others .area.slots { --w: 38px; }
+  .lodge ~ .dock .acts .btn { padding-inline: 13px; }
+  .others .area.slots .cards { gap: 4px; }
+  .n2 .others .area.slots { --w: 56px; }
+  .n2 .others .area.slots .cards { gap: 8px; }
   .felt.deadlock .middle { margin-block: auto; }
   .n6 .others, .n4 .others { grid-template-columns: 1fr 1fr; }
   .n6 .area.row, .n4 .area.row { --w: 54px; }

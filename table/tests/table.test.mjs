@@ -73,7 +73,7 @@ function play(name, n, seed) {
   for (; !g.over(s); turns++) {
     assert.ok(turns < 400, 'never ends'); assert.equal(new Set(all(s)).size, 36); assert.equal(all(s).length, 36);
     const st = g.status(s); assert.ok(st.text);
-    const p = st.p ?? 0;
+    const p = st.p ?? (st.all ? any(st.all) : 0);
     if (g.packs && g.packing(s, p)) {
       const hand = s.at[handOf(p)].slice(); assert.ok(hand.length >= 3);
       s = act(s, p, { label: 'offer', steps: g.packs.map((x) => ['move', hand.splice(0, x.size).map((id) => ({ id, from: handOf(p), up: any(sides(id)) })), x.id]) });
@@ -82,6 +82,12 @@ function play(name, n, seed) {
     let sel = null;
     if (name === 'deadlock') { const id = any(s.at.square.filter((x) => s.spin[x] === 90)); sel = { id, up: s.up[id], area: 'square' }; }
     if (name === 'blight' && s.at.trick.length < n) { const id = any(s.at[handOf(p)]); sel = { id, up: any(sides(id)), area: handOf(p) }; }
+    if (name === 'lodge') {
+      const pick = any(Array.from({ length: n }, (_, q) => 'lodge:' + q)); const id = any(s.at[pick]);
+      sel = s.flags.stage === 'keep' || random() < 0.7 ? { id, up: s.up[id], area: pick } : null;
+      if (s.flags.stage === 'keep') { const own = any(s.at['lodge:' + p]); sel = { id: own, up: s.up[own], area: 'lodge:' + p }; }
+      for (let q = 0; q < n; q++) assert.equal(s.at['lodge:' + q].length, 4, 'always four cards');
+    }
     const options = g.actions(s, name === 'blight' && s.flags.turned ? Math.floor(random() * n) : p, sel).filter((a) => !a.off);
     assert.ok(options.length, name + ': ' + st.text);
     const who = name === 'blight' && s.flags.turned ? seatFrom(options[0]) : p;
@@ -129,6 +135,73 @@ test('SILK CUT: more cards of a sign scores its number, a tie scores nothing', (
   s.at['won:0'] = ['1-9', '2-9', '3-7']; s.at['won:1'] = ['4-9', '5-7', '1-2'];
   Object.assign(s.up, { '1-9': 9, '2-9': 9, '3-7': 7, '4-9': 9, '5-7': 7, '1-2': 1 });
   assert.deepEqual(GAMES['silk-cut'].count(s).values, [9, 1]);
+});
+test('LODGE: 2, 3 and 4 players, four cards each throughout, and it ends', () => {
+  const ends = { knock: 0, pile: 0 };
+  for (const n of [2, 3, 4]) for (let seed = 0; seed < 150; seed++) {
+    const { s } = play('lodge', n, seed); ends[s.flags.knock === undefined ? 'pile' : 'knock']++;
+    assert.equal(s.at.pile.length + s.at.pond.length, 36 - 4 * n);
+    assert.deepEqual(GAMES.lodge.count(s).values, Array.from({ length: n }, (_, p) => s.at['lodge:' + p].reduce((a, id) => a + s.up[id], 0)));
+  }
+  assert.ok(ends.knock > 50);
+});
+/** A LODGE table past the opening look, with the named card on top of the pile showing `up`. */
+function lodgeTable(n, id, up) {
+  const s = deal(start('lodge', n)); s.flags.stage = 'take';
+  const at = whereIs(s, id); const was = s.at.pile[0]; // swap it in, so no card is lost
+  s.at[at][s.at[at].indexOf(id)] = was; s.at.pile[0] = id; s.up[id] = up; return s;
+}
+const press = (s, p, label, sel = null) => { const a = GAMES.lodge.actions(s, p, sel).find((x) => x.label.startsWith(label)); assert.ok(a, label); return act(s, p, a); };
+const at = (s, area, i) => ({ id: s.at[area][i], up: s.up[s.at[area][i]], area });
+test('LODGE: everybody can look at once, in any order, and nobody’s look is lost or named', () => {
+  const s = deal(start('lodge', 3)); const g = GAMES.lodge; const looks = [0, 1, 2].map((p) => g.actions(s, p, null)[0]); // drawn before anyone presses
+  assert.ok(looks.every((a) => a.any)); assert.deepEqual(looks[1].peek, [s.at['lodge:1'][0], s.at['lodge:1'][3]]);
+  const t = act(act(act(s, 2, looks[2]), 0, looks[0]), 1, looks[1]);
+  assert.equal(g.status(t).p, 0); assert.equal(t.flags.stage, 'take');
+  assert.ok(!looks[1].steps.flat(3).includes(s.at['lodge:1'][0]));
+});
+test('LODGE: the rulebook’s example, a kept Moon under a Crown turned into 9 points by a Star', () => {
+  let s = lodgeTable(2, '1-9', 9); const old = at(s, 'lodge:0', 2); const hidden = sides(old.id).find((x) => x !== old.up);
+  s = press(s, 0, 'Take from the draw pile'); s = press(s, 0, 'Keep it, Moon underneath', old);
+  assert.equal(s.at['lodge:0'][2], '1-9'); assert.equal(s.up['1-9'], 9); // same place, Crown on top
+  assert.equal(s.at.pond.at(-1), old.id); assert.equal(s.up[old.id], hidden, 'the replaced card is turned over');
+  s = press(s, 0, 'End my turn'); const star = s.at.pile.findIndex((id) => sides(id).includes(8)); [s.at.pile[0], s.at.pile[star]] = [s.at.pile[star], s.at.pile[0]];
+  s = press(s, 1, 'Take from the draw pile'); s = press(s, 1, 'Discard it, Star on top'); s = press(s, 1, 'Turn this card over', at(s, 'lodge:0', 2));
+  s.flags.stage = 'done'; s = press(s, 0, 'Turn all the cards over');
+  assert.equal(s.up['1-9'], 9); assert.equal(GAMES.lodge.count(s).values[0], s.at['lodge:0'].reduce((a, id) => a + s.up[id], 0));
+});
+test('LODGE: a Mask swaps two cards exactly, turning neither', () => {
+  let s = lodgeTable(3, '1-6', 1); s = press(s, 0, 'Take from the draw pile'); s = press(s, 0, 'Discard it, Mask on top');
+  const mine = s.at['lodge:0'][1]; const theirs = s.at['lodge:2'][3]; const up = { ...s.up };
+  s = press(s, 0, 'My 2nd', at(s, 'lodge:2', 3));
+  assert.equal(s.at['lodge:0'][1], theirs); assert.equal(s.at['lodge:2'][3], mine); assert.deepEqual(s.up, up);
+});
+test('LODGE: a card from the pond must be kept, and gives no power', () => {
+  let s = lodgeTable(2, '1-2', 1); s.up[s.at.pond[0]] = sides(s.at.pond[0])[0];
+  s = press(s, 0, 'Take the '); assert.deepEqual(GAMES.lodge.actions(s, 0, null), []);
+  s = press(s, 0, 'Keep it', at(s, 'lodge:0', 0)); assert.equal(s.flags.stage, 'end');
+});
+test('LODGE: after a knock everyone else gets one turn, and the last card of the pile ends the round', () => {
+  let s = lodgeTable(3, '1-2', 1); const quiet = (p) => { s = press(s, p, 'Take from the draw pile'); s = press(s, p, 'Discard it, '); if (GAMES.lodge.actions(s, p, null).some((a) => a.say === 'skip')) s = press(s, p, 'Don’t use'); };
+  quiet(0); s = press(s, 0, 'Knock'); assert.equal(s.turn, 1); quiet(1); assert.equal(s.turn, 2); assert.equal(s.flags.stage, 'take'); quiet(2); assert.equal(s.flags.stage, 'done');
+  s = lodgeTable(2, '1-2', 1); s.at.pond.unshift(...s.at.pile.splice(1)); quiet(0); assert.equal(s.flags.stage, 'done');
+});
+test('LODGE: rounds and tie-breaks', () => {
+  const g = GAMES.lodge; const r = (values, knocks) => ({ values, extra: { knocks } });
+  for (const [n, rounds] of [[2, 4], [3, 3], [4, 4]]) { assert.ok(g.next({ n, first: n - 1, round: 1, pad: Array(rounds - 1) })); assert.equal(g.next({ n, first: 0, round: 1, pad: Array(rounds) }), null); }
+  assert.equal(g.next({ n: 3, first: 2, round: 1, pad: [1] }).first, 0);
+  assert.deepEqual(g.final([r([9, 12, 9], [0, 1, 0]), r([9, 1, 9], [1, 0, 0])], 0, 3).winners, [1]);
+  assert.deepEqual(g.final([r([9, 12, 9], [1, 0, 0])], 0, 3).winners, [2]);
+  assert.deepEqual(g.final([r([9, 12, 9], [0, 1, 0])], 0, 3).winners, [0, 2]);
+});
+test('swapping never reaches into the pile or another hand', () => {
+  const s = lodgeTable(2, '1-2', 1); const t = press(s, 0, 'Take from the draw pile'); const [held] = t.at['hand:0'];
+  assert.equal(apply(t, { p: 1, steps: [['swap', held, t.at['lodge:1'][0]]] }), null);
+  assert.equal(apply(t, { p: 1, steps: [['swap', t.at.pile[0], t.at['lodge:1'][0]]] }), null);
+});
+test('the list of moves never names a sign', () => {
+  const signs = /Moon|Leaf|Wave|Flame|Eye|Mask|Key|Star|Crown/;
+  for (const g of Object.values(GAMES)) assert.ok(!signs.test(Object.values(g.said || {}).join()), g.name);
 });
 test('matches: who is first next, and how ties are settled', () => {
   const s = { pad: [1, 2], first: 2, n: 4, round: 2 }; assert.equal(GAMES.blight.next(s).first, 3); assert.equal(GAMES.blight.next({ ...s, pad: [1, 2, 3, 4] }), null);

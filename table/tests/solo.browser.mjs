@@ -14,7 +14,7 @@ const [T,Gm,N]=process.argv.slice(2); for(const [w,h,tag] of T=='ph'?[[390,780,'
   const p=await open(w,h);
   if(g=='SILK CUT') await p.screenshot({path:`/tmp/t/${tag}-home.png`});
   await p.click('text="Try it alone" >> nth=-1');
-  await p.click(`.pick:has-text("${g}")`); if(g=='BLIGHT') await p.click(`.counts .pick:has-text("${n}")`);
+  await p.click(`.pick:has-text("${g}")`); if(await p.locator('.counts').count()) await p.click(`.counts .pick:has-text("${n}")`);
   if(g=='BLIGHT'&&n==3) await p.screenshot({path:`/tmp/t/${tag}-setup.png`});
   await p.click('.btn:text-is("Deal")'); await p.waitForSelector('.felt');
   let shots=0; const shot=async t=>{await p.screenshot({path:`/tmp/t/${tag}-${g[0]}${n}-${t}.png`});await over(p,tag+g+n+t)};
@@ -29,6 +29,17 @@ const [T,Gm,N]=process.argv.slice(2); for(const [w,h,tag] of T=='ph'?[[390,780,'
      else if(st.includes('chooses')){ await p.click(`.acts .btn >> nth=${i%2}`); if(i<3) await shot('taken');}
      else await p.click('.acts .btn');
      if(i==40) await shot('mid');
+   } else if(g=='LODGE'){
+     const own=p.locator('.mat.mine .slots .tc'); const acts=p.locator('.acts .btn:not(.line)'); const go=t=>p.click(`.acts .btn:has-text("${t}")`);
+     if(st.startsWith('Everyone')){ if(i==0) await shot('look'); await go('Look under'); if(i==0) await shot('peek'); await p.click('dialog .btn'); }
+     else if(st.includes('takes')) { if(i==n) await shot('take'); await acts.nth(i%5==0?1:0).click(); }
+     else if(st.includes('discards the card')&&i%2){ if(i<n+6) await shot('discard'); const pw=p.locator('.acts .btn').filter({hasText:/Eye|Mask|Star/}); await (await pw.count()?pw.first():acts.first()).click(); }
+     else if(st.includes('discards the card')||st.includes('has to')){ await own.nth(i%4).click(); if(i<n+9) await shot('keep'); await acts.first().click(); }
+     else if(st.includes('two cards')){ await p.locator('.others .slots .tc').last().click(); await shot('mask'); await go('My 2nd'); await shot('swapped'); }
+     else if(st.includes('own cards')){ await own.nth(1).click(); await shot('eye'); await go('Look under this'); await p.click('dialog .btn'); }
+     else if(st.includes('turn over any')){ await p.locator('.others .slots .tc').first().click(); await go('Turn this card'); await shot('star'); }
+     else if(st.includes('may knock')){ await go(i>70?'Knock':'End my turn'); if(i>70) await shot('knocked'); }
+     else await acts.first().click();
    } else if(g=='DEADLOCK'){ await p.locator('.grid .tc:not(.owned)').nth((i*7)%(36-i)).click(); if(i==20) await shot('mid'); await p.click(`.acts .btn >> nth=${i%2}`); }
    else { if(st.includes('leads')||st.includes('plays')){ await p.locator('.hand .tc').first().click(); if(i==1) await shot('sel'); await p.click('.acts .btn:has-text("Play it")'); } else { await p.click('.acts .btn'); if(i<8&&st.includes('Everybody')) await shot('turned'); } if(i==Math.floor(36*.9)) await shot('mid'); }
   }

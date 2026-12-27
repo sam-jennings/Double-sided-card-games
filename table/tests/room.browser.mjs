@@ -36,5 +36,17 @@ try{
  /* the slower one may find the button already gone */ await Promise.allSettled([P[0],P[1]].map(p=>p.click('text="I take the trick"',{timeout:2500})));await P[2].waitForSelector('text=/leads/');await a.waitForTimeout(1500);
  console.log('after two pressed at once:',await Promise.all(P.map(p=>p.locator('.status b').innerText())), 'rot',await P[2].locator('.area.strip h3 span').allInnerTexts());
  await P[2].screenshot({path:'/tmp/t/net-cy.png'});
+ // LODGE: everybody looks at the same moment; what one player sees privately is on nobody else's screen
+ await a.click('[data-key=menu]');await a.click('text="New game"');await a.click('dialog .pick:text-is("LODGE")');await a.click('dialog .btn:text-is("Deal")');await Promise.all(P.map(p=>p.waitForSelector('.felt.lodge')));
+ console.log('everyone may act:',await Promise.all(P.map(p=>p.locator('.status.yours').count())));
+ await Promise.all(P.map(p=>p.click('text="Look under my two end cards"')));await Promise.all(P.map(p=>p.waitForSelector('dialog .peek')));
+ console.log('each looked under two:',await Promise.all(P.map(p=>p.locator('dialog figure').count())));await P[1].screenshot({path:'/tmp/t/net-peek.png'});
+ await Promise.all(P.map(p=>p.click('dialog .btn')));await P[2].waitForSelector('text="Ana takes a card from the draw pile or the pond."');
+ const top=await P[1].locator('.pile .tc').getAttribute('aria-label');await a.click('text="Take from the draw pile"');await a.waitForSelector('.holds');await P[1].waitForSelector('.flash-card');await P[1].screenshot({path:'/tmp/t/net-lodge-ben.png'});
+ const both=await a.locator('.holds .tc').evaluateAll(x=>x.map(e=>e.getAttribute('aria-label')));
+ console.log(top,'| Ana holds',both.join('/'),'| Ben is told:',await P[1].locator('.flash p').innerText(),'| Ben sees a held card:',await P[1].locator('.holds').count(),'| page names the other side near Ana:',(await P[1].locator('.others').innerText()).includes(both[1]));
+ await a.locator('.mat.mine .slots .tc').nth(1).click();await a.locator('.acts .btn').first().click();await P[1].waitForSelector('.others .just');
+ console.log('Ben and Cy see which card changed:',await Promise.all([P[1],P[2]].map(p=>p.locator('.others [aria-label="Ana"] .slots .tc').evaluateAll(x=>x.map(e=>e.classList.contains('just'))))));
+ await a.click('text="Knock"');await P[1].waitForSelector('.status.yours');console.log(await P[1].locator('.status').innerText(),'|',await P[1].locator('.others').innerText());
 }catch(e){console.log('FAIL',e.message.split('\n').slice(0,4).join(' '));for(const [i,p] of P.entries())await p.screenshot({path:`/tmp/t/fail${i}.png`});}
 finally{console.log('errors',errs);await b.close();if(/^[A-Z]{6}$/.test(code||'')){const u=`https://archmage-trials-default-rtdb.firebaseio.com/rooms/dk-${code}.json`;const {execFileSync}=await import('child_process');console.log('deleted own test room:',execFileSync('curl',['-s','-X','DELETE',u]).toString(),execFileSync('curl',['-s',u]).toString());}}
