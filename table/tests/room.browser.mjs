@@ -33,7 +33,7 @@ try{
  for(const p of P){await p.waitForSelector('.status.yours');await p.locator('.hand .tc').first().click();await p.click('.acts .btn:has-text("Play it")');}
  await Promise.all(P.map(p=>p.waitForSelector('text="Turn the cards over"')));
  await Promise.all(P.map(p=>p.click('text="Turn the cards over"')));await Promise.all(P.map(p=>p.waitForSelector('text="I take the trick"')));
- await Promise.all([P[0],P[1]].map(p=>p.click('text="I take the trick"')));await P[2].waitForSelector('text=/leads/');await a.waitForTimeout(1500);
+ /* the slower one may find the button already gone */ await Promise.allSettled([P[0],P[1]].map(p=>p.click('text="I take the trick"',{timeout:2500})));await P[2].waitForSelector('text=/leads/');await a.waitForTimeout(1500);
  console.log('after two pressed at once:',await Promise.all(P.map(p=>p.locator('.status b').innerText())), 'rot',await P[2].locator('.area.strip h3 span').allInnerTexts());
  await P[2].screenshot({path:'/tmp/t/net-cy.png'});
 }catch(e){console.log('FAIL',e.message.split('\n').slice(0,4).join(' '));for(const [i,p] of P.entries())await p.screenshot({path:`/tmp/t/fail${i}.png`});}

@@ -26,6 +26,7 @@ let error = '';
 let playAs = 0;         // practice: whose seat we are looking from
 let sel = null;         // the selected card's id
 let showing = {};       // which side of each hand card faces us, and picks for cards just taken
+let order = [];         // how we have arranged our hand: card ids, left to right
 let packs = {};         // cards set aside in secret: { area: [id] }
 let setup = { game: 'silk-cut', n: 2 };
 
@@ -72,7 +73,7 @@ function dialog(title, body, { go, back = 'Close', cls = '' } = {}) {
 function enter(next) {
   if (link) link.close();
   clearFlash();
-  code = next; moves = []; room = replay([]); loaded = false; online = true; error = ''; sel = null; showing = {}; packs = {}; playAs = 0;
+  code = next; moves = []; room = replay([]); loaded = false; online = true; error = ''; sel = null; showing = {}; order = []; packs = {}; playAs = 0;
   const wire = { onMoves, onOnline: (yes) => { if (yes !== online) { online = yes; paint(); } } };
   link = next === PRACTICE ? practiceRoom(wire) : next ? openRoom(next, wire) : null;
   const hash = next === PRACTICE ? '#practice' : next ? '#' + next : '';
@@ -82,12 +83,12 @@ function enter(next) {
 function onMoves(next) {
   const before = room; const had = moves.length; const live = loaded;
   moves = next; room = replay(moves); loaded = true;
-  if (room.start !== before.start) { clearFlash(); showing = {}; packs = {}; sel = null; }
+  if (room.start !== before.start) { clearFlash(); showing = {}; order = []; packs = {}; sel = null; }
   if (live && next.length > had) next.slice(had).forEach((m, i) => watchCards(m, had + i));
   const t = room.table;
   if (t) {
     if (sel && !whereIs(t, sel)) sel = null;
-    if (practice() && live) { const p = GAMES[t.game].status(t).p; if (p !== null && p !== playAs) { playAs = p; sel = null; showing = {}; packs = {}; } }
+    if (practice() && live) { const p = GAMES[t.game].status(t).p; if (p !== null && p !== playAs) { playAs = p; sel = null; packs = {}; } }
     for (const a of Object.keys(packs)) packs[a] = packs[a].filter((id) => seat() >= 0 && t.at[handOf(seat())].includes(id));
   }
   paint();
@@ -212,6 +213,11 @@ function cardEl(id, up, { on, label, cls = '', spin = 0, key, mark, big } = {}) 
 }
 const COLOURS = ['#86D6FE', '#EFAF68', '#ADD4AD', '#CD92A5', '#F7DC58', '#A0A6F5'];
 const pick = (id) => { sel = sel === id ? null : id; paint(); };
+const turnOver = (ids) => { for (const id of ids) showing[id] = otherSide(id, upOf(id)); paint(); };
+/** A card in our hand: the first tap picks it, tapping it again turns it over. */
+const pickHand = (id) => { if (sel === id) turnOver([id]); else pick(id); };
+/** Cards stay where they are when turned over. New ones join at the right-hand end. */
+const place = (id) => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
 const upOf = (id) => showing[id] || T().up[id];
 
 function areaEl(a) {
@@ -279,12 +285,14 @@ function handEl() {
   const s = T(); const me = seat(); const away = Object.values(packs).flat();
   const ids = s.at[handOf(me)].filter((id) => !away.includes(id));
   if (!ids.length) return null;
-  const order = store.get('sort', false) ? ids.slice().sort((a, b) => upOf(a) - upOf(b)) : ids;
+  const cards = ids.slice().sort((x, y) => place(x) - place(y));
+  const chosen = sel && cards.includes(sel);
   return h('section', { class: 'hand', 'aria-label': 'Your hand' },
     h('div', { class: 'tools' }, h('h3', {}, 'Your hand', h('span', {}, ' ' + ids.length)),
-      button('Turn all over', () => { for (const id of ids) showing[id] = otherSide(id, upOf(id)); paint(); }, 'chip'),
-      button(store.get('sort', false) ? 'Unsort' : 'Sort', () => { store.set('sort', !store.get('sort', false)); paint(); }, 'chip')),
-    h('div', { class: 'cards', style: { '--n': order.length } }, order.map((id) => cardEl(id, upOf(id), { on: () => pick(id), label: `${signOf(upOf(id))} side` }))));
+      button('Turn card', () => turnOver([sel]), 'chip', { disabled: !chosen, 'data-key': 'over' }),
+      button('Turn all', () => turnOver(cards), 'chip', { 'data-key': 'overall' }),
+      button('Sort', () => { order = s.at[handOf(me)].slice().sort((x, y) => upOf(x) - upOf(y) || otherSide(x, upOf(x)) - otherSide(y, upOf(y))); paint(); }, 'chip', { 'data-key': 'sort' })),
+    h('div', { class: 'cards' }, cards.map((id) => cardEl(id, upOf(id), { on: () => pickHand(id), label: `${signOf(upOf(id))} side` + (sel === id ? ', picked. Press again to turn it over' : '') }))));
 }
 
 function actionsEl() {
@@ -309,7 +317,6 @@ function actionsEl() {
       out.push(button(g.packDone.label, () => act({ say: g.packDone.say, packs: true, steps: g.packs.map((x) => ['move', packs[x.id].map((id) => ({ id, from: handOf(me), up: upOf(id) })), x.id]) }), 'btn', { disabled: busy, 'data-key': 'offer' }));
     }
   }
-  if (inHand) out.unshift(button('Turn it over', () => { showing[sel] = otherSide(sel, upOf(sel)); paint(); }, 'btn line', { 'data-key': 'over' }));
   if (g.over(s) && !s.scored) out.push(button('Count up', countUp, 'btn', { 'data-key': 'count' }));
   if (s.scored) out.push(button('See the scores', scores, 'btn', { 'data-key': 'scores' }));
   if (picked && !inHand) {
@@ -317,7 +324,7 @@ function actionsEl() {
     if (def && def.under === 'open' && !out.length) out.push(h('p', { class: 'hint' }, `Underneath: ${signOf(otherSide(sel, s.up[sel]))}`));
     out.push(button('Move or fix', () => fix(sel), 'btn line', { 'data-key': 'fix' }));
   }
-  if (!out.length) return null;
+  if (!out.length && s.at[handOf(me)].length) return h('p', { class: 'hint' }, 'Tap a card to pick it. Tap it again to turn it over.');
   return out;
 }
 
@@ -400,7 +407,7 @@ function drawTable() {
   return [
     h('header', { class: 'bar' }, h('b', {}, g.name), h('span', { class: 'hint' }, practice() ? 'Alone' : code), h('span', { class: 'grow' }),
       button('Undo', undo, 'chip', { disabled: busy || !room.undo || me < 0, 'data-key': 'undo' }), h('a', { class: 'chip', href: '../games.html#' + g.rules, target: '_blank', rel: 'noopener' }, 'Rules'), button('Menu', more, 'chip', { 'data-key': 'menu' })),
-    practice() && h('nav', { class: 'views', 'aria-label': 'Look from' }, Array.from({ length: s.n }, (_, p) => button(nameOf(p), () => { playAs = p; sel = null; showing = {}; packs = {}; paint(); }, 'chip', { 'aria-pressed': String(p === me), 'data-key': 'v' + p }))),
+    practice() && h('nav', { class: 'views', 'aria-label': 'Look from' }, Array.from({ length: s.n }, (_, p) => button(nameOf(p), () => { playAs = p; sel = null; packs = {}; paint(); }, 'chip', { 'aria-pressed': String(p === me), 'data-key': 'v' + p }))),
     !online && h('p', { class: 'offline', role: 'alert' }, 'Connection lost. Trying to get back.'),
     h('main', { class: 'felt n' + s.n + ' ' + s.game },
       h('div', { class: 'others' }, others.map(mat)),
