@@ -23,12 +23,21 @@
 //                       what BOTH players have done here, not in a button: they may press at the same moment
 //   packs               places a player fills in secret before showing them: { id, size, label }
 //   over(s), count(s)   when to count, and the result: { values, lines, note }
+//   facts(r, who)       lines for the playtest log about one round, once it is over: what a designer would want
+//                       to know and nobody would think to write down. r is { first, n, start, steps, end,
+//                       result }: `steps` are the moves that stood, { p, say, m, before, after } with the table
+//                       each side of the move; `start` and `end` are the first and last tables; `result` is the
+//                       count, or null if they stopped early. who(p) gives a name. Signs may be named here
+//   ask                 questions for this game after a match, all optional: { id, q, pick: [answers] },
+//                       or no `pick` for a line of writing. log.js adds the ones every game gets. Ask only what the log can't see for itself
 //   next(s), final(pad) the next deal of the match (or null), and who won it: { winners, text }
 import { SIGNS, dealHands, handOf, otherSide } from './core.js';
 
 const sign = (n) => SIGNS[n - 1];
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 const seats = (n) => Array.from({ length: n }, (_, p) => p);
+const times = (n) => (n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times');
+const many = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 const best = (values, pick) => { const v = pick(...values); return values.flatMap((x, p) => (x === v ? [p] : [])); };
 export const totals = (pad, n) => seats(n).map((p) => sum(pad.map((r) => r.values[p])));
 
@@ -92,6 +101,25 @@ const silkCut = {
     });
     return { values, lines, note: '', extra: { won, moon } };
   },
+  facts(r, who) {
+    const out = []; const picks = r.steps.filter((x) => x.say === 'choose');
+    const two = picks.filter((x) => x.before.at.two.length === x.after.at['new:' + x.p].length).length;
+    if (picks.length) out.push(`The chooser took the pile of two ${two} of ${many(picks.length, 'time')}.`);
+    const placed = r.steps.filter((x) => x.say === 'place').flatMap((x) => x.before.at['new:' + x.p].map((id) => x.before.up[id] !== x.after.up[id]));
+    if (placed.length) out.push(`${placed.filter(Boolean).length} of ${many(placed.length, 'card')} were turned over when they were placed.`);
+    if (r.result) {
+      const lines = this.count(r.end).lines; const won = (p) => lines.filter((l) => l.p === p).map((l) => l.sign).join(', ') || 'no signs';
+      const level = lines.filter((l) => l.p === null).map((l) => l.sign);
+      out.push(`${who(0)} won ${won(0)}. ${who(1)} won ${won(1)}.${level.length ? ` Level, so nobody scored: ${level.join(', ')}.` : ''}`);
+      const close = lines.filter((l) => Math.abs(l.have[0] - l.have[1]) === 1).length; out.push(`${many(close, 'sign')} came down to a single card.`);
+    }
+    return out;
+  },
+  ask: [
+    { id: 'pile', q: 'How did you mostly choose a pile?', pick: ['By what I could see', 'By guessing what was underneath', 'A bit of both'] },
+    { id: 'memory', q: 'Did you remember signs you saw the other player take?', pick: ['Yes, and it helped', 'I tried to', 'No'] },
+    { id: 'hand', q: 'Nine cards with two sides each was…', pick: ['Fine', 'A bit much', 'Too much'] },
+  ],
   next: (s) => (s.pad.length < 2 ? { first: 1 - s.first, round: s.round + 1, label: 'Play again, other player cuts first' } : null),
   final(pad) {
     const t = totals(pad, 2);
@@ -141,6 +169,23 @@ const deadlock = {
     const crowns = seats(2).map((p) => s.at.square.filter((id) => claimedBy(s, id) === p && s.up[id] === 9).length);
     return { values, lines, note: `Crowns claimed: ${crowns.join(' and ')}. They only break ties.`, extra: { crowns } };
   },
+  facts(r, who) {
+    const out = []; const claims = r.steps.filter((x) => x.say === 'claim');
+    const flipped = claims.filter((x) => x.m.steps[0][1].some((c) => x.before.up[c.id] !== x.after.up[c.id])).length;
+    if (claims.length) out.push(`${flipped} of ${many(claims.length, 'claim')} used the side that was hidden.`);
+    if (r.result) {
+      const { lines } = this.count(r.end); const south = 1 - r.first; const got = (p) => lines.filter((l) => l.p === p).length;
+      out.push(`${who(r.first)} was North: ${r.result.values[r.first]} points from ${many(got(r.first), 'line')}. ${who(south)} was South: ${r.result.values[south]} from ${got(south)}.`);
+      out.push(`${many(12 - got(0) - got(1), 'line')} went to nobody. Won lines were worth ${lines.filter((l) => l.p !== null).map((l) => l.points).sort().join(', ') || 'nothing'}.`);
+      out.push(`Crowns claimed: ${seats(2).map((p) => `${who(p)} ${r.result.extra.crowns[p]}`).join(', ')}.`);
+    }
+    return out;
+  },
+  ask: [
+    { id: 'length', q: 'A match of two games was…', pick: ['Too short', 'About right', 'Too long'] },
+    { id: 'seat', q: 'Who had it easier?', pick: ['North, who goes first', 'South', 'No difference'] },
+    { id: 'settled', q: 'When did you know who would win?', pick: ['Early on', 'Near the end', 'Not until the count'] },
+  ],
   next: (s) => (s.pad.length < 2 ? { first: 1 - s.first, round: s.round + 1, label: 'Swap roles and play game 2' } : null),
   final(pad, first) {
     const one = pad.length === 1;
@@ -190,6 +235,33 @@ const blight = {
     const values = all < 0 ? rot : rot.map((_, p) => (p === all ? 0 : rot[all]));
     return { values, lines: [], note: all < 0 ? 'Lowest is best.' : 'One player took every trick, so everybody else scores the lot.', extra: { tricks } };
   },
+  facts(r, who) {
+    const out = []; const has = (s, p, n) => s.at[handOf(p)].filter((id) => id.split('-').includes(String(n))).length;
+    const each = (f) => seats(r.n).map((p) => `${who(p)} ${f(p)}`).join(', ');
+    out.push(`Cards with a Crown dealt: ${each((p) => has(r.start, p, 9))}.`);
+    const plays = r.steps.filter((x) => x.say === 'play' && x.before.at.trick.length).map((x) => {
+      const led = ledSign(x.before); return { p: x.p, off: x.after.up[x.after.at.trick.at(-1)] !== led, could: has(x.before, x.p, led) > 0 };
+    });
+    const slips = plays.filter((x) => x.off && x.could);
+    if (plays.length) out.push(`Couldn’t follow the led sign: ${each((p) => plays.filter((x) => x.p === p && x.off && !x.could).length)}.`);
+    if (slips.length) out.push(`Rule slip: ${seats(r.n).filter((p) => slips.some((x) => x.p === p)).map((p) => `${who(p)} ${times(slips.filter((x) => x.p === p).length)}`).join(', ')} didn’t follow while holding a card with the led sign.`);
+    const wrong = r.steps.filter((x) => x.say === 'trick').filter((x) => {
+      const s = x.before; const led = s.at.trick.filter((id) => wasShowing(s, id) === ledSign(s)); const top = led.sort((a, b) => s.up[b] - s.up[a])[0];
+      return s.by[top] !== x.p;
+    });
+    if (wrong.length) out.push(`Rule slip: the wrong player took the trick ${times(wrong.length)}.`);
+    if (r.result) {
+      out.push(`Tricks taken: ${each((p) => r.result.extra.tricks[p])}.`);
+      const rot = r.steps.filter((x) => x.say === 'trick').map((x) => sum(x.before.at.trick.map((id) => x.before.up[id]))).sort((a, b) => a - b);
+      if (rot.length) out.push(`Tricks were worth from ${rot[0]} to ${rot.at(-1)} points.`);
+    }
+    return out;
+  },
+  ask: [
+    { id: 'recover', q: 'If you had a bad hand, could you do anything about it?', pick: ['Yes', 'A little', 'No', 'My hands were fine'] },
+    { id: 'sides', q: 'Checking both sides of your hand for every trick was…', pick: ['Easy', 'A bit slow', 'A chore'] },
+    { id: 'rounds', q: 'One round for each player was…', pick: ['Too few', 'About right', 'Too many'] },
+  ],
   next: (s) => (s.pad.length < s.n ? { first: (s.first + 1) % s.n, round: s.round + 1, label: 'Deal round ' + (s.round + 1) } : null),
   final(pad, first, n) {
     const t = totals(pad, n); let left = best(t, Math.min);
@@ -207,6 +279,7 @@ const blight = {
 // flags.stage: look (everyone, at the start) → take → choose, or keep from the pond → eye, mask or star →
 // end → the next player's take … → done → shown. flags.knock is who knocked.
 const lodgeOf = (p) => 'lodge:' + p;
+const whose = (s, id) => Object.keys(s.at).find((a) => a.startsWith('lodge:') && s.at[a].includes(id)).slice(6);
 const NTH = ['1st', '2nd', '3rd', '4th'];
 const POWER = { 5: 'eye', 6: 'mask', 8: 'star' };
 const notLooked = (s) => seats(s.n).filter((p) => !s.flags['looked' + p]);
@@ -304,6 +377,29 @@ const lodge = {
     const values = seats(s.n).map((p) => sum(s.at[lodgeOf(p)].map((id) => s.up[id])));
     return { values, lines: [], note: 'Lowest is best.', extra: { knocks: seats(s.n).map((p) => (s.flags.knock === p ? 1 : 0)) } };
   },
+  facts(r, who) {
+    const out = []; const did = (say) => r.steps.filter((x) => x.say === say); const total = (p) => r.result.values[p];
+    const turns = seats(r.n).map((p) => r.steps.filter((x) => x.p === p && (x.say === 'take' || x.say === 'pond')).length);
+    out.push(`Turns taken: ${seats(r.n).map((p) => `${who(p)} ${turns[p]}`).join(', ')}.`);
+    const knock = r.end.flags.knock;
+    if (knock !== undefined) {
+      const at = r.steps.findIndex((x) => x.say === 'knock'); const before = r.steps.slice(0, at).filter((x) => x.p === knock && (x.say === 'take' || x.say === 'pond')).length;
+      out.push(`${who(knock)} knocked after ${many(before, 'turn')}${r.result ? (total(knock) === Math.min(...r.result.values) ? ' and had the lowest total.' : ', but didn’t have the lowest total.') : '.'}`);
+    } else if (r.result) out.push('Nobody knocked. The draw pile ran out.');
+    out.push(`Took from the draw pile ${times(did('take').length)}, from the pond ${times(did('pond').length)}. Kept ${many(did('keep').length, 'card')}, discarded ${did('discard').length}.`);
+    out.push(`Powers: looked ${times(did('peek').length)}, swapped ${times(did('swap').length)}, turned a card over ${times(did('turncard').length)}, not used ${times(did('skip').length)}.`);
+    for (const x of did('turncard')) { // what is underneath scores, so turning a card swaps one number for the other
+      const id = x.m.steps[0][1][0]; const p = Number(whose(x.before, id)); const change = x.before.up[id] - x.after.up[id];
+      out.push(`${who(x.p)} turned over ${p === x.p ? 'their own card' : who(p) + '’s card'}: ${change > 0 ? '+' : '−'}${Math.abs(change)} points for ${who(p)}.`);
+    }
+    return out;
+  },
+  ask: [
+    { id: 'star', q: 'When somebody turned one of your cards over, it felt…', pick: ['Fair', 'A shock, but fun', 'Unfair', 'It didn’t happen'] },
+    { id: 'memory', q: 'Remembering your cards was…', pick: ['Fun', 'Fine', 'A chore'] },
+    { id: 'under', q: 'Did you work out what was under another player’s card?', pick: ['Yes', 'I tried', 'No'] },
+    { id: 'length', q: 'A round was…', pick: ['Too short', 'About right', 'Too long'] },
+  ],
   next: (s) => (s.pad.length < (s.n === 3 ? 3 : 4) ? { first: (s.first + 1) % s.n, round: s.round + 1, label: 'Deal round ' + (s.round + 1) } : null),
   final(pad, first, n) {
     const t = totals(pad, n); const left = best(t, Math.min);

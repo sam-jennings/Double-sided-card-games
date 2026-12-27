@@ -3,6 +3,7 @@
 /* global cardSvg, miniSvg, signSvg, SIGN */
 import { VERSION, SIGNS, MAX_SEATS, replay, apply, otherSide, sides, handOf, seatOf, whereIs } from './core.js';
 import { GAMES, totals } from './games.js';
+import { matches, questions, report, letter, TEXT_MAX } from './log.js';
 import { openRoom, practiceRoom, newCode, newId, newSeed, cleanCode, CODE } from './net.js';
 
 const app = document.getElementById('app');
@@ -29,6 +30,10 @@ let showing = {};       // which side of each hand card faces us, and picks for 
 let order = [];         // how we have arranged our hand: card ids, left to right
 let gather = null;      // the Gather row: null when closed, else { n, ids } for the sign last gathered
 let gathers = {};       // how often each seat gathered since its last move; sent along with the next one
+let used = {};          // other tools each seat used since its last move: { seat: { rules: 1 } }, for the playtest log
+let seenAt = null;      // when the latest move reached this screen, so that a move can say how long it took
+let asked = new Set();  // matches whose questions we have already closed
+let drafts = {};        // answers not sent yet: { match: { question: answer } }
 let packs = {};         // cards set aside in secret: { area: [id] }
 let setup = { game: 'silk-cut', n: 2 };
 
@@ -59,11 +64,11 @@ const button = (label, onclick, cls = 'btn', props = {}) => h('button', { type: 
 const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 const list = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs.at(-1));
 
-function dialog(title, body, { go, back = 'Close', cls = '' } = {}) {
+function dialog(title, body, { go, back = 'Close', cls = '', also = [] } = {}) {
   return new Promise((done) => {
     const box = h('dialog', { class: 'box ' + cls, 'aria-label': title },
       h('h2', { tabindex: -1, autofocus: true }, title), body,
-      h('div', { class: 'btns' }, go && button(go, () => box.close('go')), button(back, () => box.close(''), 'btn line')));
+      h('div', { class: 'btns' }, go && button(go, () => box.close('go')), button(back, () => box.close(''), 'btn line'), also.map(([label, f]) => button(label, () => { box.close(''); f(); }, 'btn line'))));
     box.addEventListener('close', () => { box.remove(); done(box.returnValue === 'go'); });
     box.addEventListener('click', (e) => { if (e.target === box) box.close(''); });
     document.body.append(box);
@@ -75,8 +80,8 @@ function dialog(title, body, { go, back = 'Close', cls = '' } = {}) {
 function enter(next) {
   if (link) link.close();
   clearFlash();
-  code = next; moves = []; room = replay([]); loaded = false; online = true; error = ''; sel = null; showing = {}; order = []; gather = null; gathers = {}; packs = {}; playAs = 0;
-  const wire = { onMoves, onOnline: (yes) => { if (yes !== online) { online = yes; paint(); } } };
+  code = next; moves = []; room = replay([]); loaded = false; online = true; error = ''; sel = null; showing = {}; order = []; gather = null; gathers = {}; used = {}; seenAt = null; asked = new Set(); drafts = {}; packs = {}; playAs = 0;
+  const wire = { onMoves, onOnline: (yes) => { if (yes !== online) { online = yes; if (!yes) note('drop'); paint(); } } };
   link = next === PRACTICE ? practiceRoom(wire) : next ? openRoom(next, wire) : null;
   const hash = next === PRACTICE ? '#practice' : next ? '#' + next : '';
   if (location.hash !== hash) history.pushState(null, '', hash || location.pathname);
@@ -84,7 +89,9 @@ function enter(next) {
 }
 function onMoves(next) {
   const before = room; const had = moves.length; const live = loaded;
-  moves = next; room = replay(moves); loaded = true;
+  moves = next; room = replay(moves); loaded = true; if (live && next.length > had) seenAt = Date.now();
+  if (room.match !== before.match) { used = {}; if (room.table) remember(); }
+  if (over(before) && !over()) asked.delete(room.match); // they carried on, so ask again at the real end
   if (room.start !== before.start) { clearFlash(); showing = {}; order = []; gather = null; packs = {}; sel = null; }
   if (live && next.length > had) next.slice(had).forEach((m, i) => watchCards(m, had + i));
   const t = room.table;
@@ -94,11 +101,18 @@ function onMoves(next) {
     for (const a of Object.keys(packs)) packs[a] = packs[a].filter((id) => seat() >= 0 && t.at[handOf(seat())].includes(id));
   }
   paint();
+  // The match has just ended on somebody else's screen: bring up the result here too, and the questions with it
+  if (live && next.length > had && over() && !over(before) && !practice() && seat() >= 0 && next.at(-1).p !== seat() && !document.querySelector('dialog')) { if (room.stopped) ask(); else scores(); }
 }
 async function send(move, still) {
   if (busy) return false;
   busy = true; error = '';
-  try { return await link.push(move, still); } catch { error = 'That didn’t go through. Check your connection and try again.'; return false; } finally { busy = false; paint(); }
+  move.at = Date.now(); if (seenAt) move.took = move.at - seenAt;
+  const was = ['do', 'stop', 'answer'].includes(move.t) && used[move.p]; let ok = false;
+  if (was) { move.used = was; delete used[move.p]; }
+  try { ok = await link.push(move, still); } catch { error = 'That didn’t go through. Check your connection and try again.'; }
+  if (was && !ok) used[move.p] = was; // it goes with the next move instead
+  busy = false; paint(); return ok;
 }
 /** Make a table move, unless it stopped being possible while we were catching up. */
 async function act(a) {
@@ -106,10 +120,11 @@ async function act(a) {
   const move = { t: 'do', p, say: a.say, steps: a.steps };
   if (a.count) move.count = a.count;
   if (a.touch) move.touch = a.touch;
-  const used = gathers[p] || 0; if (used) move.gathers = used;
+  const gathered = gathers[p] || 0; if (gathered) move.gathers = gathered;
+  if (innerWidth < 640) (used[p] ??= {}).phone = 1;
   const same = () => room.start === start && apply(T(), move) && (a.any || JSON.stringify([T().turn, T().flags]) === was);
   const ok = await send(move, same);
-  if (ok) { sel = null; if (used) gathers[p] -= used; for (const s of a.steps) if (s[0] === 'move') for (const c of s[1]) delete showing[c.id]; if (a.packs) packs = {}; paint(); if (a.peek) peek(p, a.peek); }
+  if (ok) { sel = null; if (gathered) gathers[p] -= gathered; for (const s of a.steps) if (s[0] === 'move') for (const c of s[1]) delete showing[c.id]; if (a.packs) packs = {}; paint(); if (a.peek) peek(p, a.peek); }
 }
 /** What this player alone gets to see. It shows once the move is made, so everybody knows they looked. */
 function peek(p, ids) {
@@ -119,6 +134,8 @@ function peek(p, ids) {
     return h('figure', {}, h('span', { class: 'tc', role: 'img', 'aria-label': under, svg: cardSvg(under) }), h('figcaption', {}, h('b', {}, under), ` is under card ${s.at[whereIs(s, id)].indexOf(id) + 1}, which shows ${signOf(s.up[id])}.`));
   })), { back: ids.length > 1 ? 'Put them back' : 'Put it back' });
 }
+/** Note that this player used something the playtest log counts. It travels with their next move. */
+const note = (tool) => { const p = room.table ? seat() : -1; if (p >= 0) (used[p] ??= {})[tool] = (used[p][tool] || 0) + 1; };
 async function undo() {
   const u = room.undo; if (!u) return;
   const mine = u.p === seat() || practice();
@@ -167,6 +184,7 @@ function needName() {
   error = 'Add your name first, so the others know who you are.'; paint(); document.getElementById('name')?.focus(); return false;
 }
 function drawHome() {
+  const recent = store.get('tables', []).filter((x) => GAMES[x.game]);
   return shell(
     h('h1', {}, 'Play online'),
     h('p', { class: 'lead' }, 'A shared table for the deck. Everyone opens it on their own phone or computer, and you talk on a call while you play. The table moves the cards and keeps hands hidden. You follow the rules yourselves.'),
@@ -178,7 +196,9 @@ function drawHome() {
         h('form', { onsubmit: (e) => { e.preventDefault(); const c = cleanCode(e.target.elements.code.value); if (c.length === CODE) enter(c); else { error = `A code is ${CODE} letters.`; paint(); } } },
           h('label', { class: 'field' }, 'Code', h('input', { id: 'code', name: 'code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', class: 'code' })),
           h('button', { class: 'btn line' }, 'Join'))),
-      h('section', {}, h('h2', {}, 'Try it alone'), h('p', {}, 'Play every seat yourself on this screen, to learn a game or test an idea.'), button('Try it alone', () => enter(PRACTICE), 'btn line'))));
+      h('section', {}, h('h2', {}, 'Try it alone'), h('p', {}, 'Play every seat yourself on this screen, to learn a game or test an idea.'), button('Try it alone', () => enter(PRACTICE), 'btn line'))),
+    recent.length > 0 && h('section', { class: 'recent' }, h('h2', {}, 'Your recent tables'), h('p', { class: 'hint' }, 'Open one to carry on, or to find its playtest log in the menu.'),
+      h('div', { class: 'starters' }, recent.map((x) => button([h('b', {}, GAMES[x.game].name), h('span', {}, `${new Date(x.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · ${x.code}`)], () => enter(x.code), 'pick')))));
 }
 function gamePicker(locked) {
   const g = GAMES[setup.game];
@@ -225,7 +245,7 @@ function cardEl(id, up, { on, label, cls = '', spin = 0, key, mark, big } = {}) 
 }
 const COLOURS = ['#86D6FE', '#EFAF68', '#ADD4AD', '#CD92A5', '#F7DC58', '#A0A6F5'];
 const pick = (id) => { sel = sel === id ? null : id; paint(); };
-const turnOver = (ids) => { for (const id of ids) showing[id] = otherSide(id, upOf(id)); paint(); };
+const turnOver = (ids) => { note('turn'); for (const id of ids) showing[id] = otherSide(id, upOf(id)); paint(); };
 /** A card in our hand: the first tap picks it, tapping it again turns it over. */
 const pickHand = (id) => { if (sel === id) turnOver([id]); else pick(id); };
 /**
@@ -331,7 +351,7 @@ function handEl() {
     h('div', { class: 'tools' }, h('h3', {}, 'Hand', h('span', {}, ' ' + ids.length)),
       button('Turn card', () => turnOver([sel]), 'chip', { disabled: !chosen, 'data-key': 'over' }),
       button('Turn all', () => turnOver(cards), 'chip', { 'data-key': 'overall' }),
-      button('Sort', () => { order = s.at[handOf(me)].slice().sort((x, y) => upOf(x) - upOf(y) || otherSide(x, upOf(x)) - otherSide(y, upOf(y))); paint(); }, 'chip', { 'data-key': 'sort' }),
+      button('Sort', () => { note('sort'); order = s.at[handOf(me)].slice().sort((x, y) => upOf(x) - upOf(y) || otherSide(x, upOf(x)) - otherSide(y, upOf(y))); paint(); }, 'chip', { 'data-key': 'sort' }),
       button('Gather', () => { gather = gather ? null : { n: 0, ids: [] }; paint(); }, 'chip', { 'data-key': 'gather', 'aria-expanded': String(Boolean(gather)) })),
     gather && h('div', { class: 'gather' }, h('p', { class: 'hint', role: 'status' }, found), h('div', { class: 'nine' }, SIGNS.map((name, i) => h('button', { type: 'button', 'aria-label': 'Gather ' + name, 'aria-pressed': String(gather.n === i + 1), 'data-key': 'g' + (i + 1), onclick: () => gatherSign(i + 1, cards) }, h('b', {}, i + 1), h('span', { svg: signSvg(name, SIGN[name].midnight, '#1A272E') }))))),
     h('div', { class: 'cards' }, cards.map((id) => cardEl(id, upOf(id), { cls: gather && gather.ids.includes(id) ? 'gathered' : '', on: () => pickHand(id), label: `${signOf(upOf(id))} side` + (sel === id ? ', picked. Press again to turn it over' : '') }))));
@@ -362,6 +382,7 @@ function actionsEl() {
   }
   if (g.over(s) && !s.scored) out.push(button('Count up', countUp, 'btn', { 'data-key': 'count' }));
   if (s.scored) out.push(button('See the scores', scores, 'btn', { 'data-key': 'scores' }));
+  if (over()) out.push(quiet() ? button('How was it?', ask, 'btn', { 'data-key': 'ask' }) : button('Playtest log', showPlaytest, 'btn line', { 'data-key': 'log' }));
   if (picked && !inHand && !offered.some((a) => a.touch)) { // a button for this very card comes first
     const def = g.areas(s.n).find((x) => x.id === area);
     if (def && def.under === 'open' && !out.length) out.push(h('p', { class: 'hint' }, `Underneath: ${signOf(otherSide(sel, s.up[sel]))}`));
@@ -405,8 +426,10 @@ function scores() {
     h('tbody', {}, s.pad.map((r, i) => h('tr', {}, h('th', {}, 'Round ' + (i + 1)), r.values.map((v) => h('td', {}, v)))), h('tr', { class: 'total' }, h('th', {}, 'Total'), totals(s.pad, s.n).map((v) => h('td', {}, v)))));
   const who = f.winners.length === s.n ? 'Nobody is ahead' : list(f.winners.map(nameOf));
   const result = h('p', {}, h('b', {}, !s.scored || nx ? `If you stop here: ${who}. ` : f.winners.length === s.n ? 'A tie. ' : `${who} ${f.winners.length > 1 ? 'share the win' : 'wins'}. `), f.text);
-  const used = s.scored && room.gathers.some(Boolean) && h('p', { class: 'hint' }, 'Gather was used: ' + all.map((p) => `${nameOf(p)} ${room.gathers[p] || 0}`).join(', ') + '. It makes checking a hand quicker than it is with real cards, so bear that in mind when judging the game.');
-  dialog('Scores', [table, result, used], { go: s.scored && seat() >= 0 ? (nx ? nx.label : 'Play a new game') : null, back: 'Back to the table' }).then((yes) => { if (!yes) return; if (nx) nextRound(); else newGame(); });
+  const tools = s.scored && room.gathers.some(Boolean) && h('p', { class: 'hint' }, 'Gather was used: ' + all.map((p) => `${nameOf(p)} ${room.gathers[p] || 0}`).join(', ') + '. It makes checking a hand quicker than it is with real cards, so bear that in mind when judging the game.');
+  const first = over() && quiet(); // ask before anything else: “Again, right now?” is only honest straight away
+  const also = seat() < 0 ? [] : nx && !over() ? [['Stop here', stop]] : [['Playtest log', showPlaytest]];
+  dialog('Scores', [table, result, tools], { go: s.scored && seat() >= 0 ? (first ? 'How was it?' : nx ? nx.label : 'Play a new game') : null, back: 'Back to the table', also }).then((yes) => { if (!yes) return; if (first) ask(); else if (nx) nextRound(); else newGame(); });
 }
 async function newGame() {
   const s = T();
@@ -416,9 +439,83 @@ async function newGame() {
     h('div', { class: 'starters' }, Object.entries(GAMES).filter(([, g]) => g.players.some((x) => x <= can)).map(([id, g]) => button(g.name, () => { game = id; if (!g.players.includes(n)) n = g.players[0]; first = Math.min(first, n - 1); draw(); }, 'pick', { 'aria-pressed': String(id === game) }))),
     GAMES[game].players.length > 1 ? h('div', {}, h('p', {}, 'Players'), h('div', { class: 'starters' }, GAMES[game].players.filter((x) => x <= can).map((x) => button(x, () => { n = x; first = Math.min(first, n - 1); draw(); }, 'pick', { 'aria-pressed': String(x === n) })))) : '',
     h('p', {}, 'Who goes first?'), h('div', { class: 'starters' }, Array.from({ length: n }, (_, p) => button(nameOf(p), () => { first = p; draw(); }, 'pick', { 'aria-pressed': String(p === first) }))),
-    h('p', { class: 'hint' }, 'This clears the table and the scores for everyone.'));
+    h('p', { class: 'hint' }, 'This clears the table and the scores for everyone. The playtest log keeps them.'));
   draw();
   if (await dialog('New game', box, { go: 'Deal', back: 'Back' })) send({ t: 'start', v: VERSION, game, n, first, seed: newSeed(), round: 1 }, () => room.start === at);
+}
+
+// ── The playtest log ────────────────────────────────────────────────────────────────
+/** The match has ended: the last round is counted, or somebody said they are stopping. */
+const over = (r = room) => Boolean(r.table && (r.stopped || (r.table.scored && !GAMES[r.table.game].next(r.table))));
+const answered = (match) => { const end = moves.findLastIndex((m) => m.t === 'stop' || m.say === 'score'); return moves.some((m, n) => n > end && m.t === 'answer' && m.match === match && m.id === myId); };
+/** Is this player still to be asked about the match on the table? */
+const quiet = () => seat() >= 0 && !asked.has(room.match) && !answered(room.match);
+
+async function stop() {
+  if (!(await dialog('Stop the game here?', h('p', {}, 'Everybody is asked how it was, and the playtest log shows the game as stopped early, along with the round you are in. You can still carry on afterwards.'), { go: 'Stop here', back: 'Keep playing' }))) return;
+  if (await send({ t: 'stop', p: seat() }, () => !over())) ask();
+}
+async function ask() {
+  const match = room.match; const game = T().game; const mine = drafts[match] ??= {};
+  const body = [h('p', { class: 'hint' }, practice() ? 'Leave out anything you like.' : 'Leave out anything you like. The others can read your answers in the playtest log once they have sent or skipped their own.'),
+    questions(game).map(({ id, q, pick: choices }) => {
+      if (!choices) return h('label', { class: 'field' }, q, h('textarea', { rows: 2, maxlength: TEXT_MAX, 'data-q': id, oninput: (e) => { mine[id] = e.target.value; } }, mine[id] || ''));
+      const set = h('div', { class: 'starters' });
+      const draw = () => set.replaceChildren(...choices.map((c) => button(c, () => { mine[id] = mine[id] === c ? '' : c; const i = choices.indexOf(c); draw(); set.children[i].focus(); }, 'pick', { 'aria-pressed': String(mine[id] === c) })));
+      draw(); return h('fieldset', { class: 'question', 'data-q': id }, h('legend', {}, q), set);
+    })];
+  const yes = await dialog('How was it?', body, { go: 'Send my answers', back: 'Skip' });
+  asked.add(match);
+  const a = questions(game).filter(({ id }) => (mine[id] || '').trim()).map(({ id, q }) => ({ id, q, v: mine[id].trim() }));
+  if (yes && a.length && !(await send({ t: 'answer', match, id: myId, p: seat(), a }, () => true))) asked.delete(match);
+  paint();
+  if (room.match === match && T().scored && !room.stopped) scores(); else if (yes) showPlaytest();
+}
+/** The report's Markdown as a page. Everything goes in as text, never as HTML. */
+function drawReport(text) {
+  const bold = (t) => t.split('**').map((x, i) => (i % 2 ? h('b', {}, x) : x));
+  const out = []; let rows = null; let points = null;
+  for (const line of text.split('\n')) {
+    if (line.startsWith('| ')) {
+      const cells = line.slice(2, -2).split(/ \| /).map((c) => c.replace(/\\(.)/g, '$1'));
+      if (cells.every((c) => c === '---')) continue;
+      if (!rows) { rows = h('tbody'); out.push(h('div', { class: 'wideish' }, h('table', {}, h('thead', {}, h('tr', {}, cells.map((c) => h('th', {}, c)))), rows))); } else rows.append(h('tr', {}, cells.map((c, i) => h(i ? 'td' : 'th', {}, bold(c)))));
+      continue;
+    }
+    rows = null;
+    if (line.startsWith('- ')) { if (!points) out.push(points = h('ul')); points.append(h('li', {}, bold(line.slice(2)))); continue; }
+    points = null;
+    if (line.startsWith('## ')) out.push(h('h3', {}, line.slice(3))); else if (line && !line.startsWith('# ')) out.push(h('p', {}, bold(line.replace(/^\*(?!\*)(.*)\*$/, '$1'))));
+  }
+  return out;
+}
+function showPlaytest() {
+  const { list } = matches(moves); const alone = practice();
+  let at = list.length - 1; const box = h('div', { class: 'report' });
+  const draw = () => {
+    const k = list[at];
+    const wait = k.start === room.match && over() && quiet() && k.answers.length;
+    const shown = wait ? { ...k, answers: [] } : k;
+    const text = report(shown, { alone }); const told = h('span', { role: 'status', class: 'hint' });
+    const file = `${GAMES[k.game].name.replace(/ /g, '_')}_online_${new Date(k.at || Date.now()).toISOString().slice(0, 10)}.md`;
+    box.replaceChildren(...[
+      list.length > 1 && h('label', { class: 'field' }, 'Match', h('select', { onchange: (e) => { at = Number(e.target.value); draw(); } }, list.map((x, i) => h('option', { value: i, selected: i === at }, `${i + 1}. ${GAMES[x.game].name}, ${x.n} players`)))),
+      k.hidden && h('p', { class: 'hint' }, 'The round you are playing is left out until it is counted.'),
+      wait && h('p', { class: 'hint' }, 'You can read the others’ answers once you have sent or skipped yours.'),
+      ...drawReport(report(shown, { alone, who: nameOf })),
+      h('p', { class: 'hint' }, alone ? '' : `A copy leaves out names: ${Array.from({ length: k.n }, (_, p) => `${nameOf(p)} is ${letter(p)}`).join(', ')}. Check what people wrote for names too.`),
+      h('div', { class: 'btns' },
+        button('Copy it', async () => { try { await navigator.clipboard.writeText(text); told.textContent = 'Copied.'; } catch { told.textContent = 'Copying is blocked here. Save it instead.'; } }, 'btn line', { 'data-key': 'copylog' }),
+        button('Save as a file', () => { const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown' })); h('a', { href: url, download: file }).click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }, 'btn line', { 'data-key': 'savelog' }), told),
+    ].filter(Boolean));
+  };
+  if (list.length) draw(); else box.append(h('p', {}, 'Nothing has been played yet.'));
+  dialog('Playtest log', box, { cls: 'broad' });
+}
+/** Tables played on this device, so that a log can be found again. */
+function remember() {
+  if (practice()) return;
+  store.set('tables', [{ code, game: room.table.game, at: Date.now() }, ...store.get('tables', []).filter((x) => x.code !== code)].slice(0, 12));
 }
 
 // ── What happened ───────────────────────────────────────────────────────────────────
@@ -426,7 +523,7 @@ async function newGame() {
 const SAID = {
   offer: 'offered two piles', choose: 'chose a pile', place: 'placed their cards', draw: 'drew cards', claim: 'claimed a card', play: 'played a card',
   turnover: 'turned the cards over', trick: 'took the trick', score: 'wrote down the score', undo: 'undid a move', 
-  fixflip: 'turned a card over by hand', fixspin: 'turned a card sideways by hand', fixmove: 'moved a card by hand', fixturn: 'changed whose turn it is',
+  stop: 'stopped the game here', fixflip: 'turned a card over by hand', fixspin: 'turned a card sideways by hand', fixmove: 'moved a card by hand', fixturn: 'changed whose turn it is',
 };
 const sayLine = (e) => (e.say === 'deal' ? `${GAMES[e.game].name}, round ${e.round}: the cards were dealt` : `${nameOf(e.p)} ${e.say === 'draw' && e.count ? 'drew ' + plural(e.count, 'card') : (GAMES[e.game]?.said || SAID)[e.say] || SAID[e.say] || 'made a move'}`);
 const showLog = () => dialog('What happened', h('ol', { class: 'log', reversed: true }, room.log.slice().reverse().map((e) => h('li', {}, sayLine(e)))));
@@ -434,10 +531,11 @@ function more() {
   const g = G(); const watching = seat() < 0; let box;
   const then = (f) => () => { box.closest('dialog').close(''); f(); };
   box = h('div', { class: 'fixes' },
-    h('a', { class: 'btn line', href: '../games.html#' + g.rules, target: '_blank', rel: 'noopener' }, 'Read the rules'),
-    g.walk && h('a', { class: 'btn line', href: '../walkthrough.html#' + g.walk, target: '_blank', rel: 'noopener' }, 'See a round in pictures'),
-    button('What happened', then(showLog), 'btn line'), button('Scores', then(scores), 'btn line'),
+    h('a', { class: 'btn line', href: '../games.html#' + g.rules, target: '_blank', rel: 'noopener', onclick: () => note('rules') }, 'Read the rules'),
+    g.walk && h('a', { class: 'btn line', href: '../walkthrough.html#' + g.walk, target: '_blank', rel: 'noopener', onclick: () => note('walk') }, 'See a round in pictures'),
+    button('What happened', then(showLog), 'btn line'), button('Scores', then(scores), 'btn line'), button('Playtest log', then(showPlaytest), 'btn line'),
     !watching && button('Change whose turn it is', then(passTurn), 'btn line'),
+    !watching && !over() && button('Stop the game here', then(stop), 'btn line'),
     seated() && button('New game', then(newGame), 'btn line'),
     button('Leave the table', then(() => enter(null)), 'btn line'));
   dialog(g.name, [!practice() && h('p', {}, 'Table code ', h('b', {}, code)), box]);
@@ -450,7 +548,7 @@ function drawTable() {
   const now = g.status(s); const yours = me >= 0 && (now.p === me || Boolean(now.all && now.all.includes(me)));
   return [
     h('header', { class: 'bar' }, h('b', {}, g.name), h('span', { class: 'hint' }, practice() ? 'Alone' : code), h('span', { class: 'grow' }),
-      button('Undo', undo, 'chip', { disabled: busy || !room.undo || me < 0, 'data-key': 'undo' }), h('a', { class: 'chip', href: '../games.html#' + g.rules, target: '_blank', rel: 'noopener' }, 'Rules'), button('Menu', more, 'chip', { 'data-key': 'menu' })),
+      button('Undo', undo, 'chip', { disabled: busy || !room.undo || me < 0, 'data-key': 'undo' }), h('a', { class: 'chip', href: '../games.html#' + g.rules, target: '_blank', rel: 'noopener', onclick: () => note('rules') }, 'Rules'), button('Menu', more, 'chip', { 'data-key': 'menu' })),
     practice() && h('nav', { class: 'views', 'aria-label': 'Look from' }, Array.from({ length: s.n }, (_, p) => button(nameOf(p), () => { playAs = p; sel = null; gather = null; packs = {}; paint(); }, 'chip', { 'aria-pressed': String(p === me), 'data-key': 'v' + p }))),
     !online && h('p', { class: 'offline', role: 'alert' }, 'Connection lost. Trying to get back.'),
     h('main', { class: 'felt n' + s.n + ' ' + s.game },

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { VERSION, fullDeck, shuffled, deal, apply, replay, handOf, sides, whereIs } from '../core.js';
 import { GAMES } from '../games.js';
 import { applyEvent, inOrder } from '../net.js';
+import { matches, questions, report } from '../log.js';
 
 const start = (game, n, seed = 7, first = 0) => ({ t: 'start', v: VERSION, game, n, first, seed, round: 1 });
 const all = (s) => Object.values(s.at).flat();
@@ -69,14 +70,15 @@ test('a gap in the numbered moves stops the replay until it is filled', () => {
 /** Plays one random but legal game through the same buttons people get. */
 function play(name, n, seed) {
   const g = GAMES[name]; const random = rng(seed + 1); const any = (x) => x[Math.floor(random() * x.length)];
-  let s = deal(start(name, n, seed, seed % n)); let turns = 0;
+  let s = deal(start(name, n, seed, seed % n)); let turns = 0; const moves = [start(name, n, seed, seed % n)];
+  const act = (t, p, a) => { const next = apply(t, { p, steps: a.steps }); assert.ok(next, a.label); moves.push({ t: 'do', p, say: a.say, steps: a.steps }); return next; };
   for (; !g.over(s); turns++) {
     assert.ok(turns < 400, 'never ends'); assert.equal(new Set(all(s)).size, 36); assert.equal(all(s).length, 36);
     const st = g.status(s); assert.ok(st.text);
     const p = st.p ?? (st.all ? any(st.all) : 0);
     if (g.packs && g.packing(s, p)) {
       const hand = s.at[handOf(p)].slice(); assert.ok(hand.length >= 3);
-      s = act(s, p, { label: 'offer', steps: g.packs.map((x) => ['move', hand.splice(0, x.size).map((id) => ({ id, from: handOf(p), up: any(sides(id)) })), x.id]) });
+      s = act(s, p, { label: 'offer', say: 'offer', steps: g.packs.map((x) => ['move', hand.splice(0, x.size).map((id) => ({ id, from: handOf(p), up: any(sides(id)) })), x.id]) });
       continue;
     }
     let sel = null;
@@ -93,7 +95,7 @@ function play(name, n, seed) {
     const who = name === 'blight' && s.flags.turned ? seatFrom(options[0]) : p;
     s = act(s, who, any(options));
   }
-  return { s, turns };
+  return { s, turns, moves };
 }
 const seatFrom = (a) => a.steps.find((x) => x[0] === 'turn')[1];
 
@@ -209,4 +211,68 @@ test('matches: who is first next, and how ties are settled', () => {
   assert.deepEqual(GAMES.deadlock.final([{ values: [10, 9], extra: { crowns: [2, 3] } }, { values: [5, 6], extra: { crowns: [3, 2] } }], 1).winners, [0, 1]);
   assert.deepEqual(GAMES.blight.final([{ values: [5, 5, 9], extra: { tricks: [4, 3, 5] } }], 0, 3).winners, [1]);
   assert.ok(whereIs(deal(start('blight', 3)), '1-2'));
+});
+
+// ── The playtest log ──
+const T0 = Date.UTC(2026, 11, 27, 18);
+/** The moves of a random round as they would be in a room: a move every 10 seconds, then the count. */
+function room(name, n, seed, scored = true) {
+  const { s, moves } = play(name, n, seed); const c = GAMES[name].count(s);
+  const list = [...moves, ...(scored ? [{ t: 'do', p: 0, say: 'score', steps: [['score', c.values, c.note, c.extra]] }] : [])];
+  return { c, s, list: list.map((m, i) => ({ ...m, at: T0 + i * 10000, ...(i ? { took: 8000 } : {}) })) };
+}
+const logOf = (list, now = T0 + 1e6) => matches(list, now).list;
+test('LOG: every game and player count gives a full report, and the count matches', () => {
+  for (const [name, g] of Object.entries(GAMES)) for (const n of g.players) for (let seed = 0; seed < 25; seed++) {
+    const { c, list } = room(name, n, seed); const [k] = logOf(list); const text = report(k);
+    assert.deepEqual(k.rounds[0].result.values, c.values); assert.ok(g.facts(k.rounds[0], (p) => 'P' + p).length >= 3, name);
+    assert.ok(!/undefined|NaN|null|\[object/.test(text), text); assert.ok(!text.includes('\n\n\n'));
+    assert.match(text, new RegExp(`Length:\\*\\* ${Math.round((list.length - 1) / 6) || 'under'}`)); assert.match(text, /Usual time for a move \| 8 s/);
+    assert.ok(g.ask.length && g.ask.every((q) => q.id && q.q)); assert.equal(new Set(questions(name).map((q) => q.id)).size, questions(name).length);
+  }
+});
+test('LOG: a round being played is left out, unless they stopped or went away', () => {
+  const one = room('blight', 3, 4).list; const two = room('blight', 3, 5, false).list.slice(0, 20).map((m, i) => ({ ...m, at: T0 + 1e6 + i, ...(i === 5 ? { gathers: 7 } : {}), ...(m.t === 'start' ? { cont: true, round: 2 } : {}) }));
+  const now = T0 + 1.1e6; let [k] = logOf([...one, ...two], now);
+  assert.equal(k.state, 'playing'); assert.ok(k.hidden); assert.equal(k.rounds.length, 1); assert.ok(!report(k).includes('Gather'));
+  [k] = logOf([...one, ...two, { t: 'stop', p: 1, at: now }], now); assert.equal(k.state, 'stopped'); assert.equal(k.rounds.length, 2); assert.match(report(k), /Round 2\*\* \(not finished\)/); assert.match(report(k), /\| Gather \|/);
+  [k] = logOf([...one, ...two], now + 4 * 36e5); assert.equal(k.state, 'left'); assert.equal(k.rounds.length, 2);
+  assert.equal(replay([...one, { t: 'stop', p: 1 }]).stopped, true); assert.equal(replay([...one, { t: 'stop', p: 1 }, two[0]]).stopped, false, 'carrying on');
+});
+test('LOG: each new match is kept apart, and an old page’s moves without times still give a report', () => {
+  const bare = (l) => l.map(({ at, took, ...m }) => m);
+  const list = logOf([...bare(room('deadlock', 2, 1).list), ...bare(room('lodge', 4, 2).list)]);
+  assert.deepEqual(list.map((k) => [k.game, k.state]), [['deadlock', 'left'], ['lodge', 'left']]); assert.match(report(list[1]), /Length:\*\* not recorded/);
+});
+test('LOG: undone moves are counted but not described, and a long gap is a break', () => {
+  const { list } = room('deadlock', 2, 3); const first = list.slice(0, 2);
+  const [k] = logOf([...first, { t: 'undo', n: 1, p: 1, at: T0 + 20000 }, ...list.slice(1).map((m) => ({ ...m, at: m.at + 20000 + 15 * 60000 }))]); // fifteen minutes away
+  const text = report(k); assert.match(text, /of 36 claims/); assert.match(text, new RegExp(`Moves taken back \\| ${first[1].p ? '0 \\| 1' : '1 \\| 0'}`)); assert.match(text, /not counting a break of 15 min/);
+});
+test('LOG: answers are kept once each, belong to their match, and leave the maker out of “Again?”', () => {
+  const { list } = room('silk-cut', 2, 6); const say = (id, p, again, learn, more = []) => ({ t: 'answer', match: 0, id, p, a: [{ id: 'again', q: 'Again, right now?', v: again }, { id: 'learn', q: 'How?', v: learn }, ...more] });
+  const [k] = logOf([...list, say('x', 0, 'No', 'I made it'), say('y', 1, 'No', 'I already knew it'), say('y', 1, 'Yes', 'I already knew it', [{ id: 'other', q: 'Else?', v: 'good\n# fun' }])]);
+  assert.equal(k.answers.length, 2); const text = report(k); assert.match(text, /2 of 2 answered.*1 of 1 said yes/); assert.match(text, /\*\*good # fun\*\*/); assert.ok(!text.includes('\n# fun'));
+});
+test('LOG: BLIGHT rule slips are spotted: not following, and the wrong player taking a trick', () => {
+  const s0 = deal(start('blight', 3)); const g = GAMES.blight; const moves = [start('blight', 3)]; let s = s0;
+  const go = (p, a) => { s = act(s, p, a); moves.push({ t: 'do', p, say: a.say, steps: a.steps }); };
+  const lead = s.at['hand:0'].map((id) => ({ id, up: sides(id).find((x) => s.at['hand:1'].some((y) => sides(y).includes(x))) })).find((c) => c.up);
+  const sel = (p, c) => g.actions(s, p, { ...c, area: handOf(p) })[0];
+  go(0, sel(0, lead));
+  const off = s.at['hand:1'].map((id) => ({ id, up: sides(id).find((x) => x !== lead.up) }))[0]; go(1, sel(1, off));
+  const third = s.at['hand:2'][0]; go(2, sel(2, { id: third, up: sides(third).find((x) => x !== lead.up) }));
+  go(0, g.actions(s, 0, null)[0]); go(1, g.actions(s, 1, null)[0]); // only the leader showed the sign, so the leader should have taken it
+  const [k] = logOf([...moves, { t: 'stop', p: 0 }]); const text = report(k);
+  assert.match(text, /Rule slip: Player B once/); assert.match(text, /wrong player took the trick once/);
+});
+test('LOG: random legal BLIGHT play that always follows shows no slips', () => {
+  const g = GAMES.blight; let s = deal(start('blight', 4, 11)); const moves = [start('blight', 4, 11)];
+  const go = (p, a) => { s = act(s, p, a); moves.push({ t: 'do', p, say: a.say, steps: a.steps }); };
+  while (!g.over(s)) {
+    if (s.at.trick.length === 4) { go(0, g.actions(s, 0, null)[0]); const led = s.up[s.at.trick[0]]; const showed = (id) => sides(id).find((x) => x !== s.up[id]); const led0 = showed(s.at.trick[0]); const top = s.at.trick.filter((id) => showed(id) === led0).sort((a, b) => s.up[b] - s.up[a])[0]; assert.ok(led); go(s.by[top], g.actions(s, s.by[top], null)[0]); continue; }
+    const p = s.turn; const hand = s.at[handOf(p)]; const t = s.at.trick; const led = t.length ? s.up[t[0]] : null;
+    const id = hand.find((x) => sides(x).includes(led)) || hand[0]; go(p, g.actions(s, p, { id, up: sides(id).includes(led) ? led : sides(id)[0], area: handOf(p) })[0]);
+  }
+  const { facts } = g; const text = report(logOf([...moves, { t: 'stop', p: 0 }])[0]); assert.ok(facts && !text.includes('Rule slip'), text);
 });

@@ -148,6 +148,18 @@ button.tc { cursor: pointer; }
 .sums { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 18px; }
 .log { padding-left: 34px; }
 .both p { display: flex; align-items: center; gap: 10px; --w: 50px; }
+/* The questions after a match, and the playtest log */
+.box.broad { width: min(760px, calc(100vw - 28px)); }
+.question { margin-bottom: 14px; }
+.question .starters { margin-bottom: 0; }
+.question .pick { min-height: 44px; padding: 8px 14px; }
+.field textarea, .field select { display: block; width: 100%; margin-top: 6px; padding: 9px 12px; border: 2px solid #7B8A90; border-radius: 10px; background: #fff; color: var(--ink); font: 500 16px/1.4 var(--sans); }
+.report h3 { font-size: 20px; margin: 20px 0 8px; }
+.report ul { padding-left: 20px; margin-bottom: 10px; }
+.wideish { overflow-x: auto; }
+.wideish table { min-width: 100%; }
+.report th, .report td { overflow-wrap: normal; }
+.recent { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 30px; }
 @media (max-width: 640px) {
   .bar { padding: 4px 6px 4px 12px; gap: 2px; }
   .bar .chip { padding: 6px 10px; }

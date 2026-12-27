@@ -120,10 +120,16 @@ export function apply(s, move) {
  *                                          often the player used Gather since their last move; `touch`
  *                                          is the cards everybody should see were handled
  *   undo  { p, n }                         take back move number n
+ *   stop  { p }                            everybody stops here, before the match is over
+ *   answer { match, id, p, a }             one player's answers about the match dealt at move `match` (log.js)
+ * Any move may also carry `at` (when), `took` (ms since that player saw the move before) and `used` (how often
+ * they used a tool since their last move). Only the playtest log reads those.
+ *
+ * `watch`, if given, is called for every move that changed the table: { n, m, before, after }.
  */
-export function replay(moves) {
+export function replay(moves, watch) {
   const undone = new Set(moves.filter((m) => m.t === 'undo').map((m) => m.n));
-  const room = { seats: [], setup: null, table: null, start: -1, undo: null, touch: [], log: [], undos: 0, gathers: [], stale: false };
+  const room = { seats: [], setup: null, table: null, start: -1, undo: null, touch: [], log: [], undos: 0, gathers: [], stale: false, match: -1, stopped: false };
   moves.forEach((m, n) => {
     if (m.t === 'start' && !m.cont) room.gathers = [];
     if (m.t === 'do' && m.gathers > 0) room.gathers[m.p] = (room.gathers[m.p] || 0) + m.gathers; // counts even if undone
@@ -137,14 +143,18 @@ export function replay(moves) {
       if (m.v !== VERSION || !GAMES[m.game]) { room.stale = true; return; }
       room.setup = { game: m.game, n: m.n };
       room.table = deal(m, m.cont && room.table ? room.table.pad : []);
-      room.start = n; room.undo = null; room.touch = [];
+      room.start = n; room.undo = null; room.touch = []; room.stopped = false; if (!m.cont || room.match < 0) room.match = n;
+      if (watch) watch({ n, m, before: null, after: room.table });
       room.log.push({ n, say: 'deal', game: m.game, round: m.round || 1 });
     } else if (m.t === 'do') {
       const next = apply(room.table, m);
       if (!next) return; // two people moved at once: the later one didn't happen
+      if (watch) watch({ n, m, before: room.table, after: next });
+      room.stopped = false;
       room.table = next; room.undo = { n, p: m.p, say: m.say }; if (m.touch) room.touch = m.touch;
       room.log.push({ n, p: m.p, say: m.say, count: m.count, game: room.table.game });
     } else if (m.t === 'undo') { room.undos++; room.log.push({ n, p: m.p, say: 'undo' }); }
+    else if (m.t === 'stop' && room.table) { room.stopped = true; room.log.push({ n, p: m.p, say: 'stop' }); }
   });
   return room;
 }
