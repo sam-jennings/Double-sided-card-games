@@ -1,0 +1,40 @@
+// Not run by node --test. First: npx http-server -p 8123 -c-1 (from the repo root). Pictures go to /tmp/t.
+// node table/tests/room.browser.mjs — three browsers in one live room: joining, watching, undo, lost connection, moves at once.
+// Real room: two or three separate browsers through the live database. Deletes its own room at the end.
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+const { chromium } = createRequire(process.env.PW_ROOT || '/opt/node22/lib/node_modules/')('playwright');
+mkdirSync('/tmp/t', { recursive: true });
+const proxy=process.env.HTTPS_PROXY; const b=await chromium.launch({proxy:proxy?{server:proxy,bypass:'localhost'}:undefined});
+const errs=[],P=[]; const names=['Ana','Ben','Cy'];
+const mk=async(i,url)=>{const c=await b.newContext({viewport:{width:390,height:780}});const p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>errs.push(names[i]+e.message));p.on('console',m=>m.type()=='error'&&errs.push(names[i]+m.text()));await p.goto(url);return p;};
+let code;
+try{
+ const a=await mk(0,'http://localhost:8123/table/');P.push(a);await a.fill('#name','Ana');await a.click('.btn:text-is("Start a table")');await a.waitForSelector('.seats li');code=new URL(a.url()).hash.slice(1);console.log('room',code);
+ for(const i of [1,2]){const p=await mk(i,'http://localhost:8123/table/#'+code);P.push(p);await p.fill('#name',names[i]);await p.click('text="Sit down"');if(i<2||1)await a.waitForSelector(`.seats li:has-text("${names[i]}")`);}
+ await a.screenshot({path:'/tmp/t/net-lobby.png'});
+ await a.click('.btn:has-text("Deal SILK")');await a.click('dialog .btn:text-is("Deal")');
+ await Promise.all(P.map(p=>p.waitForSelector('.felt')));
+ await P[1].waitForSelector('.flash-card');await P[1].screenshot({path:'/tmp/t/net-flash.png'});
+ console.log('Ben sees',await P[1].locator('.flash p').innerText(),'| Ana own flash text:',await a.locator('.flash p').innerText());
+ console.log('watcher:',await P[2].locator('.acts').innerText(),'hand shown:',await P[2].locator('.hand').count());
+ for(let k=0;k<3;k++){await a.locator('.hand .tc').first().click();await a.click(k<2?'[data-key="p:two"]':'[data-key="p:one"]');}
+ console.log('Ben sees packs before offer:',await P[1].locator('.middle .area.row .tc').count());
+ let t=Date.now();await a.click('[data-key=offer]');await P[1].waitForSelector('text="Take the pile of two"');console.log('move reached Ben in',Date.now()-t,'ms');
+ await P[1].click('text="Take the pile of two"');await P[1].click('text="Place them like this"');await a.click('text="Place them like this"');await a.click('.btn:has-text("Draw 3")');
+ await P[1].waitForSelector('.status.yours');await P[1].screenshot({path:'/tmp/t/net-ben.png'});
+ // reload keeps seat and hand; undo by the other asks first
+ const before=await P[1].locator('.hand .tc').count();await P[1].reload();await P[1].waitForSelector('.hand');console.log('after reload',before,await P[1].locator('.hand .tc').count(),'flash hidden',await P[1].locator('#flash').isHidden());
+ await P[1].click('[data-key=undo]');console.log(await P[1].locator('dialog h2').innerText());await P[1].click('dialog .btn:text-is("Undo it")');await a.waitForSelector('.btn:has-text("Draw 3")');console.log('undo reached Ana');
+ // offline and back
+ await P[1].context().setOffline(true);await P[1].waitForSelector('.offline');await a.click('.btn:has-text("Draw 3")');await P[1].context().setOffline(false);await P[1].waitForSelector('.status.yours',{timeout:9000});console.log('caught up after losing connection');
+ // new game for three, then two press at once
+ await a.click('[data-key=menu]');await a.click('text="New game"');await a.click('dialog .pick:text-is("BLIGHT")');await a.click('dialog .btn:text-is("Deal")');await Promise.all(P.map(p=>p.waitForSelector('.felt.blight')));
+ for(const p of P){await p.waitForSelector('.status.yours');await p.locator('.hand .tc').first().click();await p.click('.acts .btn:has-text("Play it")');}
+ await Promise.all(P.map(p=>p.waitForSelector('text="Turn the cards over"')));
+ await Promise.all(P.map(p=>p.click('text="Turn the cards over"')));await Promise.all(P.map(p=>p.waitForSelector('text="I take the trick"')));
+ await Promise.all([P[0],P[1]].map(p=>p.click('text="I take the trick"')));await P[2].waitForSelector('text=/leads/');await a.waitForTimeout(1500);
+ console.log('after two pressed at once:',await Promise.all(P.map(p=>p.locator('.status b').innerText())), 'rot',await P[2].locator('.area.strip h3 span').allInnerTexts());
+ await P[2].screenshot({path:'/tmp/t/net-cy.png'});
+}catch(e){console.log('FAIL',e.message.split('\n').slice(0,4).join(' '));for(const [i,p] of P.entries())await p.screenshot({path:`/tmp/t/fail${i}.png`});}
+finally{console.log('errors',errs);await b.close();if(/^[A-Z]{6}$/.test(code||'')){const u=`https://archmage-trials-default-rtdb.firebaseio.com/rooms/dk-${code}.json`;const {execFileSync}=await import('child_process');console.log('deleted own test room:',execFileSync('curl',['-s','-X','DELETE',u]).toString(),execFileSync('curl',['-s',u]).toString());}}

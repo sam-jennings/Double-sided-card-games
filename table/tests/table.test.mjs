@@ -1,4 +1,4 @@
-// Run with: node --test table/tests/
+// Run with: node --test "table/tests/*.test.mjs"
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { VERSION, fullDeck, shuffled, deal, apply, replay, handOf, sides, whereIs } from '../core.js';
