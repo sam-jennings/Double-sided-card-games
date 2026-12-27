@@ -177,7 +177,7 @@ const deadlock = {
       const { lines } = this.count(r.end); const south = 1 - r.first; const got = (p) => lines.filter((l) => l.p === p).length;
       out.push(`${who(r.first)} was North: ${r.result.values[r.first]} points from ${many(got(r.first), 'line')}. ${who(south)} was South: ${r.result.values[south]} from ${got(south)}.`);
       out.push(`${many(12 - got(0) - got(1), 'line')} went to nobody. Won lines were worth ${lines.filter((l) => l.p !== null).map((l) => l.points).sort().join(', ') || 'nothing'}.`);
-      out.push(`Crowns claimed: ${seats(2).map((p) => `${who(p)} ${r.result.extra.crowns[p]}`).join(', ')}.`);
+      out.push(`Crowns claimed: ${seats(2).map((p) => `${who(p)}: ${r.result.extra.crowns[p]}`).join(', ')}.`);
     }
     return out;
   },
@@ -237,7 +237,7 @@ const blight = {
   },
   facts(r, who) {
     const out = []; const has = (s, p, n) => s.at[handOf(p)].filter((id) => id.split('-').includes(String(n))).length;
-    const each = (f) => seats(r.n).map((p) => `${who(p)} ${f(p)}`).join(', ');
+    const each = (f) => seats(r.n).map((p) => `${who(p)}: ${f(p)}`).join(', ');
     out.push(`Cards with a Crown dealt: ${each((p) => has(r.start, p, 9))}.`);
     const plays = r.steps.filter((x) => x.say === 'play' && x.before.at.trick.length).map((x) => {
       const led = ledSign(x.before); return { p: x.p, off: x.after.up[x.after.at.trick.at(-1)] !== led, could: has(x.before, x.p, led) > 0 };
@@ -380,7 +380,7 @@ const lodge = {
   facts(r, who) {
     const out = []; const did = (say) => r.steps.filter((x) => x.say === say); const total = (p) => r.result.values[p];
     const turns = seats(r.n).map((p) => r.steps.filter((x) => x.p === p && (x.say === 'take' || x.say === 'pond')).length);
-    out.push(`Turns taken: ${seats(r.n).map((p) => `${who(p)} ${turns[p]}`).join(', ')}.`);
+    out.push(`Turns taken: ${seats(r.n).map((p) => `${who(p)}: ${turns[p]}`).join(', ')}.`);
     const knock = r.end.flags.knock;
     if (knock !== undefined) {
       const at = r.steps.findIndex((x) => x.say === 'knock'); const before = r.steps.slice(0, at).filter((x) => x.p === knock && (x.say === 'take' || x.say === 'pond')).length;
