@@ -1,6 +1,6 @@
 // THE PAGE — draws the table that core.js replays, and turns taps into moves. It decides no rules.
 // cardSvg, miniSvg and signSvg come from ../assets/deck.js, loaded before this file.
-/* global cardSvg, miniSvg, signSvg */
+/* global cardSvg, miniSvg, signSvg, SIGN */
 import { VERSION, SIGNS, MAX_SEATS, replay, apply, otherSide, sides, handOf, seatOf, whereIs } from './core.js';
 import { GAMES, totals } from './games.js';
 import { openRoom, practiceRoom, newCode, newId, newSeed, cleanCode, CODE } from './net.js';
@@ -27,6 +27,8 @@ let playAs = 0;         // practice: whose seat we are looking from
 let sel = null;         // the selected card's id
 let showing = {};       // which side of each hand card faces us, and picks for cards just taken
 let order = [];         // how we have arranged our hand: card ids, left to right
+let gather = null;      // the Gather row: null when closed, else { n, ids } for the sign last gathered
+let gathers = {};       // how often each seat gathered since its last move; sent along with the next one
 let packs = {};         // cards set aside in secret: { area: [id] }
 let setup = { game: 'silk-cut', n: 2 };
 
@@ -73,7 +75,7 @@ function dialog(title, body, { go, back = 'Close', cls = '' } = {}) {
 function enter(next) {
   if (link) link.close();
   clearFlash();
-  code = next; moves = []; room = replay([]); loaded = false; online = true; error = ''; sel = null; showing = {}; order = []; packs = {}; playAs = 0;
+  code = next; moves = []; room = replay([]); loaded = false; online = true; error = ''; sel = null; showing = {}; order = []; gather = null; gathers = {}; packs = {}; playAs = 0;
   const wire = { onMoves, onOnline: (yes) => { if (yes !== online) { online = yes; paint(); } } };
   link = next === PRACTICE ? practiceRoom(wire) : next ? openRoom(next, wire) : null;
   const hash = next === PRACTICE ? '#practice' : next ? '#' + next : '';
@@ -83,12 +85,12 @@ function enter(next) {
 function onMoves(next) {
   const before = room; const had = moves.length; const live = loaded;
   moves = next; room = replay(moves); loaded = true;
-  if (room.start !== before.start) { clearFlash(); showing = {}; order = []; packs = {}; sel = null; }
+  if (room.start !== before.start) { clearFlash(); showing = {}; order = []; gather = null; packs = {}; sel = null; }
   if (live && next.length > had) next.slice(had).forEach((m, i) => watchCards(m, had + i));
   const t = room.table;
   if (t) {
     if (sel && !whereIs(t, sel)) sel = null;
-    if (practice() && live) { const p = GAMES[t.game].status(t).p; if (p !== null && p !== playAs) { playAs = p; sel = null; packs = {}; } }
+    if (practice() && live) { const p = GAMES[t.game].status(t).p; if (p !== null && p !== playAs) { playAs = p; sel = null; gather = null; packs = {}; } }
     for (const a of Object.keys(packs)) packs[a] = packs[a].filter((id) => seat() >= 0 && t.at[handOf(seat())].includes(id));
   }
   paint();
@@ -103,9 +105,10 @@ async function act(a) {
   const p = seat(); const start = room.start; const was = JSON.stringify([T().turn, T().flags]);
   const move = { t: 'do', p, say: a.say, steps: a.steps };
   if (a.count) move.count = a.count;
+  const used = gathers[p] || 0; if (used) move.gathers = used;
   const same = () => room.start === start && apply(T(), move) && (a.any || JSON.stringify([T().turn, T().flags]) === was);
   const ok = await send(move, same);
-  if (ok) { sel = null; for (const s of a.steps) if (s[0] === 'move') for (const c of s[1]) delete showing[c.id]; if (a.packs) packs = {}; paint(); }
+  if (ok) { sel = null; if (used) gathers[p] -= used; for (const s of a.steps) if (s[0] === 'move') for (const c of s[1]) delete showing[c.id]; if (a.packs) packs = {}; paint(); }
 }
 async function undo() {
   const u = room.undo; if (!u) return;
@@ -216,6 +219,23 @@ const pick = (id) => { sel = sel === id ? null : id; paint(); };
 const turnOver = (ids) => { for (const id of ids) showing[id] = otherSide(id, upOf(id)); paint(); };
 /** A card in our hand: the first tap picks it, tapping it again turns it over. */
 const pickHand = (id) => { if (sel === id) turnOver([id]); else pick(id); };
+/**
+ * Gather: every card in the hand with this sign on either side comes to the front, showing it. The same
+ * sign again turns just those cards over, and back. Nobody is told while the round is on, because even
+ * the moment would give something away; the total is shown once the round has been counted.
+ */
+function gatherSign(n, hand) {
+  if (gather.n === n && gather.ids.length) {
+    const showingIt = gather.ids.every((id) => upOf(id) === n);
+    for (const id of gather.ids) showing[id] = showingIt ? otherSide(id, n) : n;
+  } else {
+    const ids = hand.filter((id) => sides(id).includes(n));
+    for (const id of ids) showing[id] = n;
+    order = [...ids, ...hand.filter((id) => !ids.includes(id))];
+    gather = { n, ids }; gathers[seat()] = (gathers[seat()] || 0) + 1;
+  }
+  paint();
+}
 /** Cards stay where they are when turned over. New ones join at the right-hand end. */
 const place = (id) => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
 const upOf = (id) => showing[id] || T().up[id];
@@ -287,12 +307,16 @@ function handEl() {
   if (!ids.length) return null;
   const cards = ids.slice().sort((x, y) => place(x) - place(y));
   const chosen = sel && cards.includes(sel);
+  if (gather) gather.ids = gather.ids.filter((id) => cards.includes(id));
+  const found = gather && gather.n ? (gather.ids.length ? `${gather.ids.length} with ${signOf(gather.n)}. Tap ${signOf(gather.n)} again to turn ${gather.ids.length === 1 ? 'it' : 'them'} over.` : `You have no ${signOf(gather.n)}.`) : 'Pick a sign to bring those cards to the front.';
   return h('section', { class: 'hand', 'aria-label': 'Your hand' },
-    h('div', { class: 'tools' }, h('h3', {}, 'Your hand', h('span', {}, ' ' + ids.length)),
+    h('div', { class: 'tools' }, h('h3', {}, 'Hand', h('span', {}, ' ' + ids.length)),
       button('Turn card', () => turnOver([sel]), 'chip', { disabled: !chosen, 'data-key': 'over' }),
       button('Turn all', () => turnOver(cards), 'chip', { 'data-key': 'overall' }),
-      button('Sort', () => { order = s.at[handOf(me)].slice().sort((x, y) => upOf(x) - upOf(y) || otherSide(x, upOf(x)) - otherSide(y, upOf(y))); paint(); }, 'chip', { 'data-key': 'sort' })),
-    h('div', { class: 'cards' }, cards.map((id) => cardEl(id, upOf(id), { on: () => pickHand(id), label: `${signOf(upOf(id))} side` + (sel === id ? ', picked. Press again to turn it over' : '') }))));
+      button('Sort', () => { order = s.at[handOf(me)].slice().sort((x, y) => upOf(x) - upOf(y) || otherSide(x, upOf(x)) - otherSide(y, upOf(y))); paint(); }, 'chip', { 'data-key': 'sort' }),
+      button('Gather', () => { gather = gather ? null : { n: 0, ids: [] }; paint(); }, 'chip', { 'data-key': 'gather', 'aria-expanded': String(Boolean(gather)) })),
+    gather && h('div', { class: 'gather' }, h('p', { class: 'hint', role: 'status' }, found), h('div', { class: 'nine' }, SIGNS.map((name, i) => h('button', { type: 'button', 'aria-label': 'Gather ' + name, 'aria-pressed': String(gather.n === i + 1), 'data-key': 'g' + (i + 1), onclick: () => gatherSign(i + 1, cards) }, h('b', {}, i + 1), h('span', { svg: signSvg(name, SIGN[name].midnight, '#1A272E') }))))),
+    h('div', { class: 'cards' }, cards.map((id) => cardEl(id, upOf(id), { cls: gather && gather.ids.includes(id) ? 'gathered' : '', on: () => pickHand(id), label: `${signOf(upOf(id))} side` + (sel === id ? ', picked. Press again to turn it over' : '') }))));
 }
 
 function actionsEl() {
@@ -362,7 +386,8 @@ function scores() {
     h('tbody', {}, s.pad.map((r, i) => h('tr', {}, h('th', {}, 'Round ' + (i + 1)), r.values.map((v) => h('td', {}, v)))), h('tr', { class: 'total' }, h('th', {}, 'Total'), totals(s.pad, s.n).map((v) => h('td', {}, v)))));
   const who = f.winners.length === s.n ? 'Nobody is ahead' : list(f.winners.map(nameOf));
   const result = h('p', {}, h('b', {}, !s.scored || nx ? `If you stop here: ${who}. ` : f.winners.length === s.n ? 'A tie. ' : `${who} wins. `), f.text);
-  dialog('Scores', [table, result], { go: s.scored && seat() >= 0 ? (nx ? nx.label : 'Play a new game') : null, back: 'Back to the table' }).then((yes) => { if (!yes) return; if (nx) nextRound(); else newGame(); });
+  const used = s.scored && room.gathers.some(Boolean) && h('p', { class: 'hint' }, 'Gather was used: ' + all.map((p) => `${nameOf(p)} ${room.gathers[p] || 0}`).join(', ') + '. It makes checking a hand quicker than it is with real cards, so bear that in mind when judging the game.');
+  dialog('Scores', [table, result, used], { go: s.scored && seat() >= 0 ? (nx ? nx.label : 'Play a new game') : null, back: 'Back to the table' }).then((yes) => { if (!yes) return; if (nx) nextRound(); else newGame(); });
 }
 async function newGame() {
   const s = T();
@@ -407,7 +432,7 @@ function drawTable() {
   return [
     h('header', { class: 'bar' }, h('b', {}, g.name), h('span', { class: 'hint' }, practice() ? 'Alone' : code), h('span', { class: 'grow' }),
       button('Undo', undo, 'chip', { disabled: busy || !room.undo || me < 0, 'data-key': 'undo' }), h('a', { class: 'chip', href: '../games.html#' + g.rules, target: '_blank', rel: 'noopener' }, 'Rules'), button('Menu', more, 'chip', { 'data-key': 'menu' })),
-    practice() && h('nav', { class: 'views', 'aria-label': 'Look from' }, Array.from({ length: s.n }, (_, p) => button(nameOf(p), () => { playAs = p; sel = null; packs = {}; paint(); }, 'chip', { 'aria-pressed': String(p === me), 'data-key': 'v' + p }))),
+    practice() && h('nav', { class: 'views', 'aria-label': 'Look from' }, Array.from({ length: s.n }, (_, p) => button(nameOf(p), () => { playAs = p; sel = null; gather = null; packs = {}; paint(); }, 'chip', { 'aria-pressed': String(p === me), 'data-key': 'v' + p }))),
     !online && h('p', { class: 'offline', role: 'alert' }, 'Connection lost. Trying to get back.'),
     h('main', { class: 'felt n' + s.n + ' ' + s.game },
       h('div', { class: 'others' }, others.map(mat)),

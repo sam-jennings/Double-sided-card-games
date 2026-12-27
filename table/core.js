@@ -108,14 +108,17 @@ export function apply(s, move) {
  *   join  { id, name }                     sit down (or change your name)
  *   setup { game, n }                      choose the game, before the first deal
  *   start { v, game, n, first, seed, round, cont }   deal; `cont` keeps the score pad
- *   do    { p, say, steps }                one or more steps that happen together
+ *   do    { p, say, steps, gathers? }      one or more steps that happen together; `gathers` is how often
+ *                                          the player used Gather since their last move
  *   look  { p, area }                      looked under a card (which one stays unsaid)
  *   undo  { p, n }                         take back move number n
  */
 export function replay(moves) {
   const undone = new Set(moves.filter((m) => m.t === 'undo').map((m) => m.n));
-  const room = { seats: [], setup: null, table: null, start: -1, undo: null, log: [], undos: 0, stale: false };
+  const room = { seats: [], setup: null, table: null, start: -1, undo: null, log: [], undos: 0, gathers: [], stale: false };
   moves.forEach((m, n) => {
+    if (m.t === 'start' && !m.cont) room.gathers = [];
+    if (m.t === 'do' && m.gathers > 0) room.gathers[m.p] = (room.gathers[m.p] || 0) + m.gathers; // counts even if undone
     if (undone.has(n)) return;
     if (m.t === 'join') {
       const seat = room.seats.find((x) => x.id === m.id);

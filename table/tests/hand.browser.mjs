@@ -15,7 +15,18 @@ await p.click('[data-key=overall]'); assert.deepEqual(await hand(), sorted);
 const third = p.locator('.hand .tc').nth(2); await third.click(); assert.deepEqual(sides(await hand()).map((x) => x.replace(',', '')), sides(sorted)); await p.screenshot({ path: '/tmp/t/hand.png' });
 await third.click(); let now = await hand(); assert.deepEqual(ids(now), ids(sorted)); assert.equal(now.filter((c, i) => c.side !== sorted[i].side).length, 1); assert.notEqual(now[2].side, sorted[2].side);
 await p.click('[data-key=over]'); assert.equal((await hand())[2].side, sorted[2].side);
+// Gather: cards with the sign come first showing it, the rest keep their order and sides; again turns only those over
+const held = await hand(); const has = (id, n) => id.split('-').map(Number).includes(n);
+const sign = [1, 2, 3, 4, 5, 6, 7, 8, 9].find((n) => { const k = held.filter((c) => has(c.id, n)).length; return k > 1 && k < 9; });
+const plain = (x) => x.map((c) => c.id + ':' + c.side.replace(',', ''));
+await p.click('[data-key=over]'); await p.click('[data-key=over]'); // leaves everything as it was
+await p.click('[data-key=gather]'); await p.click(`[data-key=g${sign}]`); let g = await hand(); const k = held.filter((c) => has(c.id, sign)).length;
+assert.ok(g.slice(0, k).every((c) => has(c.id, sign) && c.side === N[sign - 1])); assert.deepEqual(plain(g.slice(k)), plain(held.filter((c) => !has(c.id, sign))));
+await p.screenshot({ path: '/tmp/t/gather.png' });
+await p.click(`[data-key=g${sign}]`); const back = await hand(); assert.deepEqual(ids(back), ids(g)); assert.ok(back.slice(0, k).every((c) => c.side !== N[sign - 1])); assert.deepEqual(plain(back.slice(k)), plain(g.slice(k)));
+await p.screenshot({ path: '/tmp/t/gather2.png' }); await p.click('[data-key=gather]'); await p.click('[data-key=sort]'); const last = await hand();
 await p.locator('.hand .tc').nth(4).click(); await p.click('.acts .btn:has-text("Play it")');
 // alone, the table moves on to the next seat; coming back finds the hand as it was left
-await p.click('[data-key=v0]'); assert.deepEqual(ids(await hand()), ids(sorted).filter((_, i) => i !== 4)); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+await p.click('[data-key=v0]'); assert.deepEqual(ids(await hand()), ids(last).filter((_, i) => i !== 4)); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+const sent = await p.evaluate(() => localStorage.getItem('deck-table:practice')); assert.equal(JSON.parse(sent).at(-1).gathers, 1);
 assert.deepEqual(errors, []); console.log('hand: all good'); await b.close();

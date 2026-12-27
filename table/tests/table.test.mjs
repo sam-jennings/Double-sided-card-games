@@ -48,6 +48,12 @@ test('undo takes back exactly one move, and a new deal can keep the score pad', 
   const pad = replay([first, { t: 'do', p: 0, say: 'score', steps: [['score', [3, 4], '', {}]] }, { ...first, seed: 9, round: 2, cont: true }]);
   assert.equal(pad.table.pad.length, 1); assert.equal(pad.table.scored, false);
 });
+test('Gather is counted without a line in the list, and starts afresh with a new match', () => {
+  const first = start('deadlock', 2); const m = { t: 'do', p: 1, say: 'x', steps: [['turn', 1]], gathers: 2 };
+  const room = replay([first, m, { ...first, cont: true, round: 2 }, { ...m, gathers: 1 }]);
+  assert.equal(room.gathers[1], 3); assert.ok(!JSON.stringify(room.log).includes('gather'));
+  assert.deepEqual(replay([first, m, first]).gathers, []);
+});
 test('only six can sit down; a later page version is not replayed', () => {
   const room = replay(Array.from({ length: 8 }, (_, i) => ({ t: 'join', id: 'p' + i, name: 'P' + i })));
   assert.equal(room.seats.length, 6);

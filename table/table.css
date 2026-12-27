@@ -101,7 +101,13 @@ button.tc { cursor: pointer; }
 .tools { display: flex; align-items: center; gap: 2px; }
 .tools h3 { flex: 1; font: 500 14px var(--sans); color: var(--night-soft); }
 .tools h3 span { color: var(--night-text); font-weight: 600; }
-.hand .cards { --w: clamp(48px, 11vh, 88px); gap: 7px; }
+.gather p { margin: 0 0 4px; }
+.nine { display: grid; grid-template-columns: repeat(9, minmax(0, 52px)); gap: 3px; margin-bottom: 8px; }
+.nine button { min-height: 46px; padding: 3px 0 5px; border: 0; border-radius: 8px; background: var(--night); color: var(--night-text); font: 600 14px/1.2 var(--sans); cursor: pointer; }
+.nine button[aria-pressed=true] { background: var(--night-line); box-shadow: 0 0 0 2px var(--brass); }
+.nine svg { width: 21px; margin: 1px auto 0; }
+.gathered:not(.sel) { box-shadow: 0 0 0 2px #86D6FE; }
+.hand .cards { --w: clamp(48px, 11vh, 80px); gap: 7px; }
 
 .flash { position: fixed; z-index: 30; top: 62px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; width: min(400px, calc(100vw - 28px)); padding: 14px 18px; border-radius: 14px; background: var(--ivory); color: var(--ink); box-shadow: 0 14px 40px rgba(0, 0, 0, .5); }
 .flash[hidden] { display: none; }
@@ -129,6 +135,7 @@ button.tc { cursor: pointer; }
 @media (max-width: 640px) {
   .bar { padding: 4px 6px 4px 12px; gap: 2px; }
   .bar .chip { padding: 6px 10px; }
+  .tools .chip { padding: 6px 8px; }
   .felt { padding: 8px; gap: 8px; }
   .dock { padding-inline: 10px; }
   .hand .cards { --w: calc((100vw - 20px - 35px) / 6); }
