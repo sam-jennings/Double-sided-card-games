@@ -450,6 +450,7 @@ const hides = (s, id) => otherSide(id, s.up[id]);
 const callRank = (s, p) => (p === holder(s, s.flags.target) ? 0 : (p - s.turn + s.n) % s.n);
 const undecided = (s) => playersIn(s).filter((p) => p !== s.turn && !s.flags['ok' + p]);
 const mayUnmask = (s) => playersIn(s).every((p) => s.flags['had' + p]);
+const aNumber = (n) => (n === 8 ? 'an ' : 'a ') + n;
 const pretender = {
   name: 'PRETENDER', rules: 'pretender', walk: 'pretender', players: [3, 4, 5], bag: true,
   blurb: 'Lie about what your cards are hiding. 20 to 40 minutes.',
@@ -501,12 +502,12 @@ const pretender = {
       case 'claim': return { p, text: `{p} strikes {${holder(s, f.target)}}’s ${top(f.target)} with their ${top(f.card)}, and says what number it’s hiding.` };
       case 'name': return { p, text: `{p} unmasks {${owner}}’s ${top(f.card)}, and says what number it’s hiding.` };
       case 'doubt': {
-        const claim = `{${p}}’s ${top(f.card)} strikes {${holder(s, f.target)}}’s ${top(f.target)}: “This hides a ${f.said}.”`;
+        const claim = `{${p}}’s ${top(f.card)} strikes {${holder(s, f.target)}}’s ${top(f.target)}: “This hides ${aNumber(f.said)}.”`;
         return f.caller === undefined ? { p: null, all: undecided(s), text: claim + ' Is it a lie?' } : { p, rote: true, text: `${claim} {${f.caller}} calls “Liar!” {${p}} turns the card over.` };
       }
-      case 'point': return { p: owner, rote: true, text: `{${p}} says {${owner}}’s ${top(f.card)} hides a ${f.said}. {${owner}} turns it over.` };
-      case 'caught': return { p: owner, rote: true, text: f.target ? `A lie! It hid a ${s.up[f.card]}, not a ${f.said}. {p}’s card is out.` : `Right! It hid a ${f.said}. {p}’s card is out.` };
-      case 'lose': return { p: f.loser, text: `${f.target ? `True! It hid a ${f.said}.` : `Wrong! It hid a ${s.up[f.card]}, not a ${f.said}.`} {p} loses a card, and picks which.` };
+      case 'point': return { p: owner, rote: true, text: `{${p}} says {${owner}}’s ${top(f.card)} hides ${aNumber(f.said)}. {${owner}} turns it over.` };
+      case 'caught': return { p: owner, rote: true, text: f.target ? `A lie! It hid ${aNumber(s.up[f.card])}, not ${aNumber(f.said)}. {p}’s card is out.` : `Right! It hid ${aNumber(f.said)}. {p}’s card is out.` };
+      case 'lose': return { p: f.loser, text: `${f.target ? `True! It hid ${aNumber(f.said)}.` : `Wrong! It hid ${aNumber(s.up[f.card])}, not ${aNumber(f.said)}.`} {p} loses a card, and picks which.` };
       case 'renew': return { p: owner, rote: true, text: '{p} puts the card that was turned over back in the bag, and draws a new one.' };
       case 'place': return { p: seats(s.n).find((x) => s.at[handOf(x)].length), text: '{p} chooses a side for their new card.' };
       default: return { p: null, text: '' };

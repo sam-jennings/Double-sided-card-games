@@ -254,7 +254,7 @@ test('PRETENDER: the walkthrough round, press by press', () => {
   assert.equal(row(s, 0), '97* 62 43 85'); assert.deepEqual(s.at.out, ['4-6']); assert.equal(s.turn, 1);
   s = tap(strike(s, 1, '83', '43', 5), 0, 'Liar!'); s = tap(s, 1, 'Turn my card over'); assert.match(PR.status(s).text, /A lie! It hid a 3, not a 5/); s = tap(s, 1, 'My card is out');
   assert.equal(row(s, 1), '96 71 54'); assert.equal(row(s, 0), '97* 62 43 85'); assert.equal(s.turn, 2);
-  s = tap(strike(s, 2, '98', '54', 8), 0, 'Liar!'); s = tap(s, 2, 'Turn my card over'); assert.equal(PR.status(s).p, 0); s = tap(s, 0, 'Lose this card', '43');
+  s = tap(strike(s, 2, '98', '54', 8), 0, 'Liar!'); assert.match(PR.status(s).text, /“This hides an 8\.”/); s = tap(s, 2, 'Turn my card over'); assert.equal(PR.status(s).p, 0); s = tap(s, 0, 'Lose this card', '43');
   s = nextFromBag(s, '51'); s = tap(s, 2, 'Draw a new card'); assert.equal(s.at['hand:2'].length, 1); assert.ok(all(s).includes('8-9')); s = tap(s, 2, 'Put it in my row');
   assert.equal(row(s, 1), '96 71'); assert.equal(row(s, 0), '97* 62 85'); assert.equal(s.turn, 0);
   s = strike(s, 0, '85', '32', 5); s = tap(tap(s, 1, 'Let it go'), 2, 'Let it go');
