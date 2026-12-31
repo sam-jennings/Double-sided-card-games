@@ -127,7 +127,7 @@
     .fan { --u: .62; height: 250px; margin-top: 8px; }
     .games3 .table, .games3[data-n] .table { aspect-ratio: 36 / 19; }
     .count-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    .count-row button { min-width: 0; padding: 0 6px; }
+    .count-row button { min-width: 0; padding: 0; }
     .found .flip { width: 118px; } .found { gap: 16px; min-height: 170px; }
   }
 </style>
@@ -306,12 +306,13 @@ const FIRST = {
   bravado: { name: 'BRAVADO', who: '3 to 6 players · 15 to 30 min', say: 'Is the side you can’t see higher or lower? A rival gives you a hint, and may be lying. You’ll need a bag.' },
   pretender: { name: 'PRETENDER', who: '3 to 5 players · 20 to 40 min', say: 'Attack by saying what your card is hiding. It doesn’t have to be true. You’ll need a bag.' },
   favours: { name: 'FAVOURS', who: '5 to 9 players · 10 min', say: 'Everyone gives a card at once. If yours is the only gift that person gets, you both score.' },
+  'light-fingers': { name: 'LIGHT FINGERS', who: '7 to 12 players · 10 min', say: 'Point at someone to rob. If anyone else has the same idea, you both get nothing, so start talking.' },
   orrery: { name: 'THE ORRERY', who: '1, 2 or 3 players · 15 to 25 min', say: 'A sorting puzzle. Make groups that show every sign once on top, and once underneath.' },
   cairn: { name: 'CAIRN', who: '1 player · 10 min', say: 'A small game of patience. Match the signs, and lay every card before you get stuck.' }
 };
 const PICKS = {
   1: ['orrery', 'cairn'], 2: ['silk-cut', 'deadlock', 'lodge'], 3: ['lodge', 'caravan', 'icarus'], 4: ['blight', 'lodge', 'bravado'],
-  5: ['bravado', 'pretender'], 6: ['blight', 'bravado'], 7: ['favours'], 8: ['favours'], 9: ['favours']
+  5: ['bravado', 'pretender'], 6: ['blight', 'bravado'], 7: ['light-fingers', 'favours'], 8: ['light-fingers', 'favours'], 9: ['light-fingers', 'favours'], 10: ['light-fingers']
 };
 /* Each picture is a moment from that game, on a table in one of the sign colours. */
 const TABLES = {
@@ -328,11 +329,14 @@ const TABLES = {
   bravado: ['Flame', tableSvg(360, 230, [['Star', 62, 132, 66, -8], ['Eye', 106, 128, 66, -2], ['Crown', 150, 130, 66, 5], ['Leaf', 270, 116, 112, 6]])],
   pretender: ['Mask', tableSvg(360, 230, [['Star', 66, 116, 84, -3], ['Flame', 168, 118, 84, 2], ['Crown', 288, 117, 84, 90]])],
   favours: ['Eye', tableSvg(360, 230, [['Moon', 180, 72, 42, 0], ['Leaf', 276, 98, 42, 68], ['Wave', 238, 158, 42, 150], ['Flame', 122, 158, 42, 210], ['Eye', 84, 98, 42, -68]], true)],
+  'light-fingers': ['Crown', tableSvg(360, 230, [['Star', 74, 120, 88, -5], ['Eye', 168, 118, 88, 2], ['Mask', 290, 112, 88, 12]])],
   orrery: ['Crown', tableSvg(360, 230, [0, 1, 2].flatMap(r => ORDER.slice(0, 7).map((_, i) => [ORDER[(i + r * 2) % 7], 42 + i * 46, 41 + r * 74, 38, 0])), true)],
   cairn: ['Key', tableSvg(360, 230, [['Leaf', 76, 122, 84, -9], ['Wave', 80, 116, 84, 3], ['Eye', 178, 122, 84, 8], ['Moon', 182, 115, 84, -3], ['Mask', 282, 121, 84, -6], ['Key', 286, 115, 84, 4]])]
 };
-const COUNTS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-$('counts').innerHTML = COUNTS.map(n => '<button type="button" data-n="' + n + '" aria-label="' + (n === 1 ? '1 player' : n + ' players') + '">' + n + '</button>').join('');
+/* The last button means ten or more. */
+const COUNTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const many = n => n === 10 ? '10 or more' : n;
+$('counts').innerHTML = COUNTS.map(n => '<button type="button" data-n="' + n + '" aria-label="' + (n === 1 ? '1 player' : many(n) + ' players') + '">' + (n === 10 ? '10+' : n) + '</button>').join('');
 function showPicks(n) {
   $('counts').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n));
   const ids = PICKS[n];
@@ -344,7 +348,7 @@ function showPicks(n) {
       '<a class="walk" href="walkthrough.html#' + id + '">See ' + g.name + ' in pictures</a></div>';
   }).join('');
   $('more-games').href = 'games.html#for-' + n;
-  $('more-games').textContent = n === 1 ? 'See every easy game to play alone' : 'See every easy game for ' + n + ' players';
+  $('more-games').textContent = n === 1 ? 'See every easy game to play alone' : 'See every easy game for ' + many(n) + ' players';
 }
 /* Coming back from a game's rules, you find the number you picked still picked. */
 let players = 2;
