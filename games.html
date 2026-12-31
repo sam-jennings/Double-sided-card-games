@@ -210,6 +210,7 @@
         <button class="chip" data-val="7" aria-pressed="false" type="button">7</button>
         <button class="chip" data-val="8" aria-pressed="false" type="button">8</button>
         <button class="chip" data-val="9" aria-pressed="false" type="button">9</button>
+        <button class="chip" data-val="10" aria-pressed="false" type="button" aria-label="10 or more">10+</button>
       </div>
       <div class="filter-row" id="f-time" data-group="time">
         <span class="flabel">Time</span>
@@ -253,7 +254,7 @@
       </div></div>
 
   <div class="wide">
-    <p class="count" id="count" aria-live="polite">Thirty-nine games</p>
+    <p class="count" id="count" aria-live="polite">Forty games</p>
     <div class="state-sec" data-sec="Proven">
       <div class="state-head"><h2>Proven <span class="n"></span></h2><p>Played and works. Start with one of these.</p></div>
       <div class="grid"></div>
@@ -552,6 +553,21 @@ const GAMES = [
       'Secretly choose a card and give it to one of the two people printed on it.',
       'A gift arriving alone is kept, and you both score. Two or more are all refused. No talking about the gifts!',
       'Play two deals and add your scores. The other side of a gift names the person who was passed over, and they can look.'
+    ]
+  },
+  {
+    id: 'light-fingers', name: 'LIGHT FINGERS', pictures: true, tag: 'Party', pair: ['Moon', 'Crown'],
+    players: '7–12', pmin: 7, pmax: 12, time: 10, timeLabel: '~10 min', weight: 'Light',
+    supported: [7, 8, 9, 10, 11, 12], played: false,
+    state: 'Untested', stage: 'Untested · rules v0.2, sim-checked; awaiting a first table test with 8 or more',
+    note: 'Rules not yet reviewed by the designer',
+    deck: '21 to 36 cards, three for each player', rulebook: 'Light Fingers/LIGHT_FINGERS_rulebook.md',
+    tagline: 'Rob your friends, but only if nobody else has the same idea.',
+    idea: 'A loud party game of theft, gossip and bad promises. Everyone has three cards on the table, and only the sides you can’t see are worth points. Point at someone to rob, then talk rivals out of it, call for help, or sell what you know about a stolen card.',
+    plays: [
+      'On three, everyone points at a person to rob. Then you all have twenty seconds to talk, bargain and lie.',
+      'Point again, for real. If you’re the only one on somebody, take any one of their cards. Two or more of you get nothing.',
+      'After four rounds, turn everything over. The hidden numbers are your score.'
     ]
   },
   {
@@ -983,10 +999,15 @@ function applySort() {
   });
 }
 
+/* The last button, 10+, means ten or more. */
+function playersAt(list) {
+  const v = Number(state.players);
+  return list.split(',').map(Number).some(n => n === v || (v === 10 && n > 10));
+}
 function matchPlayers(card) {
   const v = state.players;
   if (v === 'any') return true;
-  return card.dataset.players.split(',').map(Number).includes(Number(v));
+  return playersAt(card.dataset.players);
 }
 function matchTime(card) {
   const v = state.time, t = +card.dataset.time;
@@ -1007,8 +1028,7 @@ function matchReady(card) {
 }
 function matchPictures(card) {
   if (state.pictures === 'easy') {
-    const at = card.dataset.easy.split(',');
-    return state.players === 'any' ? at[0] !== '' : at.includes(state.players);
+    return state.players === 'any' ? card.dataset.easy !== '' : playersAt(card.dataset.easy);
   }
   return state.pictures === 'any' || card.dataset.pictures === state.pictures;
 }
@@ -1219,7 +1239,7 @@ document.getElementById('surprise').addEventListener('click', () => {
 
 /* games.html#for-4 opens the list on the easy games for four players. */
 function filterFromAddress() {
-  const m = /^#for-([1-9])$/.exec(location.hash);
+  const m = /^#for-([1-9]|10)$/.exec(location.hash);
   if (!m) return;
   document.querySelector('#f-players [data-val="' + m[1] + '"]').click();
   document.querySelector('#f-pictures [data-val="easy"]').click();

@@ -12,7 +12,7 @@ For detailed, combinable filters in Obsidian, open [Game Catalog](GAME_CATALOG.m
 
 ## At a glance
 
-**39 games:** 3 Proven · 10 Rough edges · 15 Untested · 10 In the workshop · 1 Shelved.
+**40 games:** 3 Proven · 10 Rough edges · 16 Untested · 10 In the workshop · 1 Shelved.
 
 **13 have been physically played:** BLIGHT, SILK CUT, TWELVE TRIALS, THE ORRERY, TRIGON, WILDFIRE, GLEAN, CROSSROADS, JANUS, OUROBOROS, CAIRN, HINGE, DEADLOCK.
 
@@ -78,6 +78,7 @@ This is the complete roster. Player counts are exact: `3, 4, 6` does not imply f
 | [PRETENDER](Pretender/PRETENDER_rulebook.md) | **Untested** | 3, 4, 5 | 20–40 min | No | First 4P table test: does having to attack feel tense or unfair, and does anyone put a low side up? |
 | [CABAL](Cabal/CABAL_rulebook.md) | **Untested** | 3, 4 | ~15 min | No | First 4P table test: do people remember the six powers after one round, or keep looking them up? |
 | [AFTERIMAGE](Afterimage/AFTERIMAGE_rulebook.md) | **Untested** | 2, 3, 4 | 10–15 min | No | First 2P table test: does recall beat guessing, and does counting feel fun or like homework? |
+| [LIGHT FINGERS](Light%20Fingers/LIGHT_FINGERS_rulebook.md) | **Untested** | 7–12 | ~10 min | No | Table it with 8 or more: do people trade what they know about stolen cards, and does being robbed feel funny or sour? |
 | [THE UNPLAYED PAIR](The%20Unplayed%20Pair/UNPLAYED_PAIR_rulebook.md) | **Shelved** | 3–5 | ~25 min | No | Keep as a design record. |
 
 ---
@@ -249,6 +250,14 @@ Two bugs were found and repaired before the rulebook was written, both by simula
 Rules v0.2 (Dec 2026) also ban talk about the gifts: with open talk, a friendly table can agree a plan that ends in a shared win about 90% of the time at 7P.
 
 *First table questions: is guessing fun without gift talk, while the table chats about something else? Do nine people track who is which sign from seating alone, or does the count-round-the-table lookup stall every turn? Do ties spoil the ending in practice, or does nobody mind?*
+
+**LIGHT FINGERS** [Light Fingers/](Light%20Fingers) · 7–12 · ~10 min · Party / bluffing and stealing · **Untested** · `v0.2 rulebook, sim-checked`
+
+The collection's biggest game, and its loud party game where FAVOURS is the quiet one. Everyone has three cards on the table, and only the hidden sides score. Each round, everyone points at somebody to rob, talks for twenty seconds, then points again. A lone thief takes any one card without turning it over; two or more thieves on the same person block each other. Victims know what was stolen, so secrets become something to bargain with. Four rounds, then everything is turned over. See [LIGHT_FINGERS_rulebook.md](Light%20Fingers/LIGHT_FINGERS_rulebook.md).
+
+*Sim (December 2026, 4,000 games at each player count, bots that can't talk):* seats are fair. A strong deal wins about 2 to 2.5 times as often as a weak one, and picking targets by reading the cards is no better than picking at random, so the game rests on talk. Somebody finishes on zero in 12–16% of games.
+
+*First table questions: do people trade secrets? Does being robbed sting? Is pointing clear with ten or more?*
 
 **CARAVAN** [Caravan/](Caravan) · 2–4 · ~15 min · Simultaneous cut-and-choose · **Untested** · `v0.1, sim-certified floor`
 
@@ -430,18 +439,18 @@ The OUROBOROS episode is retained here as the worked example of confronting-then
 | Pair uniqueness as deduction engine | JANUS, FORKED TONGUE, CROSSROADS, FACE VALUE, SILK CUT, CARAVAN, ICARUS, AFTERIMAGE |
 | Fair division / triangle set-building | CONCORD |
 | Cut-and-choose (one player dresses the offer, another takes) | SILK CUT, CARAVAN |
-| Simultaneous action, no turn order | FAVOURS, CARAVAN |
-| Two-faces / hidden-face as score driver | GLEAN (two majorities per card), BLIGHT (hidden face is the penalty) |
+| Simultaneous action, no turn order | FAVOURS, CARAVAN, LIGHT FINGERS |
+| Two-faces / hidden-face as score driver | GLEAN (two majorities per card), BLIGHT (hidden face is the penalty), LIGHT FINGERS (hidden face is the score) |
 | Algebraic structure (Steiner triples, permutation orbits, Eulerian circuits) | TWELVE TRIALS, THE ORRERY |
 | Symbol abilities / grid engine | TRIGON, TURNCOAT |
 | Trick-taking (follow by either face) | GLEAN, BLIGHT |
 | Open / perfect information | TWELVE TRIALS, THE ORRERY |
-| Hidden information | JANUS, FORKED TONGUE, FACE VALUE, SLEEPER, SILK CUT, CARAVAN, ICARUS, BRAVADO, LODGE, PRETENDER, CABAL, CROSSROADS (hand only, v1.2) |
+| Hidden information | JANUS, FORKED TONGUE, FACE VALUE, SLEEPER, SILK CUT, CARAVAN, ICARUS, BRAVADO, LODGE, PRETENDER, CABAL, LIGHT FINGERS, CROSSROADS (hand only, v1.2) |
 | Deliberate hidden-face memory | STRATA (concept), LODGE, AFTERIMAGE |
-| Sign rank (the pip) as the engine | BLIGHT, GLEAN, FACE VALUE, SILK CUT, CARAVAN, ICARUS, BRAVADO |
+| Sign rank (the pip) as the engine | BLIGHT, GLEAN, FACE VALUE, SILK CUT, CARAVAN, ICARUS, BRAVADO, LIGHT FINGERS |
 | One card, two audiences (asymmetric split) | JANUS (held fan), BRAVADO (single presented card) |
 | Push-your-luck (bank or risk it) | ICARUS (solitary, countable), BRAVADO (social, advised) |
-| Social / negotiation | THE COUNCIL, FORKED TONGUE, SLEEPER, BRAVADO |
+| Social / negotiation | THE COUNCIL, FORKED TONGUE, SLEEPER, BRAVADO, LIGHT FINGERS |
 | Solo or co-op | TWELVE TRIALS, THE ORRERY, JANUS, CAIRN |
 
 
@@ -461,7 +470,7 @@ The OUROBOROS episode is retained here as the worked example of confronting-then
 | **BRAVADO** | **An opaque bag** (or the box base, house-kit container, [DECK_CONVENTIONS](Project/Deck/DECK_CONVENTIONS.md) rung 4) + **round-win counters** from the shared kit. The second game to need rung 4, which was previously load-bearing for JANUS alone |
 | **THE ORRERY** | none required — paper *optional* for scoring ("helps, but is not necessary") |
 | **PRETENDER** · **CABAL** | **An opaque bag** (or the box base), as in BRAVADO |
-| WILDFIRE · TWELVE TRIALS · TURNCOAT · TRIGON · THE UNPLAYED PAIR · BLIGHT · GLEAN · FACE VALUE · OUROBOROS · FORKED TONGUE · CROSSROADS · CAIRN · SILK CUT · CARAVAN · ICARUS · LODGE | **none — deck only** |
+| WILDFIRE · TWELVE TRIALS · TURNCOAT · TRIGON · THE UNPLAYED PAIR · BLIGHT · GLEAN · FACE VALUE · OUROBOROS · FORKED TONGUE · CROSSROADS · CAIRN · SILK CUT · CARAVAN · ICARUS · LODGE · LIGHT FINGERS | **none — deck only** |
 
 ### The component policy this reveals
 

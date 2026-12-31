@@ -240,6 +240,35 @@ else:
             f"{sorted(displayed_played_names)!r} != {sorted(played_records)!r}"
         )
 
+# Things that go stale quietly when a game joins: totals in words, the player range, and walkthrough flags.
+def in_words(n: int) -> str:
+    teens = ("Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen "
+             "Sixteen Seventeen Eighteen Nineteen").split()
+    tens = "Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety".split()
+    if n < 20:
+        return teens[n]
+    return tens[n // 10 - 2] + (f"-{teens[n % 10].lower()}" if n % 10 else "")
+
+
+walkthrough = (ROOT / "walkthrough.html").read_text(encoding="utf-8")
+total, spelled = len(records), in_words(len(records))
+most = max((max(r["players"]) for r in records.values() if isinstance(r.get("players"), list)), default=0)
+played_total = sum(bool(r.get("physically_playtested")) for r in records.values())
+for source, text, wanted in [
+    ("index.html", index_html, f"Browse the {total} games"),
+    ("index.html", index_html, f"{spelled} games. Zero extra decks."),
+    ("index.html", index_html, f'<span class="n">1–{most}</span><span class="l">Players</span>'),
+    ("games.html", html, f">{spelled} games</p>"),
+    ("README.md", (ROOT / "README.md").read_text(encoding="utf-8"), f"{played_total} of the {total} have"),
+]:
+    if wanted not in text:
+        errors.append(f"{source}: expected to find {wanted!r}")
+pictured = set(re.findall(r"id: '([^']+)', name: '[^']+', pictures: true", html))
+walkthrough_games = walkthrough.split("const GAMES = {", 1)[-1].split("\n};", 1)[0]
+walked = set(re.findall(r"^  '?([a-z-]+)'?: \{ name:", walkthrough_games, re.M))
+for game_id in sorted(pictured ^ walked):
+    errors.append(f"{game_id}: `pictures: true` in games.html and GAMES in walkthrough.html must agree")
+
 if not records:
     errors.append("no game records found")
 

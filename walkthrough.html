@@ -130,6 +130,7 @@
     .cards.four { grid-template-columns: repeat(4, minmax(0, 56px)); gap: 10px; } .cards.four .tag { font-size: 13.5px; }
     .cards.trail { grid-template-columns: repeat(3, minmax(0, 72px)) minmax(0, 8px) minmax(0, 72px); gap: 9px; } .cards.trail .tag { font-size: 13.5px; }
     .cards.seven { gap: 9px 6px; } .cards.seven .tag { font-size: 13px; gap: 1px; } .cards.seven .tag svg { width: 14px; }
+    .picture:has(> .line:nth-child(7)) { gap: 9px; } .line:nth-child(7), .line:has(~ .line:nth-child(7)) { min-height: 47px; } .picture:has(> .line:nth-child(7)) .pile { --w: 33px; }
     .cards.fit { gap: 8px; } .tally span { gap: 2px; padding: 2px 4px; font-size: 16px; } .tally svg { width: 20px; }
     .duo { gap: 24px; } .duo .cards, .cards.row { gap: 8px; } .duo .c, .cards.row .c { width: min(70px, 18.5vw); } .says { font-size: 17.5px; }
     .zones { gap: 14px; } .piles { gap: 20px; } .piles .cards { gap: 8px; } .piles .c { width: min(88px, 23vw); }
@@ -360,16 +361,17 @@ const blight = [
     () => '<table class="rows"><thead><tr><th>Round</th>' + NAMES.map(n => '<th>' + n + '</th>').join('') + '</tr></thead><tbody><tr class="big"><td>1</td>' + [0, 1, 2].map(p => '<td>' + total(taken(p, 12).map(x => x[0])) + '</td>').join('') + '</tr><tr class="big"><td>2</td><td>…</td><td>…</td><td>…</td></tr><tr class="big"><td>3</td><td>…</td><td>…</td><td>…</td></tr></tbody></table>']
 ];
 
-/* ================= Seats round a table, drawn for BRAVADO, CARAVAN and FAVOURS =================
+/* ================= Seats round a table, drawn for BRAVADO, CARAVAN, FAVOURS and LIGHT FINGERS =================
    Seat 0 is nearest us and play goes clockwise, so the player on someone's left is the next seat.
-   people: [name, sign (optional), small line under the name]; gifts: [from, to, refused] */
+   people: [name, sign (optional), small line under the name]; gifts: [from, to, refused, faint].
+   `refused` is true, or the word to read out instead. */
 function table(people, gifts = []) {
   const n = people.length, at = i => [250 - 175 * Math.sin(2 * Math.PI * i / n), 235 + 165 * Math.cos(2 * Math.PI * i / n)];
-  const arrows = gifts.map(([a, b, refused]) => {
+  const arrows = gifts.map(([a, b, refused, faint]) => {
     const [x1, y1] = at(a), [x2, y2] = at(b), d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
     const side = 10, sx = x1 + ux * 60 - uy * side, sy = y1 + uy * 60 + ux * side, ex = x2 - ux * 63 - uy * side, ey = y2 - uy * 63 + ux * side;
     const c = refused ? '#fff' : '#F7DC58';
-    return '<g stroke="' + c + '" fill="' + c + '"><path d="M' + sx + ' ' + sy + ' L' + (ex - ux * 10) + ' ' + (ey - uy * 10) + '" stroke-width="5"' + (refused ? ' stroke-dasharray="4 9"' : '') + ' stroke-linecap="round" fill="none"/>' +
+    return '<g stroke="' + c + '" fill="' + c + '"' + (faint ? ' opacity=".3"' : '') + '><path d="M' + sx + ' ' + sy + ' L' + (ex - ux * 10) + ' ' + (ey - uy * 10) + '" stroke-width="5"' + (refused ? ' stroke-dasharray="4 9"' : '') + ' stroke-linecap="round" fill="none"/>' +
       '<path d="M' + ex + ' ' + ey + ' L' + (ex - ux * 20 - uy * 10) + ' ' + (ey - uy * 20 + ux * 10) + ' L' + (ex - ux * 20 + uy * 10) + ' ' + (ey - uy * 20 - ux * 10) + ' Z" stroke="none"/></g>';
   }).join('');
   const seats = people.map(([who, sign, note], i) => {
@@ -378,7 +380,7 @@ function table(people, gifts = []) {
       '<text x="' + x + '" y="' + (y + (sign ? note ? 13 : 25 : note ? 1 : 7)) + '" text-anchor="middle" font-family="Hanken Grotesk, Arial, sans-serif" font-weight="700" font-size="' + (sign ? 18 : 21) + '" fill="#26373D">' + who + '</text>' +
       (note ? '<text x="' + x + '" y="' + (y + (sign ? 31 : 21)) + '" text-anchor="middle" font-family="Hanken Grotesk, Arial, sans-serif" font-weight="600" font-size="14" fill="#4B5C63">' + note + '</text>' : '');
   }).join('');
-  const said = people.map(([who, sign, note]) => who + (sign ? ' is ' + sign : '') + (note ? ' (' + note + ')' : '')).join(', ') + '. ' + gifts.map(([a, b, r]) => people[a][0] + ' to ' + people[b][0] + (r ? ', refused' : '')).join('; ');
+  const said = people.map(([who, sign, note]) => who + (sign ? ' is ' + sign : '') + (note ? ' (' + note + ')' : '')).join(', ') + '. ' + gifts.map(([a, b, r]) => people[a][0] + ' to ' + people[b][0] + (r ? ', ' + (r === true ? 'refused' : r) : '')).join('; ');
   return '<svg class="seats" viewBox="0 0 500 470" role="img" aria-label="' + said + '"><ellipse cx="250" cy="235" rx="175" ry="165" fill="#fff" opacity=".09"/>' + arrows + seats + '</svg>';
 }
 const grid = (heads, rows) => '<table class="rows"><thead><tr>' + heads.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
@@ -838,6 +840,61 @@ const glean = [
 ];
 
 /* ================= The page ================= */
+/* ================= LIGHT FINGERS ================= */
+const SEVEN = ['Ana', 'Ben', 'Cara', 'Dev', 'Ella', 'Finn', 'Gita'];
+/* Each round: who everyone points at first, who they point at for real, and the cards taken by lone thieves.
+   Points are initials, in seat order. A card never turns over, so it's written the same way all game. */
+const FINGERS = {
+  rows: ['83 58 49', '69 14 46', '36 79 34', '35 19 45', '29 13 12', '16 17 23', '37 57 78'],
+  rounds: [
+    ['CAACGCC', 'GAFCGCC', 'B83 C23'], ['BGACCGC', 'BGAAFDC', 'A69 B78 E17 F45 G79'],
+    ['GGGBDAA', 'GEGBDAD', 'B29 D78 F69'], ['FDAGBGD', 'FDAGBCA', 'A69 B78 D79 E29 F34']
+  ]
+};
+const robbed = n => {
+  const rows = FINGERS.rows.map(list);
+  FINGERS.rounds.slice(0, n).forEach(([, , took]) => {
+    const moves = list(took).map(m => ['ABCDEFG'.indexOf(m[0]), m.slice(1)]);
+    moves.forEach(([, c]) => { const r = rows.find(x => x.includes(c)); r.splice(r.indexOf(c), 1); });
+    moves.forEach(([to, c]) => rows[to].push(c));
+  });
+  return rows;
+};
+/* The fingers in a round (from 0): 0 for the threat, 1 for real. Dotted arrows get in each other's way.
+   With a seat, only that player's arrows stay bright. */
+const pointing = (r, real, seat) => {
+  const at = [...FINGERS.rounds[r][real]].map(x => 'ABCDEFG'.indexOf(x));
+  return table(SEVEN.map(n => [n]), at.map((to, from) => [from, to, at.filter(x => x === to).length > 1 && 'blocked', seat !== undefined && from !== seat && to !== seat])) + '<p class="key mid">Solid arrow: the only one pointing at that person.<br>Dotted arrows: two or more, so they block each other.</p>';
+};
+/* Somebody's cards after n rounds, as everyone sees them. o: hot = card to outline, tags = words under the cards */
+const inFront = (p, n, o = {}) => zone('In front of ' + SEVEN[p], cards('fit', robbed(n)[p].map((c, i) => card(c, { hot: c === o.hot, tag: o.tags && (o.tags[i] || '&nbsp;') })).join('')));
+const under = (title, c) => zone(title, cards('', card(flipped(c), { flip: 1 })));
+const loot = p => total(robbed(4)[p].map(c => c[1]));
+const fingers = [
+  ['Take three cards each', '<p>Seven people are playing. Everyone takes three cards and holds them flat against their chest, so nobody sees the other side.</p><p>These are Ana’s cards. For each one, she chooses <b>which side to hide</b>.</p>' + why('Only the hidden sides are worth points, so you’ll mostly want to hide the bigger number.'),
+    () => zone('Ana’s cards', cards('fit', list(FINGERS.rows[0]).map(c => card(c[0] < c[1] ? c : flipped(c), { tag: 'other' })).join(''))) + KEY],
+  ['Ana sets a trap', '<p>She hides a Star and a Crown. But on her first card, she hides the Wave and leaves the <b>Star showing</b>. It’s bait.</p><p>From now on, <b>nobody turns a card over until the end.</b> You can peek under your own.</p>',
+    () => zone('What everyone sees: worth nothing', cards('fit', list(FINGERS.rows[0]).map(c => card(c)).join(''))) + zone('Underneath, only Ana knows: worth ' + total(list(FINGERS.rows[0]).map(c => c[1])), cards('fit', list(FINGERS.rows[0]).map(c => card(flipped(c))).join('')))],
+  ['Everyone has a row', '<p>Everybody does the same. This is the whole table: three cards each, and you can only guess what’s underneath.</p><p>There’s no score to write down. The cards in front of you <b>are</b> your score.</p>',
+    () => robbed(0).map((r, i) => line(SEVEN[i], cards('pile', r.map(c => card(c, { small: 1 })).join('')))).join('')],
+  ['One, two, three, point!', '<p>Everyone points at somebody to rob. Point at the <b>person</b>. You don’t pick a card yet.</p><p>This first point is only a threat. Ben and Cara are both on Ana, and four people are on Cara.</p>', () => pointing(0, 0)],
+  ['Twenty seconds to talk', '<p>Everyone talks at once, and nobody has to tell the truth.</p><p>Ben wants Cara out of his way. Gita has only Ella on her, so she wants a second thief to get in Ella’s way. Ana wants Ben to fall for her trap.</p>',
+    () => says(['Ben', 'Cara, we’re both on Ana, so we’ll both get nothing. Nobody’s on Finn!'], ['Gita', 'Ana, four of us are on Cara. Point at me instead, and I’ll owe you one.'], ['Ana', 'Stay away from my Star. There’s a Crown under it!'])],
+  ['Point again, for real', '<p>On three, you keep your finger where it is or move it. After that, no more changes.</p><p>Cara has moved to Finn, so <b>Ben is alone on Ana</b>. Ana has moved to Gita, so she and Ella block each other, and Gita is safe.</p>', () => pointing(0, 1)],
+  ['Three thieves, no cards', '<p>Dev, Finn and Gita are all still on Cara. They each wanted a different card, but <b>that doesn’t matter</b>. You block each other by pointing at the same person.</p><p>All three get nothing, and Cara keeps all her cards.</p>',
+    () => inFront(2, 0, { tags: ['Finn’s choice', 'Dev’s choice', 'Gita’s choice'] }) + '<p class="sum">Nobody gets a card</p>'],
+  ['Ben steals a card', '<p>Ben is on his own, so now he picks a card. He takes the <b>Star</b>, slides it over <b>without turning it</b>, and peeks underneath.</p><p>It’s only a Wave, worth 3. The trap worked.</p>' + why('A Star on top is either bait or hiding a Crown. Ben believed Ana.'),
+    () => inFront(0, 0, { hot: '83' }) + under('Underneath: only Ben and Ana know', '83')],
+  ['Round two: get some company', '<p>This time only Cara was on Ana. So Ana called to Dev, who was stuck in a crowd: “Point at me, and I’ll help you next time.”</p><p>He did. Cara and Dev block each other, and <b>Ana’s cards are safe</b>.</p>' + why('One thief is bad news. Two are as good as none.'), () => pointing(1, 1, 0)],
+  ['Ana robs Ben', '<p>Ana is alone on Ben. You can rob someone even while people are pointing at you. She takes his Mask, and it’s hiding a <b>Crown</b>!</p>' + why('She knows his new Star is worthless, because it used to be hers. And if the Mask is hiding something bigger, it’s at least a Key.'),
+    () => inFront(1, 1, { hot: '69' }) + under('Underneath: only Ana and Ben know', '69')],
+  ['Round three: Ben tells', '<p>You always know what was stolen from you. Ben wants to get even, and Finn is on Ana, so he tells Finn where his Crown went.</p><p>Gita was on Ana too, but Dev talks her into helping him. That leaves Finn alone, and he takes the Mask.</p>',
+    () => says(['Ben', 'Finn! Ana’s got my Crown. It’s under the Mask.']) + inFront(0, 2, { hot: '69' })],
+  ['Round four: a favour returned', '<p>Ana is alone on Finn, so she steals the Mask <b>back</b>.</p><p>Only Cara was on Ana. But Gita remembers round one, and points at Ana to block Cara. Nobody had to keep that promise.</p>', () => pointing(3, 1, 0)],
+  ['Turn everything over', '<p>After four rounds, count to three and turn all your cards over. <b>Add up the numbers you can now see.</b></p><p>' + SEVEN[SEVEN.map((_, i) => loot(i)).indexOf(Math.max(...SEVEN.map((_, i) => loot(i))))] + ' has the most, so she wins. Without Gita’s help, she’d have lost a card to Cara, and the game to Dev.</p><p>If it’s a tie, whoever has more cards wins.</p>',
+    () => robbed(4).map((r, i) => line(SEVEN[i] + '<br><b>' + loot(i) + '</b>', cards('pile', r.map(c => card(flipped(c), { small: 1, flip: 1 })).join('')))).join('')]
+];
+
 const GAMES = {
   'silk-cut': { name: 'SILK CUT', pair: ['Mask', 'Star'], who: '2 players, 20 minutes', hue: 'Mask', steps: silk },
   deadlock: { name: 'DEADLOCK', pair: ['Moon', 'Leaf'], who: '2 players, 20 minutes', hue: 'Wave', steps: dead },
@@ -847,6 +904,7 @@ const GAMES = {
   bravado: { name: 'BRAVADO', pair: ['Mask', 'Flame'], who: '3 to 6 players, 15 to 30 minutes', hue: 'Flame', steps: bravado, untested: true },
   caravan: { name: 'CARAVAN', pair: ['Wave', 'Key'], who: '2 to 4 players, 15 minutes', hue: 'Key', steps: caravan, untested: true },
   favours: { name: 'FAVOURS', pair: ['Leaf', 'Key'], who: '5 to 9 players, 10 minutes', hue: 'Eye', steps: favours, untested: true },
+  'light-fingers': { name: 'LIGHT FINGERS', pair: ['Moon', 'Crown'], who: '7 to 12 players, 10 minutes', hue: 'Crown', steps: fingers, untested: true },
   lodge: { name: 'LODGE', pair: ['Moon', 'Eye'], who: '2 to 4 players, 15 to 25 minutes', hue: 'Moon', steps: lodgeGame, untested: true },
   icarus: { name: 'ICARUS', pair: ['Flame', 'Star'], who: '2 to 4 players, 10 to 15 minutes', hue: 'Star', steps: icarus, untested: true },
   orrery: { name: 'THE ORRERY', pair: ['Star', 'Eye'], who: '1 to 3 players, 15 to 25 minutes', hue: 'Crown', steps: orreryGame, note: 'played once' },
