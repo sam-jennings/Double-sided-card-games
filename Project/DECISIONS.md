@@ -31,6 +31,8 @@ Newest first. "Sam" means Sam decided or approved it. "Claude" or "Kiro" means t
 
 | Date | Who | Decision |
 |---|---|---|
+| 1 Jan 2027 | Sam | Claude and Kiro use the same four skills, kept in `.kiro/skills/`: game walkthrough, add a game to the website, add a game to the online table, and playtest log. |
+| 1 Jan 2027 | Claude | Online sessions count towards a proven game, but at least one of the tables that wanted another go must have used real cards. An online session alone doesn't set `physically_playtested`. |
 | 1 Jan 2027 | Sam | The card design scripts and reviews, the brand-kit fonts and the `r95` printer PDFs are kept in the repository. The older printer drafts, the card face shootout PDFs, the Dial print-and-play PDF and `Designs/card_design_alternatives.html` (rebuilt by `make_card_alternatives.py`) stay out. |
 | 1 Jan 2027 | Sam | Claude and Kiro share work through this repository, with this page and the sync rules in `AGENTS.md`. |
 | 1 Jan 2027 | Sam | Games on the online table get a "Play online" button on their page. |

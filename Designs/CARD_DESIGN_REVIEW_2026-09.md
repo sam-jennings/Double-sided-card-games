@@ -1,6 +1,6 @@
 # Card Face Review — September 2026
 
-*Review of the current Nine Signs card face, five alternatives, and which one to print next. Visual board: [card_design_alternatives.html](card_design_alternatives.html). Renderer: [make_card_alternatives.py](make_card_alternatives.py).*
+*Review of the current Nine Signs card face, five alternatives, and which one to print next. Visual board: `card_design_alternatives.html`, which isn't kept in the repository (rebuild it with `make_card_alternatives.py`). Renderer: [make_card_alternatives.py](make_card_alternatives.py).*
 
 **Status:** Proposal. Nothing canonical has changed. `CARD_LAYOUT.md`, `SYMBOL_SET.md`, `Brand Kit/glyphs.svg`, `make_pnp.py` and `FLIP_DECK_print_and_play_Nine_Signs.pdf` are untouched.
 

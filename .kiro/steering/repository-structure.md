@@ -25,7 +25,7 @@ Double-sided card games/
 ├── Print and Play/           # printable prototype and generator
 ├── Reference/                # external learning and research
 ├── Templates/                # reusable playtest/design templates
-└── .kiro/                    # Kiro-only steering, hooks, scripts, and old specs
+└── .kiro/                    # Kiro steering, hooks and old specs; check scripts and skills shared with Claude
 ```
 
 CONCORD is a live game in `Concord/`; it is not an archived root-level proposal.

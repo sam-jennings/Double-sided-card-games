@@ -1,6 +1,6 @@
 # Card Face Review — October 2026: the Ivory / Midnight proposal
 
-*Comparison of the proposal in `Documents/ChatGPT/Flip card game/card-design-proposal` (28 Oct 2026) with the current face and the September alternatives A–E. Follows [CARD_DESIGN_REVIEW_2026-09.md](CARD_DESIGN_REVIEW_2026-09.md). Visual board: [card_design_alternatives.html](card_design_alternatives.html).*
+*Comparison of the proposal in `Documents/ChatGPT/Flip card game/card-design-proposal` (28 Oct 2026) with the current face and the September alternatives A–E. Follows [CARD_DESIGN_REVIEW_2026-09.md](CARD_DESIGN_REVIEW_2026-09.md). Visual board: `card_design_alternatives.html`, which isn't kept in the repository (rebuild it with `make_card_alternatives.py`).*
 
 **Status:** Proposal. Nothing canonical has changed, and the proposal folder is untouched.
 
