@@ -437,7 +437,7 @@ const GAMES = [
     ]
   },
   {
-    id: 'blight', name: 'BLIGHT', pictures: true, tag: 'Trick-taking', pair: ['Flame', 'Moon'], hue: 'Leaf',
+    id: 'blight', name: 'BLIGHT', pictures: true, online: true, tag: 'Trick-taking', pair: ['Flame', 'Moon'], hue: 'Leaf',
     players: '3, 4, 6', pmin: 3, pmax: 6, time: 25, timeLabel: '~25 min', weight: 'Medium',
     supported: [3, 4, 6], easy: [4, 6], played: true,
     state: 'Proven', stage: 'Proven · physically played',
@@ -586,7 +586,7 @@ const GAMES = [
     ]
   },
   {
-    id: 'lodge', name: 'LODGE', pictures: true, tag: 'Memory', pair: ['Moon', 'Eye'],
+    id: 'lodge', name: 'LODGE', pictures: true, online: true, tag: 'Memory', pair: ['Moon', 'Eye'],
     players: '2, 3, 4', pmin: 2, pmax: 4, time: 20, timeLabel: '15–25 min', weight: 'Light',
     supported: [2, 3, 4], easy: true, played: false,
     state: 'Untested', stage: 'Untested · rules v0.3, vetted, floor sim at 2–4 players',
@@ -644,7 +644,7 @@ const GAMES = [
     ]
   },
   {
-    id: 'silk-cut', name: 'SILK CUT', pictures: true, tag: 'Bluff & deduction', pair: ['Mask', 'Star'], hue: 'Mask',
+    id: 'silk-cut', name: 'SILK CUT', pictures: true, online: true, tag: 'Bluff & deduction', pair: ['Mask', 'Star'], hue: 'Mask',
     players: '2 (3–4 variants)', pmin: 2, pmax: 4, time: 20, timeLabel: '~20 min', weight: 'Medium',
     supported: [2, 3, 4], easy: [2], played: true,
     state: 'Proven', stage: 'Proven · repeated positive playtests; written 3–4P variants untested',
@@ -703,7 +703,7 @@ const GAMES = [
     ]
   },
   {
-    id: 'pretender', name: 'PRETENDER', pictures: true, tag: 'Bluffing', pair: ['Crown', 'Mask'],
+    id: 'pretender', name: 'PRETENDER', pictures: true, online: true, tag: 'Bluffing', pair: ['Crown', 'Mask'],
     players: '3–5', pmin: 3, pmax: 5, time: 30, timeLabel: '20–40 min', weight: 'Light',
     supported: [3, 4, 5], easy: true, played: false,
     state: 'Untested', stage: 'Untested · rules v0.3, simple simulations',
@@ -775,7 +775,7 @@ const GAMES = [
     ]
   },
   {
-    id: 'deadlock', name: 'DEADLOCK', pictures: true, tag: 'Territory duel', pair: ['Moon', 'Leaf'], hue: 'Wave',
+    id: 'deadlock', name: 'DEADLOCK', pictures: true, online: true, tag: 'Territory duel', pair: ['Moon', 'Leaf'], hue: 'Wave',
     players: '2', pmin: 2, pmax: 2, time: 20, timeLabel: '~20 min', weight: 'Medium',
     supported: [2], easy: true, played: true,
     state: 'Proven', stage: 'Proven · v1.0 · first playtest Nov 2026 · formerly VIGIL',
@@ -1107,6 +1107,7 @@ function openSheet(id) {
     '<div class="rules-actions d-jump">' +
       '<button class="rules-btn" id="rules-jump" type="button">' + dk.btn + '</button>' +
       (g.pictures ? '<a class="rules-link" href="walkthrough.html#' + g.id + '">See the walkthrough</a>' : '') +
+      (g.online ? '<a class="rules-link" href="table/?game=' + g.id + '">Play online</a>' : '') +
       '<a class="rules-link" href="index.html#start">New to this deck? Start here</a>' +
     '</div>' +
     (g.issue ? '<div class="d-issue"><b>Known issue:</b> ' + g.issue + '</div>' : '') +

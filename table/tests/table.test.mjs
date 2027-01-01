@@ -1,4 +1,5 @@
 // Run with: node --test "table/tests/*.test.mjs"
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { VERSION, fullDeck, shuffled, deal, apply, replay, handOf, sides, whereIs } from '../core.js';
@@ -385,4 +386,10 @@ test('LOG: PRETENDER’s lines about a round, checked by hand', () => {
   assert.match(text, /Strikes: 3, of which 2 lies\. No true strike was possible for 0/); assert.match(text, /Called: 1 of 3 strikes\. The caller was right once\. 1 lie got through/);
   assert.match(text, /proved false: 2\. Of those, 1 were called/); assert.match(text, /Lies told: A: 0, B: 1, C: 1\. Calls made: A: 1, B: 0, C: 0/);
   assert.match(text, /Unmasked once, right 0 times\. 1 of them on a spent card\. Withdrew 0 times/); assert.match(text, /Attacked or unmasked: A: 2, B: 0, C: 2/); assert.match(text, /Turns taken: 4/);
+});
+
+test('the games with a Play online button are the games on the table', () => {
+  const page = readFileSync(new URL('../../games.html', import.meta.url), 'utf8');
+  const online = [...page.matchAll(/^ *id: '([^']+)'.*\bonline: true/gm)].map((m) => m[1]);
+  assert.deepEqual(online.sort(), Object.keys(GAMES).sort());
 });

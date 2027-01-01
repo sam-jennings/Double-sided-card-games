@@ -36,6 +36,10 @@ let asked = new Set();  // matches whose questions we have already closed
 let drafts = {};        // answers not sent yet: { match: { question: answer } }
 let packs = {};         // cards set aside in secret: { area: [id] }
 let setup = { game: 'silk-cut', n: 2 };
+// "Play online" on a game's page opens table/?game=blight, with that game already picked. Invite links leave it out.
+const wanted = new URLSearchParams(location.search).get('game'); const picked = Object.hasOwn(GAMES, wanted) ? wanted : null;
+if (picked) setup = { game: picked, n: GAMES[picked].players[0] };
+if (location.search) history.replaceState(null, '', location.pathname + location.hash);
 
 const practice = () => code === PRACTICE;
 /** Our seat in this game, or -1 when watching (a seventh person, or a third in a game for two). */
@@ -187,12 +191,12 @@ function needName() {
 function drawHome() {
   const recent = store.get('tables', []).filter((x) => GAMES[x.game]);
   return shell(
-    h('h1', {}, 'Play online'),
+    h('h1', {}, picked ? `Play ${GAMES[picked].name} online` : 'Play online'),
     h('p', { class: 'lead' }, 'A shared table for the deck. Everyone opens it on their own phone or computer, and you talk on a call while you play. The table moves the cards and keeps hands hidden. You follow the rules yourselves.'),
     error && h('p', { class: 'error', role: 'alert' }, error),
     h('div', { class: 'panes' },
       h('section', {}, h('h2', {}, 'Start a table'), nameField(),
-        button('Start a table', async () => { if (!needName()) return; enter(newCode()); await send({ t: 'join', id: myId, name: myName() }); })),
+        button('Start a table', async () => { if (!needName()) return; enter(newCode()); if (await send({ t: 'join', id: myId, name: myName() }) && picked) await send({ t: 'setup', ...setup }); })),
       h('section', {}, h('h2', {}, 'Join a table'),
         h('form', { onsubmit: (e) => { e.preventDefault(); const c = cleanCode(e.target.elements.code.value); if (c.length === CODE) enter(c); else { error = `A code is ${CODE} letters.`; paint(); } } },
           h('label', { class: 'field' }, 'Code', h('input', { id: 'code', name: 'code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', class: 'code' })),
