@@ -31,6 +31,8 @@
 //                         choose an area or hand: its cards in `steps` go down on the sides this player chose
 //                         lead   words before the first of a group of buttons, so that each label can be shorter
 //                         small  true for one of a row of numbers
+//                         as     the seat that makes the move, when a person presses it for a computer player.
+//                                `s.bots` lists the seats computer players have; see bots.js
 //   said                what the list of moves says for each `say` that is new. Never name a sign
 //   holds               set when a "hand" is only cards just taken: its label. Both sides are shown
 //   dress(s, me)        with `holds`: true while this player is choosing which side of those cards goes on top.
@@ -244,9 +246,10 @@ const blight = {
   },
   actions(s, me, sel) {
     if (s.at.trick.length === s.n) {
-      if (s.flags.turned && me !== s.by[contenders(s)[0]]) return [];
+      const taker = s.flags.turned ? s.by[contenders(s)[0]] : null; const forBot = s.bots.includes(taker);
+      if (s.flags.turned && me !== taker && !forBot) return [];
       return s.flags.turned
-        ? [{ label: 'I take the trick', say: 'trick', main: true, steps: [['move', s.at.trick.map((id) => ({ id, from: 'trick' })), 'rot:' + me], ['flag', 'turned', false], ['add', 'tricks' + me, 1], ['turn', me]] }]
+        ? [{ label: forBot ? 'Give them the trick' : 'I take the trick', say: 'trick', main: true, as: taker, steps: [['move', s.at.trick.map((id) => ({ id, from: 'trick' })), 'rot:' + taker], ['flag', 'turned', false], ['add', 'tricks' + taker, 1], ['turn', taker]] }]
         : [{ label: 'Turn the cards over', say: 'turnover', main: true, steps: [['flip', s.at.trick.slice()], ['flag', 'turned', true]] }];
     }
     if (!sel || sel.area !== handOf(me)) return [];

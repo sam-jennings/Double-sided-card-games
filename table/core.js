@@ -30,6 +30,8 @@ export function shuffled(seed, deck = fullDeck()) {
 }
 
 export const handOf = (p) => 'hand:' + p;
+/** Computer players are 'Computer 1', 'Computer 2'… in seat order. Null for a seat a person plays. */
+export const botName = (bots, p) => (bots.includes(p) ? 'Computer ' + (bots.indexOf(p) + 1) : null);
 export const seatOf = (area) => (area.includes(':') ? Number(area.split(':')[1]) : null);
 
 /** A freshly dealt table. `pad` carries earlier rounds of the same match. */
@@ -37,7 +39,7 @@ export function deal(move, pad = []) {
   const game = GAMES[move.game];
   const s = {
     game: move.game, n: move.n, first: move.first, round: move.round || 1,
-    up: {}, spin: {}, by: {}, at: { pile: [] }, turn: move.first, flags: {}, pad, scored: false, seed: move.seed, returns: 0,
+    up: {}, spin: {}, by: {}, at: { pile: [] }, turn: move.first, flags: {}, pad, scored: false, seed: move.seed, returns: 0, bots: move.bots || [],
   };
   const pile = shuffled(move.seed, game.deck ? game.deck(move.n) : undefined);
   for (const c of pile) { s.up[c.id] = c.up; s.spin[c.id] = 0; }
@@ -122,15 +124,20 @@ export function apply(s, move) {
   return next;
 }
 
+/** The numbers of the moves that an undo takes back. */
+export const takenBack = (m) => [m.n, ...(m.also || [])];
+
 /**
  * Replays a room. Moves:
  *   join  { id, name }                     sit down (or change your name)
  *   setup { game, n }                      choose the game, before the first deal
- *   start { v, game, n, first, seed, round, cont }   deal; `cont` keeps the score pad
+ *   start { v, game, n, first, seed, round, cont, bots? }   deal; `cont` keeps the score pad and the computer
+ *                                          players; `bots` lists the seats that computer players have
  *   do    { p, say, steps, gathers?, touch? }   one or more steps that happen together; `gathers` is how
  *                                          often the player used Gather since their last move; `touch`
  *                                          is the cards everybody should see were handled
- *   undo  { p, n }                         take back move number n
+ *   undo  { p, n, also? }                  take back move number n, and the numbers in `also`: what computer
+ *                                          players did since
  *   stop  { p }                            everybody stops here, before the match is over
  *   answer { match, id, p, a }             one player's answers about the match dealt at move `match` (log.js)
  * Any move may also carry `at` (when), `took` (ms since that player saw the move before) and `used` (how often
@@ -139,7 +146,7 @@ export function apply(s, move) {
  * `watch`, if given, is called for every move that changed the table: { n, m, before, after }.
  */
 export function replay(moves, watch) {
-  const undone = new Set(moves.filter((m) => m.t === 'undo').map((m) => m.n));
+  const undone = new Set(moves.filter((m) => m.t === 'undo').flatMap(takenBack));
   const room = { seats: [], setup: null, table: null, start: -1, undo: null, touch: [], log: [], undos: 0, gathers: [], stale: false, match: -1, stopped: false };
   moves.forEach((m, n) => {
     if (m.t === 'start' && !m.cont) room.gathers = [];
@@ -153,7 +160,7 @@ export function replay(moves, watch) {
     else if (m.t === 'start') {
       if (m.v !== VERSION || !GAMES[m.game]) { room.stale = true; return; }
       room.setup = { game: m.game, n: m.n };
-      room.table = deal(m, m.cont && room.table ? room.table.pad : []);
+      room.table = m.cont && room.table ? deal({ bots: room.table.bots, ...m }, room.table.pad) : deal(m);
       room.start = n; room.undo = null; room.touch = []; room.stopped = false; if (!m.cont || room.match < 0) room.match = n;
       if (watch) watch({ n, m, before: null, after: room.table });
       room.log.push({ n, say: 'deal', game: m.game, round: m.round || 1 });
@@ -162,7 +169,10 @@ export function replay(moves, watch) {
       if (!next) return; // two people moved at once: the later one didn't happen
       if (watch) watch({ n, m, before: room.table, after: next });
       room.stopped = false;
-      room.table = next; room.undo = { n, p: m.p, say: m.say }; if (m.touch) room.touch = m.touch;
+      room.table = next;
+      // Undo goes back to the last thing a person did. Otherwise the computer player would just move again
+      if (!next.bots.includes(m.p)) room.undo = { n, p: m.p, say: m.say, also: [] }; else if (room.undo) room.undo.also.push(n);
+      if (m.touch) room.touch = m.touch;
       room.log.push({ n, p: m.p, say: m.say, count: m.count, game: room.table.game });
     } else if (m.t === 'undo') { room.undos++; room.log.push({ n, p: m.p, say: 'undo' }); }
     else if (m.t === 'stop' && room.table) { room.stopped = true; room.log.push({ n, p: m.p, say: 'stop' }); }

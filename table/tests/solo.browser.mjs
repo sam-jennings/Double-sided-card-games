@@ -16,6 +16,7 @@ const [T,Gm,N]=process.argv.slice(2); for(const [w,h,tag] of T=='ph'?[[390,780,'
   await p.click('text="Try it alone" >> nth=-1');
   await p.click(`.pick:has-text("${g}")`); if(await p.locator('.counts').count()) await p.click(`.counts .pick:has-text("${n}")`);
   if(g=='BLIGHT'&&n==3) await p.screenshot({path:`/tmp/t/${tag}-setup.png`});
+  if(await p.locator('text="I play every seat"').count()) await p.click('text="I play every seat"');
   await p.click('.btn:text-is("Deal")'); await p.waitForSelector('.felt');
   const seen={}; const shot=async t=>{await p.screenshot({path:`/tmp/t/${tag}-${g[0]}${n}-${t}.png`});await over(p,tag+g+n+t)};
   await shot('0');

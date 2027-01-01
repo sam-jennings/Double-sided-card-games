@@ -3,7 +3,7 @@
 //
 // While a round is being played the log leaves it out altogether: how often somebody uses Gather, or how long
 // they think, would give something away.
-import { replay } from './core.js';
+import { replay, takenBack, botName } from './core.js';
 import { GAMES, totals } from './games.js';
 
 /** Questions every game gets. `again` comes first because the answer is only honest straight away. */
@@ -29,13 +29,13 @@ const median = (list) => { const s = list.slice().sort((a, b) => a - b); return 
 export function matches(moves, now = Date.now()) {
   const out = []; const seen = new Map(); let match = null; let round = null;
   const room = replay(moves, (x) => seen.set(x.n, x));
-  const undone = new Map(moves.flatMap((m, n) => (m.t === 'undo' ? [[m.n, n]] : [])));
+  const undone = new Map(moves.flatMap((m, n) => (m.t === 'undo' ? takenBack(m).map((k) => [k, n]) : [])));
   let last = null; // when the move before was made
   moves.forEach((m, n) => {
     const x = seen.get(n);
     if (m.t === 'start') {
       if (!x) return;
-      if (!m.cont || !match) { match = { start: n, game: m.game, n: m.n, at: m.at || null, rounds: [], answers: [], stopped: false }; out.push(match); }
+      if (!m.cont || !match) { match = { start: n, game: m.game, n: m.n, at: m.at || null, bots: x.after.bots, rounds: [], answers: [], stopped: false }; out.push(match); }
       round = { first: x.after.first, n: m.n, start: x.after, end: x.after, steps: [], events: [], result: null };
       match.rounds.push(round); match.stopped = false; last = m.at || null;
       return;
@@ -80,13 +80,14 @@ const grid = (head, rows) => [row(head), row(head.map(() => '---')), ...rows.map
 export const letter = (p) => 'Player ' + 'ABCDEF'[p];
 
 /** One match as Markdown, laid out for the repo's playtest reports. `who(p)` names a seat: letters by default. */
-export function report(k, { who = letter, alone = false } = {}) {
+export function report(k, { who: person = letter, alone = false } = {}) {
+  const people = k.n - k.bots.length; const who = (p) => botName(k.bots, p) || person(p);
   const g = GAMES[k.game]; const seats = Array.from({ length: k.n }, (_, p) => p); const counted = k.rounds.filter((r) => r.result);
   const events = k.rounds.flatMap((r) => r.events); const whole = lengthOf(events); const names = (list) => list.map(who).join(' and ');
   const cell = (p) => oneLine(who(p)).replace(/[|\\]/g, '\\$&');
   const out = [`# ${g.name} — online playtest`, ''];
   out.push(`- **Date:** ${k.at ? new Date(k.at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' }) : 'not recorded'}`);
-  out.push(`- **Players:** ${alone ? `one person playing all ${k.n} seats, so this is not a playtest with people` : k.n}`);
+  out.push(`- **Players:** ${k.bots.length ? `${people === 1 ? 'one person' : people + ' people'} and ${k.bots.length} computer player${k.bots.length === 1 ? '' : 's'}, so don’t count this as a playtest with a full table of people` : alone ? `one person playing all ${k.n} seats, so this is not a playtest with people` : k.n}`);
   out.push(`- **Length:** ${whole.known ? minutes(whole.ms) : 'not recorded'}${whole.breaks.length ? `, not counting ${whole.breaks.length === 1 ? 'a break' : whole.breaks.length + ' breaks'} of ${minutes(whole.breaks.reduce((a, b) => a + b, 0))}` : ''}`);
   const scored = `${counted.length} round${counted.length === 1 ? '' : 's'} counted`;
   out.push(`- **Ended:** ${{ finished: `the whole match was played, ${scored}`, stopped: `the players stopped early, ${scored}`, left: `left unfinished, ${scored}`, playing: `still being played, ${scored} so far` }[k.state]}`);
@@ -99,7 +100,7 @@ export function report(k, { who = letter, alone = false } = {}) {
   if (k.rounds.length) {
     out.push('', '## Round by round');
     k.rounds.forEach((r, i) => out.push('', `**Round ${i + 1}**${r.result ? '' : ' (not finished)'}`, '', ...(g.facts ? g.facts(r, who) : []).map((x) => '- ' + x)));
-    const of = (p) => events.filter((e) => e.p === p); const think = (p) => of(p).filter((e) => e.thinking && e.took != null && e.took <= BREAK).map((e) => e.took);
+    const of = (p) => (k.bots.includes(p) ? [] : events.filter((e) => e.p === p)); const think = (p) => of(p).filter((e) => e.thinking && e.took != null && e.took <= BREAK).map((e) => e.took);
     const used = (p, tool) => of(p).reduce((a, e) => a + (tool === 'gather' ? e.gathers || 0 : (e.used && Number(e.used[tool])) || 0), 0);
     const lines = [
       ['Usual time for a move', ...seats.map((p) => seconds(median(think(p))))],
@@ -114,7 +115,7 @@ export function report(k, { who = letter, alone = false } = {}) {
   if (k.answers.length) {
     const said = (x, id) => { const hit = x.a.find((y) => y && y.id === id); return hit ? hit.v : null; };
     const guests = k.answers.filter((x) => said(x, 'learn') !== 'I made it' && said(x, 'again')); const yes = guests.filter((x) => said(x, 'again') === 'Yes').length;
-    out.push('', '## Answers', '', `${k.answers.length} of ${alone ? 1 : k.n} answered.${guests.length ? ` “Again, right now?”: ${yes} of ${guests.length} said yes, leaving out anyone who made the game.` : ''}`);
+    out.push('', '## Answers', '', `${k.answers.length} of ${alone ? 1 : people} answered.${guests.length ? ` “Again, right now?”: ${yes} of ${guests.length} said yes, leaving out anyone who made the game.` : ''}`);
     for (const x of k.answers) out.push('', `**${who(x.p)}**`, '', ...x.a.filter((y) => y && y.v).map((y) => `- ${oneLine(y.q)} **${oneLine(y.v)}**`));
   } else if (k.state !== 'playing') out.push('', '## Answers', '', 'Nobody has answered the questions.');
   out.push('', '*Written by the online table. It can’t show how the cards handle: holding them so that nobody sees the far side, shuffling or dealing.*');

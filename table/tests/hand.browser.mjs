@@ -7,7 +7,7 @@ const b = await chromium.launch(); const p = await b.newPage({ viewport: { width
 const errors = []; p.on('pageerror', (e) => errors.push(e.message));
 const hand = () => p.locator('.hand .tc').evaluateAll((els) => els.map((e) => ({ id: e.dataset.key, side: e.getAttribute('aria-label').split(' ')[0] })));
 const ids = (x) => x.map((c) => c.id); const sides = (x) => x.map((c) => c.side);
-await p.goto('http://localhost:8123/table/#practice'); await p.click('.pick:has-text("BLIGHT")'); await p.click('.btn:text-is("Deal")'); await p.waitForSelector('.hand');
+await p.goto('http://localhost:8123/table/#practice'); await p.click('.pick:has-text("BLIGHT")'); await p.click('text="I play every seat"'); await p.click('.btn:text-is("Deal")'); await p.waitForSelector('.hand');
 await p.click('[data-key=sort]'); const sorted = await hand();
 const N = ['Moon', 'Leaf', 'Wave', 'Flame', 'Eye', 'Mask', 'Key', 'Star', 'Crown']; const ranks = sides(sorted).map((x) => N.indexOf(x)); assert.deepEqual(ranks, ranks.slice().sort((x, y) => x - y));
 await p.click('[data-key=overall]'); const over = await hand(); assert.deepEqual(ids(over), ids(sorted)); assert.ok(over.every((c, i) => c.side !== sorted[i].side));
