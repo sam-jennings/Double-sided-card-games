@@ -4,6 +4,7 @@ This folder contains cross-game material that is still useful for designing and 
 
 ## Everyday workflow
 
+- [Decisions and work in progress](DECISIONS.md)
 - [Add a new game](ADDING_A_GAME.md)
 - [Filter the game catalogue](../GAME_CATALOG.md)
 

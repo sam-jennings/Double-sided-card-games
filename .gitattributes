@@ -1,0 +1,5 @@
+# Never change line endings inside these, or Windows copies break.
+*.pdf binary
+*.png binary
+*.woff2 binary
+*.docx binary

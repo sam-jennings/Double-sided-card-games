@@ -1,12 +1,37 @@
 # Project Instructions
 
-These instructions are shared project guidance for Codex, Claude Cowork, and other repository-aware agents. Kiro-specific automation remains in `.kiro/`, but it must follow the same catalogue and file-status rules.
+These instructions are shared project guidance for Claude, Kiro, Codex, and other repository-aware agents. Kiro-specific automation remains in `.kiro/`, but it must follow the same catalogue and file-status rules.
 
 ## Where to start
+
+Before anything else, pull the latest version and read `Project/DECISIONS.md`. See "Working alongside another tool" below.
 
 1. Read `README.md` for the repository map.
 2. Read `COLLECTION_OVERVIEW.md` for the current collection-level picture.
 3. For a specific game, find the one file with `record_type: game`, then follow its `public_document` property to the current rules or concept entry point.
+
+## Working alongside another tool
+
+Sam uses both Claude and Kiro on this project. GitHub is the only thing they share, and nothing syncs by itself.
+
+**Before you change anything**
+
+1. Run `git status`. If there are changes you didn't make, or you are not on `master`, tell Sam what you found. Don't discard, stash or overwrite it.
+2. Run `git switch master`, then `git pull --ff-only`. If either one refuses, stop and say why. Never force it.
+3. Read `Project/DECISIONS.md`. If another tool has the same game or page under "Work in progress", ask Sam before you touch it.
+
+**When you finish**
+
+1. Run the checks that fit the change (see "Compatibility" below).
+2. Update `Project/DECISIONS.md`: what Sam decided, anything you chose that Sam may want to overturn, new questions for Sam, and unfinished work with its branch.
+3. Commit only the files you changed, by name, and push. Work that isn't pushed is invisible to the other tool. If the push is refused because `master` moved, run `git pull --rebase` and push again. On a conflict, keep both sides' meaning, and ask Sam if they disagree.
+
+**What goes where**
+
+- Pushing to `master` updates the live website within about a minute. Anything players see (rulebooks, `*.html`, `assets/`, `table/`) goes on a branch, listed under "Work in progress", until Sam says to publish it.
+- Notes, simulators, playtest reports and the decisions page can go straight to `master`.
+- Never force-push, and never commit another tool's unfinished work.
+- The repository is public. Leave out names of players, family and testers, and anything personal.
 
 ## Sources of truth
 
@@ -18,6 +43,7 @@ These instructions are shared project guidance for Codex, Claude Cowork, and oth
   Its opening list repeats each game's players and time, so keep those aligned too, and give the game `pictures: true` in `games.html`.
 - The start page (`index.html`) suggests games by number of players. Its `FIRST` list repeats each game's name, players and time, so keep those aligned with `games.html`. In `games.html`, `easy` marks a game that a group can learn from its rules with nobody there to explain. It is a judgement about the rules, separate from `state`. `solo` marks a game made for one: the Players filter lists it under 1 only, even when `players` allows more.
 - `table/` is the online table for remote playtests. `table/games.js` holds one entry for each game on it (SILK CUT, DEADLOCK, BLIGHT, LODGE and PRETENDER so far): the setup, who may look at what, the scoring, and what the playtest log notes and asks (`table/log.js` writes the log). Give each one `online: true` in `games.html`, which puts a "Play online" button on its page. Save a copied log as the game's next `<GAME>_playtest_NN.md`, without names, because this repository is public. When one of those rulebooks changes, update its entry and run `node --test "table/tests/*.test.mjs"`. If the same moves would now give a different table, raise `VERSION` in `table/core.js`; logs of earlier games can't be opened after that, so copy any that matter first.
+- `Project/DECISIONS.md` records what was decided, what is unfinished and what is waiting for Sam. It is not a status index.
 - `NEW_GAME_CONCEPTS.md` is a design journal and historical concept archive, not a current status index.
 - `Archive/` is historical. Never treat it as current guidance without checking a live source.
 - `Later/Publishing/` is deferred. Do not introduce publishing priorities into ordinary design work.
