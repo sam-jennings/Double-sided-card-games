@@ -23,6 +23,7 @@ Don't settle these without Sam. Remove a line once it is answered, and add the a
 - **RELAY:** Sam has not reviewed the v0.2 rules yet. How it would work with four players is open.
 - **PRETENDER online:** two choices made by Claude need a check. The table never shows the number said for a spent card, and the first player moves round by one each round.
 - **Deck box:** does the look work, and does a printed test box fit? Nobody has folded one yet.
+- **Gaps found while writing the first playtest plans** (each plan lists them; the rules are unchanged). LIGHT FINGERS: may you show your own underside to another player on purpose, and does the counter also play? PRETENDER: who goes first in later rounds, and does everyone redraw for a new round? CABAL: does a card taken with a Wave keep its side up, or may the taker choose again?
 - **Deck name:** none chosen. The site says "The Deck". OBVERSE was rejected in November 2026.
 
 ## Decisions
@@ -31,6 +32,7 @@ Newest first. "Sam" means Sam decided or approved it. "Claude" or "Kiro" means t
 
 | Date | Who | Decision |
 |---|---|---|
+| 1 Jan 2027 | Kiro | First-session playtest plans written for LIGHT FINGERS (8 players), RELAY (2), PRETENDER (4) and CABAL (4): `<GAME>_playtest_plan_01.md` in each game's folder. |
 | 1 Jan 2027 | Sam | Claude and Kiro use the same four skills, kept in `.kiro/skills/`: game walkthrough, add a game to the website, add a game to the online table, and playtest log. |
 | 1 Jan 2027 | Claude | Online sessions count towards a proven game, but at least one of the tables that wanted another go must have used real cards. An online session alone doesn't set `physically_playtested`. |
 | 1 Jan 2027 | Sam | Kiro Crew loads the shared skills straight from `.kiro/skills/` instead of importing them. Importing from GitHub can't reach that folder, probably because its name starts with a dot. |
