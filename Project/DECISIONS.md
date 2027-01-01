@@ -31,6 +31,7 @@ Newest first. "Sam" means Sam decided or approved it. "Claude" or "Kiro" means t
 
 | Date | Who | Decision |
 |---|---|---|
+| 1 Jan 2027 | Sam | The card design scripts and reviews, the brand-kit fonts and the `r95` printer PDFs are kept in the repository. The older printer drafts, the card face shootout PDFs, the Dial print-and-play PDF and `Designs/card_design_alternatives.html` (rebuilt by `make_card_alternatives.py`) stay out. |
 | 1 Jan 2027 | Sam | Claude and Kiro share work through this repository, with this page and the sync rules in `AGENTS.md`. |
 | 1 Jan 2027 | Sam | Games on the online table get a "Play online" button on their page. |
 | 31 Dec 2026 | Sam | LIGHT FINGERS v0.2 is published, and the start page suggests it for 7 or more players. |
